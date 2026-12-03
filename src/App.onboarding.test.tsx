@@ -37,6 +37,7 @@ describe('bienvenida en App', () => {
       await user.click(screen.getByRole('button', { name: /^No la sabía/ }));
     }
 
+    expect(screen.getByRole('status', { name: 'Primer repaso completado' })).toBeInTheDocument();
     expect(screen.getByText('Has repasado 5 fichas de la Constitución.')).toBeInTheDocument();
     expect(screen.getByText(/No la sabías: 5/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ir a mi plan de estudio' }));

@@ -438,7 +438,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
 
       {phase === 'done' && (
         firstRecall ? (
-          <section className="space-y-4 rounded-2xl border border-emerald-100 bg-white p-6 text-center shadow-sm" aria-labelledby="first-recall-done">
+          <section
+            className="space-y-4 rounded-2xl border border-emerald-100 bg-white p-6 text-center shadow-sm"
+            aria-labelledby="first-recall-done"
+            role="status"
+            aria-live="polite"
+          >
             <h2 id="first-recall-done" className="text-xl font-bold text-slate-800">Primer repaso completado</h2>
             <p>Has repasado {session.length} fichas de la Constitución.</p>
             <p>La sabías: {grades[2]} · Dudosas: {grades[1]} · No la sabías: {grades[0]}</p>
