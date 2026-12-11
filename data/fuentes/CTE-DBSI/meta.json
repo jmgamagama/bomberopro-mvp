@@ -1,0 +1,14 @@
+{
+ "id": "CTE-DBSI",
+ "titulo": "Código Técnico de la Edificación, Documento Básico SI «Seguridad en caso de incendio» (texto consolidado del Ministerio de Vivienda y Agenda Urbana, versión de 4 de marzo de 2025, con las modificaciones del Real Decreto 164/2025, BOE 10/04/2025)",
+ "editor": "Ministerio de Vivienda y Agenda Urbana, portal oficial del CTE (codigotecnico.org)",
+ "pagina_indice": "https://www.codigotecnico.org/DocumentosCTE/SeguridadEnCasoDeIncendio.html",
+ "url": "https://www.codigotecnico.org/pdf/Documentos/SI/DBSI.pdf",
+ "paginas": 92,
+ "nota_paginas": "Se cita la página N del PDF (#page=N); en las págs. 10-51 coincide con el folio impreso.",
+ "pdf_creado": "2025-05-05",
+ "descargado": "2026-11-02T15:10:00+01:00",
+ "sha256_pdf": "0a2e78cd62471d9cc5cfe2efbc6aa39fdbad73c124aea7b039f9de96c141e105",
+ "vigencia": "Versión vigente el 02/11/2026: el portal del CTE la ofrece como DB-SI actual (anteriores en «Ver versiones anteriores», la última DBSI_20191220); el consolidado del RD 314/2006 en el BOE (BOE-A-2006-5515) no tiene actualizaciones posteriores (fecha_actualizacion 20251218T213452Z, igual a la copia del repo); el proyecto de RD de modificación del CTE sometido a audiencia en noviembre de 2025 no se ha publicado en el BOE.",
+ "uso": "fichas del Tema 18 (feat/t18-estructurales): SI 1 (págs. 10-17), SI 2 (págs. 19-21), SI 3 apdo. 8 (págs. 30-31) y anejo SI A (págs. 42-51). Es el mismo PDF (mismo SHA-256) usado en tema27-lote02 y tema32."
+}

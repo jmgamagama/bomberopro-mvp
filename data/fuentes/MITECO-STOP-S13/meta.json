@@ -1,0 +1,13 @@
+{
+ "id": "MITECO-STOP-S13",
+ "titulo": "CLIF, ficha STOP «Situación de riesgo nº 13: material rodante que ocasione focos secundarios» (MITECO)",
+ "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_13_SITUACION_RIESGO_tcm30-137559.pdf",
+ "archivo": "documento.pdf",
+ "paginas": 1,
+ "nota_paginas": "Se cita la página N del PDF (#page=N).",
+ "pdf_creado": "Mon Sep 29 10:33:00 2014 CEST",
+ "descargado": "2026-11-08T17:55:00+01:00",
+ "sha256_pdf": "dbf246748bf4dc132dedcfa13fc52a64c6b57020ce946320fca6767e3a0ef0fe",
+ "origen": "Página de origen: https://www.miteco.gob.es/es/biodiversidad/temas/incendios-forestales/seguridad/una_parada_por_la_seguridad.html",
+ "uso": "fichas del Tema 20, lote 02 (feat/t20-forestales, 08/11/2026)."
+}

@@ -1,0 +1,569 @@
+{
+ "fichas": 88,
+ "literales": 88,
+ "repetidas": 0,
+ "por_fuente": {
+  "BOE-A-1999-1826": 13,
+  "BOE-A-2003-23514": 33,
+  "BOE-A-2009-9481": 21,
+  "BOE-A-2015-11722": 12,
+  "BOE-A-2021-4194": 9
+ },
+ "normas_boe": {
+  "BOE-A-1999-1826": {
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826",
+   "fecha_actualizacion_boe": "20261001T072928Z",
+   "sha256_texto_xml": "6062cd9015bde99d7e2ff9e2c1418114e9aa36963fef79fc09cf9399a6aa1fe7"
+  },
+  "BOE-A-2003-23514": {
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514",
+   "fecha_actualizacion_boe": "20261001T072122Z",
+   "sha256_texto_xml": "1105a26b121e2048816438ddf8a36910e04d5a92ee49e87982608d027ab40072"
+  },
+  "BOE-A-2009-9481": {
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-9481",
+   "fecha_actualizacion_boe": "20251219T120350Z",
+   "sha256_texto_xml": "984131262402ae94f50edc33bc9e05b40172bfcfabb8358921c07a8e17fbab8b"
+  },
+  "BOE-A-2015-11722": {
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11722",
+   "fecha_actualizacion_boe": "20261001T071852Z",
+   "sha256_texto_xml": "d44b9fb0ccccb98edbada0432dccaafa330ec6bd078587941cd90b2c95776c8f"
+  },
+  "BOE-A-2021-4194": {
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-4194",
+   "fecha_actualizacion_boe": "20251220T143911Z",
+   "sha256_texto_xml": "87517649cbc2dfe9c9c64be8565245e9ec6b721f3b95f43ae616728ae058262d"
+  }
+ },
+ "detalle": [
+  {
+   "id": "CPEI-T14-OF-DC166D14",
+   "donde": "BOE-A-2015-11722#a27",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-12314867",
+   "donde": "BOE-A-2015-11722#a27",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-4D9B4755",
+   "donde": "BOE-A-2015-11722#dfsegunda",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-FC25A892",
+   "donde": "BOE-A-2003-23514#a67",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-55F30692",
+   "donde": "BOE-A-2003-23514#a67",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-CC16BA43",
+   "donde": "BOE-A-2003-23514#a68",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-FAF6E4C6",
+   "donde": "BOE-A-2003-23514#a68",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-E0328FDC",
+   "donde": "BOE-A-2003-23514#a70",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-DB06F004",
+   "donde": "BOE-A-2003-23514#a70",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-B7C8B04B",
+   "donde": "BOE-A-2003-23514#a70",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-AC0967B3",
+   "donde": "BOE-A-2003-23514#a69",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-23D8EAF2",
+   "donde": "BOE-A-2003-23514#a69",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-3DF6673D",
+   "donde": "BOE-A-2003-23514#a32",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-EA7C708D",
+   "donde": "BOE-A-2003-23514#a32",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C0D30635",
+   "donde": "BOE-A-2003-23514#a32",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-B13201DF",
+   "donde": "BOE-A-2003-23514#a32",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-31697DFE",
+   "donde": "BOE-A-2003-23514#a122",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-E81F8DC7",
+   "donde": "BOE-A-2003-23514#a88",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C96DD17F",
+   "donde": "BOE-A-2003-23514#a97",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-61112E3C",
+   "donde": "BOE-A-2003-23514#a35",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-F85618B5",
+   "donde": "BOE-A-2003-23514#a36",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-02F28889",
+   "donde": "BOE-A-2003-23514#a36",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-948554E6",
+   "donde": "BOE-A-2003-23514#a60",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-FE830DBB",
+   "donde": "BOE-A-2003-23514#a96",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C650BDF4",
+   "donde": "BOE-A-2003-23514#a119",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-855166A8",
+   "donde": "BOE-A-2003-23514#a20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-5BD82090",
+   "donde": "BOE-A-2003-23514#a125",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-609DBA85",
+   "donde": "BOE-A-2003-23514#a173",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C0344203",
+   "donde": "BOE-A-2003-23514#a173",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-A6E8DA79",
+   "donde": "BOE-A-2003-23514#a173",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-1BFEAB17",
+   "donde": "BOE-A-2003-23514#a173",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C753A21C",
+   "donde": "BOE-A-2003-23514#a173",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-FDD2D200",
+   "donde": "BOE-A-2003-23514#a113",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-FC267287",
+   "donde": "BOE-A-2003-23514#a71",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-9D48991D",
+   "donde": "BOE-A-2003-23514#a71",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-CB1C8A71",
+   "donde": "BOE-A-2003-23514#a71",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-A5E78449",
+   "donde": "BOE-A-1999-1826#v-1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-BA669112",
+   "donde": "BOE-A-1999-1826#v-2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-F7500DB5",
+   "donde": "BOE-A-1999-1826#v-2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-E5E17DD4",
+   "donde": "BOE-A-1999-1826#v-2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-8916671C",
+   "donde": "BOE-A-1999-1826#v-2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-9DA43E89",
+   "donde": "BOE-A-1999-1826#v-2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-84A705C1",
+   "donde": "BOE-A-1999-1826#v-16",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-660C7E93",
+   "donde": "BOE-A-1999-1826#v-16",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-39C8AB11",
+   "donde": "BOE-A-1999-1826#v-24",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-191EFC8B",
+   "donde": "BOE-A-2021-4194#a2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-76403C69",
+   "donde": "BOE-A-2021-4194#a3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-8D0F88B5",
+   "donde": "BOE-A-2021-4194#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-88685310",
+   "donde": "BOE-A-2021-4194#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-3FC45853",
+   "donde": "BOE-A-2021-4194#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-A75DC3B6",
+   "donde": "BOE-A-2021-4194#a6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-0B4CE2B9",
+   "donde": "BOE-A-2021-4194#a6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-5F62CA7D",
+   "donde": "BOE-A-2021-4194#a8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-960AD074",
+   "donde": "BOE-A-2021-4194#a8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C8863EFE",
+   "donde": "BOE-A-1999-1826#iid",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-1AE8B415",
+   "donde": "BOE-A-1999-1826#iid",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-1001E1D2",
+   "donde": "BOE-A-1999-1826#iic",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-408C25FA",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-B74751D5",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-5767E8E0",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C8EAFC3D",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-F6E77C55",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-F62FB597",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-6DB03E92",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-20059E8D",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-2E1C2986",
+   "donde": "BOE-A-2015-11722#ani",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-A8B19656",
+   "donde": "BOE-A-1999-1826#A3-3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-55E9D74A",
+   "donde": "BOE-A-2009-9481#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-8AB3B37F",
+   "donde": "BOE-A-2009-9481#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-4FA9B5CA",
+   "donde": "BOE-A-2009-9481#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-A8D932AF",
+   "donde": "BOE-A-2009-9481#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-B2A52EBA",
+   "donde": "BOE-A-2009-9481#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-906C5A12",
+   "donde": "BOE-A-2009-9481#a4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-B7C2211B",
+   "donde": "BOE-A-2009-9481#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-0970E08D",
+   "donde": "BOE-A-2009-9481#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-B4397C68",
+   "donde": "BOE-A-2009-9481#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-A525B2E3",
+   "donde": "BOE-A-2009-9481#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-29B1FBA5",
+   "donde": "BOE-A-2009-9481#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-0D3A047E",
+   "donde": "BOE-A-2009-9481#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-97ACB86B",
+   "donde": "BOE-A-2009-9481#a5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-AD156D17",
+   "donde": "BOE-A-2009-9481#a12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-C1F2E669",
+   "donde": "BOE-A-2009-9481#a13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-703EF94E",
+   "donde": "BOE-A-2009-9481#a13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-01B794B6",
+   "donde": "BOE-A-2009-9481#a45",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-81FC184B",
+   "donde": "BOE-A-2009-9481#a74",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-24EE6612",
+   "donde": "BOE-A-2009-9481#anvii",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-96746369",
+   "donde": "BOE-A-2009-9481#dtprimera",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T14-OF-F95B1A80",
+   "donde": "BOE-A-2009-9481#dtprimera",
+   "literal": true,
+   "repite_respuesta_de": null
+  }
+ ]
+}

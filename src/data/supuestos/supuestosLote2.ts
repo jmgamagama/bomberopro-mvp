@@ -10,10 +10,11 @@
  * Fórmulas: física e hidráulica estándar. Cada pregunta cita su fuente con localización exacta:
  * oficial cuando existe (BOE, guía del IDAE/MITECO) y, si no, material educativo público y
  * gratuito (OpenStax, Universitat Politècnica de València, Xunta de Galicia). Todas las URL se
- * comprobaron con curl el 18/10/2026 (FUENTES_LOTE2_VERIFICADAS).
+ * comprobaron con curl el 18/10/2026 y de nuevo el 08/11/2026 (FUENTES_LOTE2_VERIFICADAS).
  *
- * Todos quedan «pendiente de revisión» (no están en REVIEWED_DECKS): el alumno no los ve hasta la
- * revisión humana. Los resultados se recalculan de forma independiente en supuestosLote2.test.ts.
+ * Revisión: los 7 casos se cotejaron pregunta a pregunta el 08/11/2026 y están en REVIEWED_DECKS
+ * (docs/REVISION_SUPUESTOS_LOTE2_2026-11-08.md); el alumno los ve. Los resultados se recalculan de
+ * forma independiente en supuestosLote2.test.ts.
  *
  * Convenios comunes: g = 9,81 m/s²; densidad del agua 1000 kg/m³; fluidos ideales salvo que el
  * enunciado dé pérdidas de carga.
@@ -62,7 +63,7 @@ const BOE_UNIDADES_URL = 'https://www.boe.es/buscar/act.php?id=BOE-A-2010-927#an
 const BOE_UNIDADES_LOC = 'RD 2032/2009 (unidades legales de medida), anexo, capítulo IV, tabla 8';
 const BOE_UNIDADES = `${BOE_UNIDADES_LOC}: 1 bar = 0,1 MPa = 100 kPa = 10⁵ Pa. BOE-A-2010-927, texto consolidado: ${BOE_UNIDADES_URL}`;
 
-/** URL citadas en el lote, comprobadas con curl (HTTP 200) el 18/10/2026. */
+/** URL citadas en el lote, comprobadas con curl (HTTP 200) el 18/10/2026 y el 08/11/2026. */
 export const FUENTES_LOTE2_VERIFICADAS: readonly string[] = [
   `${OS_BASE}3-5-caida-libre`,
   `${OS_BASE}7-4-potencia`,
@@ -109,14 +110,13 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         opciones: [
           'Del volumen total de agua que contiene el aljibe',
           'De la superficie del fondo',
-          'Solo de la profundidad bajo la superficie libre (y de la densidad del líquido)',
-          'De la inclinación y la forma de las paredes',
+          'Solo de la profundidad desde la superficie',
+          'De la forma del recipiente',
         ],
         correcta: 2,
         explicacion:
-          'En un líquido en reposo de densidad constante, p = p₀ + ρ·g·h: la presión solo depende de la profundidad h ' +
-          'bajo la superficie libre, no de la forma del recipiente ni de la cantidad de agua. La fuerza total sobre el ' +
-          'fondo sí depende de su superficie, pero aquí se pregunta por la presión.',
+          'OpenStax, tras la ecuación 14.9 (p = p₀ + ρ·g·h): «la presión en un fluido solo depende de la profundidad desde ' +
+          'la superficie y no de la forma del recipiente». Tampoco depende de la cantidad de agua ni de la superficie del fondo.',
         ...openstax('14.1', '14-1-fluidos-densidad-y-presion', '«Presión en un fluido con densidad constante», ecuación 14.9'),
       },
       {
@@ -183,15 +183,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         tipo: 'test',
         enunciado: 'En ese tubo en U con aceite y agua, ¿qué rama tiene su superficie libre más alta?',
         opciones: [
-          'La del agua, porque es el líquido más denso',
-          'La del aceite, porque al ser menos denso necesita más altura para equilibrar la misma presión',
-          'Las dos quedan a la misma altura, como en unos vasos comunicantes con un solo líquido',
+          'La del agua: 34 cm frente a 29,58 cm del aceite, medidos desde la superficie de separación',
+          'La del aceite: 34 cm frente a 29,58 cm del agua, medidos desde la superficie de separación',
+          'Las dos quedan a la misma altura',
           'Depende del diámetro de cada rama',
         ],
         correcta: 1,
         explicacion:
-          'Como ρ_aceite·h_aceite = ρ_agua·h_agua y el aceite es menos denso, su columna es más alta (34 cm frente a 29,58 cm ' +
-          'sobre la superficie de separación). Solo con densidades iguales quedarían al mismo nivel; el diámetro no influye.',
+          'De ρ₁·h₁ = ρ₂·h₂ (ejemplo 14.2): el aceite forma 34 cm sobre la superficie de separación y el agua sube ' +
+          '870 × 34 / 1000 = 29,58 cm; la rama del aceite queda más alta. «Si los dos lados tienen la misma densidad, tienen la ' +
+          'misma altura». En la fórmula no interviene el diámetro de las ramas.',
         ...openstax('14.2', '14-2-medir-la-presion', 'Ejemplo 14.2 «Alturas de los fluidos en un tubo en U abierto»'),
       },
       {
@@ -200,7 +201,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         enunciado:
           'Al final de la sesión, una línea con la lanza cerrada (agua en reposo) sube por la fachada hasta 14 m por encima ' +
           'de la salida de la bomba, cuyo manómetro marca 7,5 bar. ¿Qué presión manométrica hay en la lanza? (Resultado en bar.)',
-        formula: 'Fluido en reposo: p_lanza = p_bomba − ρ · g · Δh;  1 bar = 100 000 Pa',
+        formula: 'Fluido en reposo: p₁ + ρ g h₁ = p₂ + ρ g h₂  →  p_lanza = p_bomba − ρ · g · Δh;  1 bar = 100 000 Pa',
         pasos: [
           { descripcion: 'Presión en la bomba en pascales', operacion: '7.5 × 100000', resultado: 750000, unidad: 'Pa' },
           { descripcion: 'Presión de la columna de 14 m, ρ · g · Δh', operacion: '1000 × 9.81 × 14', resultado: 137340, unidad: 'Pa' },
@@ -211,12 +212,12 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         unidad: 'bar',
         tolerancia: 0.01,
         explicacion:
-          'Con el agua en reposo no hay pérdidas de carga ni influye la longitud de la manguera: entre dos puntos de un líquido ' +
-          'en reposo la presión cambia en ρ·g·Δh (p = p₀ + ρ·g·h). Subir 14 m resta 1000 × 9,81 × 14 = 137 340 Pa: ' +
+          'Con el agua en reposo, la ecuación de Bernoulli para fluidos estáticos es p₁ + ρ·g·h₁ = p₂ + ρ·g·h₂: entre la ' +
+          'bomba y la lanza la presión cambia en ρ·g·Δh. Subir 14 m resta 1000 × 9,81 × 14 = 137 340 Pa: ' +
           '750 000 − 137 340 = 612 660 Pa ≈ 6,13 bar (1 bar = 10⁵ Pa, RD 2032/2009).',
-        ...openstax('14.1', '14-1-fluidos-densidad-y-presion', '«Presión en un fluido con densidad constante», ecuación 14.9'),
+        ...openstax('14.6', '14-6-ecuacion-de-bernoulli', '«Ecuación de Bernoulli para fluidos estáticos» (p₁ + ρgh₁ = p₂ + ρgh₂)'),
         fuente:
-          `Física universitaria, vol. 1 (OpenStax), apdo. 14.1, «Presión en un fluido con densidad constante», ecuación 14.9. ${OS_DESC}: ${OS_BASE}14-1-fluidos-densidad-y-presion — ` +
+          `Física universitaria, vol. 1 (OpenStax), apdo. 14.6, «Ecuación de Bernoulli para fluidos estáticos» (p₁ + ρgh₁ = p₂ + ρgh₂). ${OS_DESC}: ${OS_BASE}14-6-ecuacion-de-bernoulli — ` +
           `Conversión de unidades: ${BOE_UNIDADES}`,
       },
     ],
@@ -302,15 +303,15 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         opciones: [
           'Se hundirá, porque es metálico',
           'Quedará quieto a media profundidad',
-          'Subirá y flotará, porque su peso (unos 736 N) es menor que el empuje que recibiría sumergido del todo',
+          'Flotará: su densidad media (unos 341 kg/m³) es menor que la del fluido que lo rodea',
           'Se hundirá o flotará según la profundidad de la balsa',
         ],
         correcta: 2,
         explicacion:
-          'Su peso es 75 × 9,81 = 735,75 N, menor que el empuje con el bidón sumergido (2158,2 N): la fuerza neta es hacia ' +
-          'arriba y flota, sumergido solo en parte. Dicho de otro modo, su densidad media (75 / 0,22 ≈ 341 kg/m³) es menor ' +
-          'que la del agua. Para un líquido incompresible el empuje no cambia con la profundidad.',
-        ...openstax('14.4', '14-4-principio-de-arquimedes-y-flotabilidad', '«Principio de Arquímedes» y «Densidad y principio de Arquímedes»'),
+          'Su densidad media es 75 / 0,22 ≈ 341 kg/m³, menor que la del agua (1000 kg/m³). OpenStax: «Si la densidad media de ' +
+          'un objeto es menor que la del fluido que lo rodea, flotará». Lo mismo con fuerzas: su peso (75 × 9,81 = 735,75 N) ' +
+          'es menor que el empuje con el bidón sumergido (2158,2 N), y si F_B es mayor que el peso del objeto, el objeto se eleva.',
+        ...openstax('14.4', '14-4-principio-de-arquimedes-y-flotabilidad', '«Densidad y principio de Arquímedes» y figura 14.21 de «Principio de Arquímedes»'),
       },
       {
         id: 't9-pascal-arquimedes-01-p6',
@@ -361,7 +362,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         unidad: 'l/min',
         tolerancia: 1,
         explicacion: 'El caudal es el producto de la sección por la velocidad media: 0,0012 × 3,5 = 0,0042 m³/s = 4,2 l/s = 252 l/min.',
-        ...openstax('14.5', '14-5-dinamicas-de-fluidos', '«La tasa de flujo y su relación con la velocidad» (Q = Av)'),
+        ...openstax('14.5', '14-5-dinamicas-de-fluidos', '«La tasa de flujo y su relación con la velocidad» (Q = Av; 1 L = 10⁻³ m³)'),
       },
       {
         id: 't9-caudal-01-p2',
@@ -369,8 +370,8 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         enunciado: 'Ese caudal de 252 l/min, expresado en m³/h, es:',
         opciones: ['4,2 m³/h', '15,12 m³/h', '1,512 m³/h', '151,2 m³/h'],
         correcta: 1,
-        explicacion: '252 l/min × 60 min/h = 15 120 l/h = 15,12 m³/h (1 m³ = 1000 l). 4,2 es el valor en l/s.',
-        ...openstax('14.5', '14-5-dinamicas-de-fluidos', '«La tasa de flujo y su relación con la velocidad», ecuación 14.13 (Q = dV/dt)'),
+        explicacion: '252 l/min × 60 min/h = 15 120 l/h = 15,12 m³/h (un litro es 1/1000 de metro cúbico). 4,2 es el valor en l/s.',
+        ...openstax('14.5', '14-5-dinamicas-de-fluidos', '«La tasa de flujo y su relación con la velocidad», ecuación 14.13 (Q = dV/dt; 1 L = 10⁻³ m³)'),
       },
       {
         id: 't9-caudal-01-p3',
@@ -407,8 +408,8 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         correcta: 2,
         explicacion:
           'Con Q constante, v = Q/A, y la sección circular es proporcional al cuadrado del diámetro: con la mitad de ' +
-          'diámetro la sección es la cuarta parte y la velocidad, 4 veces mayor.',
-        ...openstax('14.5', '14-5-dinamicas-de-fluidos', '«La tasa de flujo y su relación con la velocidad», ecuación 14.14 (continuidad)'),
+          'diámetro la sección es la cuarta parte y la velocidad, 4 veces mayor (v₂ = (r₁²/r₂²)·v₁, ejemplo 14.5).',
+        ...openstax('14.5', '14-5-dinamicas-de-fluidos', 'ecuación 14.14 (continuidad) y ejemplo 14.5 «Cálculo de la velocidad del fluido a través de una boquilla» (v₂ = r₁²v₁/r₂²)'),
       },
     ],
   },
@@ -432,18 +433,19 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       {
         id: 't9-bernoulli-perdidas-01-p1',
         tipo: 'test',
-        enunciado: 'Al pasar el agua por el estrechamiento del tramo horizontal, con el mismo caudal:',
+        enunciado: 'Al pasar el agua por el estrechamiento del tramo horizontal, para un mismo caudal, a menor sección:',
         opciones: [
-          'la velocidad aumenta y la presión disminuye',
-          'la velocidad y la presión aumentan',
-          'la velocidad y la presión disminuyen',
-          'la velocidad disminuye y la presión aumenta',
+          'mayor velocidad y menor presión',
+          'mayor velocidad y mayor presión',
+          'menor velocidad y menor presión',
+          'menor velocidad y mayor presión',
         ],
         correcta: 0,
         explicacion:
-          'Por continuidad, a menor sección mayor velocidad; y por Bernoulli, si sube la altura cinética baja la de presión ' +
-          'para mantener la energía total. Al ensancharse de nuevo, la presión se recupera.',
-        ...upv('3. La ecuación de Bernoulli', 3),
+          'Artículo de la UPV: «para un mismo caudal, a menor sección, mayor velocidad y menor presión. Al ensancharse de ' +
+          'nuevo, la presión se recupera y la velocidad disminuye». La altura cinética sube y baja la de presión para ' +
+          'mantener el balance de energía.',
+        ...upv('3. La ecuación de Bernoulli', 4),
       },
       {
         id: 't9-bernoulli-perdidas-01-p2',
@@ -514,7 +516,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         explicacion:
           'En la fórmula de Darcy-Weisbach, con f, Q y D iguales, las pérdidas continuas son proporcionales a la longitud: ' +
           '1,9 × 130/40 = 6,175 mca.',
-        ...upv('4. Cálculo de pérdidas por fricción: fórmula de Darcy-Weisbach', 5),
+        ...upv('4. Cálculo de pérdidas por fricción: Fórmula de Darcy-Weisbach', 5),
       },
       {
         id: 't9-bernoulli-perdidas-01-p6',
@@ -525,7 +527,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         opciones: ['se duplican', 'se multiplican por 4', 'se multiplican por 8', 'no cambian'],
         correcta: 1,
         explicacion: 'Según Darcy-Weisbach, h_f = 8fLQ²/(π²gD⁵): con f constante son proporcionales a Q²; con el doble de caudal, 2² = 4 veces más.',
-        ...upv('4. Cálculo de pérdidas por fricción: fórmula de Darcy-Weisbach', 5),
+        ...upv('4. Cálculo de pérdidas por fricción: Fórmula de Darcy-Weisbach', 5),
       },
       {
         id: 't9-bernoulli-perdidas-01-p7',
@@ -536,7 +538,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         opciones: ['se dividen entre 2', 'se dividen entre 4', 'se dividen entre 16', 'se dividen entre 32'],
         correcta: 3,
         explicacion: 'En h_f = 8fLQ²/(π²gD⁵) el diámetro está elevado a la quinta en el denominador: con el doble de diámetro, 2⁵ = 32 veces menos.',
-        ...upv('4. Cálculo de pérdidas por fricción: fórmula de Darcy-Weisbach', 5),
+        ...upv('4. Cálculo de pérdidas por fricción: Fórmula de Darcy-Weisbach', 5),
       },
     ],
   },
@@ -558,7 +560,9 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       {
         id: 't9-descarga-chorro-01-p1',
         tipo: 'test',
-        enunciado: 'En el caso ideal, ¿de qué depende la velocidad de salida del agua por el agujero de la cuba?',
+        enunciado:
+          'Si se aplica la ecuación de Bernoulli entre la superficie libre y el agujero (los dos a presión atmosférica y con el ' +
+          'agua de la cuba casi en reposo), ¿de qué depende la velocidad de salida del agua?',
         opciones: [
           'Del tamaño del agujero',
           'De la altura de la superficie libre del agua sobre el agujero',
@@ -567,8 +571,8 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         ],
         correcta: 1,
         explicacion:
-          'Aplicando Bernoulli entre la superficie libre y el agujero (las dos a presión atmosférica y con el agua de la cuba ' +
-          'casi en reposo): ρ·g·h = ½·ρ·v², luego v² = 2·g·h (teorema de Torricelli). Solo depende de la altura h.',
+          'De p + ½·ρ·v² + ρ·g·y = constante, con la misma presión en los dos puntos y v ≈ 0 en la superficie: ' +
+          'ρ·g·h = ½·ρ·v², luego v² = 2·g·h (teorema de Torricelli). Solo interviene la altura h de la superficie libre sobre el agujero.',
         ...openstax('14.6', '14-6-ecuacion-de-bernoulli', '«Ecuación de Bernoulli», ecuación 14.16'),
       },
       {
@@ -605,6 +609,9 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
           'La fuerza es igual a la variación del momento lineal por unidad de tiempo (F = dp/dt, con p = m·v). Cada segundo ' +
           'salen 4,8 kg de agua que pasan del reposo a 6 m/s: F = 4,8 × 6 = 28,8 N, en sentido contrario al chorro.',
         ...openstax('9.2', '9-2-impulso-y-colisiones', '«Momento y fuerza», ecuación 9.9 (F = dp/dt)'),
+        fuente:
+          `Física universitaria, vol. 1 (OpenStax), apdo. 9.2, «Momento y fuerza», ecuación 9.9 (F = dp/dt). ${OS_DESC}: ${OS_BASE}9-2-impulso-y-colisiones — ` +
+          `Caudal y masa por segundo: apdo. 14.5, «La tasa de flujo y su relación con la velocidad» (Q = Av) y ecuación 14.15 (dm/dt = ρAv). ${OS_BASE}14-5-dinamicas-de-fluidos`,
       },
       {
         id: 't9-descarga-chorro-01-p4',
@@ -620,7 +627,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         tolerancia: 0.05,
         explicacion:
           'Sin rozamiento, el agua sube como un cuerpo en caída libre lanzado hacia arriba. En el punto más alto v = 0, así ' +
-          'que h = v₀²/(2g) = 289 / 19,62 ≈ 14,73 m. El rozamiento con el aire lo reduce en la práctica.',
+          'que h = v₀²/(2g) = 289 / 19,62 ≈ 14,73 m.',
         ...openstax('3.5', '3-5-caida-libre', '«Ecuaciones cinemáticas para objetos en caída libre», ecuación 3.17'),
       },
       {
@@ -666,7 +673,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         unidad: 'kJ',
         tolerancia: 1,
         explicacion: 'La energía potencial gravitatoria cerca de la superficie es U = m·g·y, así que subir 24 000 kg de agua 9 m supone ΔU = 24 000 × 9,81 × 9 = 2 118 960 J ≈ 2119 kJ.',
-        ...openstax('8.1', '8-1-energia-potencial-de-un-sistema', '«Energía potencial gravitacional cerca de la superficie de la Tierra», ecuación 8.5'),
+        ...openstax('8.1', '8-1-energia-potencial-de-un-sistema', '«Energía potencial gravitacional cerca de la superficie de la Tierra», ecuaciones 8.4 y 8.5'),
       },
       {
         id: 't9-bombeo-01-p2',
@@ -734,13 +741,14 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         id: 't9-bombeo-01-p6',
         tipo: 'test',
         enunciado:
-          'Si en cambio se unen en paralelo dos bombas idénticas cuyo punto nominal es Q* = 7 l/s a H* = 40 m c.a., ¿cuál es ' +
-          'el punto nominal del conjunto?',
+          'Si en cambio se unen en paralelo dos bombas idénticas cuyo punto de funcionamiento nominal es Q* = 7 l/s a ' +
+          'H* = 40 m c.a., ¿cuál es el punto de funcionamiento nominal del conjunto?',
         opciones: ['7 l/s a 80 m c.a.', '14 l/s a 40 m c.a.', '14 l/s a 80 m c.a.', '7 l/s a 40 m c.a.'],
         correcta: 1,
         explicacion:
-          'En paralelo las curvas se suman en caudal para cada altura manométrica: el punto nominal del conjunto de dos ' +
-          'bombas idénticas es (2Q*, H*) = 14 l/s a 40 m c.a. El punto real de trabajo dependerá después de la curva del circuito.',
+          'En paralelo, la curva del conjunto se forma con la suma del caudal de cada bomba para una misma altura manométrica. ' +
+          'IDAE: «Cuando se unen dos bombas idénticas en paralelo, el punto de funcionamiento nominal del conjunto es 2Q*,H*»: ' +
+          '14 l/s a 40 m c.a.',
         ...idae('4.2 Acoplamientos serie y paralelo, «Acoplamiento en paralelo»', 25),
       },
     ],
@@ -764,15 +772,17 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       {
         id: 't22-poleas-01-p1',
         tipo: 'test',
-        enunciado: 'Si se iza la carga con una sola polea fija anclada arriba, la fuerza que hay que hacer en la cuerda es…',
+        enunciado: 'Si se iza la carga con una sola polea fija anclada arriba, la polea fija…',
         opciones: [
-          'igual al peso de la carga; la polea solo cambia la dirección de la fuerza',
-          'la mitad del peso de la carga',
-          'la cuarta parte del peso de la carga',
-          'el doble del peso de la carga',
+          'no reduce la fuerza que necesitas para levantar el objeto, pero sí cambia la dirección en la que aplicas la fuerza',
+          'reduce a la mitad la fuerza que necesitas para levantar el objeto',
+          'reduce a la cuarta parte la fuerza que necesitas para levantar el objeto',
+          'duplica la fuerza que necesitas para levantar el objeto',
         ],
         correcta: 0,
-        explicacion: 'La polea fija no reduce la fuerza necesaria (F = P): solo cambia la dirección en la que se tira, lo que resulta más cómodo.',
+        explicacion:
+          'Recurso de la Xunta: «La polea fija no reduce la fuerza que necesitas para levantar el objeto, pero sí cambia la ' +
+          'dirección en la que aplicas la fuerza» (P = F). Se puede tirar hacia abajo, lo que suele ser más cómodo.',
         ...xunta('«Polea fija»'),
       },
       {
@@ -791,8 +801,11 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         tolerancia: 1,
         explicacion:
           'En la polea móvil la carga se reparte entre los dos ramales de la cuerda y cada uno soporta la mitad: ' +
-          'F = 627,84 / 2 = 313,92 N.',
+          'F = 627,84 / 2 = 313,92 N. El peso cerca de la superficie de la Tierra es m·g (OpenStax, apdo. 8.1).',
         ...xunta('«Polea móvil»'),
+        fuente:
+          `«Pasear sin barreras» (Xunta de Galicia), 3.3 Mecanismos para reducir la carga, «Polea móvil» (F = P/2). ${XUNTA_DESC}: ${XUNTA_URL} — ` +
+          `Peso m·g: Física universitaria, vol. 1 (OpenStax), apdo. 8.1, «Energía potencial gravitacional cerca de la superficie de la Tierra». ${OS_BASE}8-1-energia-potencial-de-un-sistema`,
       },
       {
         id: 't22-poleas-01-p3',
@@ -801,15 +814,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
           'Se añade una polea fija arriba: la cuerda anclada pasa primero por la polea móvil de la carga y luego por la fija ' +
           '(polipasto sencillo). Respecto a la polea móvil sola…',
         opciones: [
-          'la fuerza sigue siendo la mitad del peso, pero se tira hacia abajo, que es más cómodo',
-          'la fuerza pasa a ser la cuarta parte del peso',
-          'la fuerza vuelve a ser igual al peso',
-          'la fuerza pasa a ser el doble del peso',
+          'F = P/2, pero para levantar la carga tiramos hacia abajo, que es mucho más cómodo',
+          'F = P/4, y para levantar la carga tiramos hacia abajo',
+          'F = P, y para levantar la carga tiramos hacia abajo',
+          'F = 2P, y para levantar la carga tiramos hacia abajo',
         ],
         correcta: 0,
         explicacion:
-          'En el polipasto sencillo (una polea fija y una móvil) la polea móvil divide la fuerza entre dos y la fija solo ' +
-          'cambia su dirección: F = P/2, tirando hacia abajo.',
+          'Recurso de la Xunta: en el polipasto más sencillo (una polea fija y una móvil) «la polea móvil divide la fuerza en dos ' +
+          'y la polea fija cambia la dirección de la fuerza»: F = P/2. «Parece igual que la polea móvil, pero sabemos que en ' +
+          'este caso para levantar la carga tiramos hacia abajo, que es mucho más cómodo».',
         ...xunta('«Polipasto»'),
       },
       {
@@ -824,7 +838,7 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
         explicacion:
           'Subiendo a velocidad constante la energía cinética no cambia, y el trabajo hecho sobre la carga es el aumento de su ' +
           'energía potencial gravitatoria: m·g·Δy = 64 × 9,81 × 8,5 = 5336,64 J.',
-        ...openstax('8.1', '8-1-energia-potencial-de-un-sistema', '«Energía potencial gravitacional cerca de la superficie de la Tierra», ecuación 8.5'),
+        ...openstax('8.1', '8-1-energia-potencial-de-un-sistema', '«Energía potencial gravitacional cerca de la superficie de la Tierra», ecuaciones 8.4 y 8.5'),
       },
       {
         id: 't22-poleas-01-p5',
@@ -841,18 +855,21 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       {
         id: 't22-poleas-01-p6',
         tipo: 'test',
-        enunciado: 'Con poleas ideales, al usar la polea móvil en lugar de la fija, el trabajo total para subir la carga los 8,5 m…',
+        enunciado:
+          'Con poleas ideales, al usar la polea móvil en lugar de la fija, el trabajo que hay que hacer sobre la carga para ' +
+          'subirla los 8,5 m…',
         opciones: [
-          'es el mismo, m·g·h: la polea reduce la fuerza, no el trabajo',
+          'es el mismo, m·g·Δy = 5336,64 J',
           'se reduce a la mitad',
           'se reduce a la cuarta parte',
           'se duplica',
         ],
         correcta: 0,
         explicacion:
-          'El trabajo sobre la carga es el aumento de su energía potencial, m·g·Δy, que solo depende de la altura subida y no ' +
-          'del sistema de poleas. Sin rozamiento, la polea móvil reduce la fuerza a la mitad pero no el trabajo.',
-        ...openstax('8.1', '8-1-energia-potencial-de-un-sistema', '«Energía potencial gravitacional cerca de la superficie de la Tierra», ecuación 8.5'),
+          'El trabajo sobre la carga es el aumento de su energía potencial, ΔU = m·g·(y_B − y_A) (ecuación 8.4): en la fórmula ' +
+          'solo intervienen la masa, g y la altura subida, no el sistema de poleas. La polea móvil reduce la fuerza a la mitad ' +
+          '(F = P/2), no la energía potencial ganada.',
+        ...openstax('8.1', '8-1-energia-potencial-de-un-sistema', '«Energía potencial gravitacional cerca de la superficie de la Tierra», ecuaciones 8.4 y 8.5'),
       },
     ],
   },

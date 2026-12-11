@@ -71,6 +71,11 @@ def verificar(c: dict, d: pathlib.Path) -> dict:
     if doc is None:
         return r | {'estado': 'no_insst' if 'insst.es' not in c['fuente'] else 'doc_desconocido'}
     resp = norm(c['respuesta'])
+    if c['id'] in vfl.TRANSCRITAS and n is not None:  # fórmula de la NTP 362 transcrita a mano (feat/t9-fuentes-ue, 02/11/2026)
+        exacta, capa = vfl.TRANSCRITAS[c['id']]
+        if c['respuesta'] == exacta and norm(capa) in norm(pagina(d, doc, n)):
+            return r | {'estado': 'ok', 'doc': doc, 'pagina': n, 'metodo': 'fórmula transcrita a mano desde la imagen del PDF'}
+        return r | {'estado': 'no_literal', 'doc': doc, 'pagina': n, 'motivo': 'la transcripción no cuadra con la capa de texto'}
     if n is None:  # la cita no da página: se busca en todo el PDF
         paginas = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', str(d / f'{doc}.pdf')], capture_output=True, text=True).stdout).group(1))
         en = [k for k in range(1, paginas + 1) if resp in norm(pagina(d, doc, k))]

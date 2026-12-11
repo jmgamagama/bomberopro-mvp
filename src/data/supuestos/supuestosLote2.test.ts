@@ -81,10 +81,11 @@ describe('lote 2: contenido', () => {
     expect(auditSupuestos(SUPUESTOS_LOTE2)).toEqual([]);
   });
 
-  it('todos quedan pendientes de revisión (el alumno no los ve)', () => {
+  it('los 7 están revisados (08/11/2026) con su informe y el alumno los ve', () => {
     for (const s of SUPUESTOS_LOTE2) {
-      expect(REVIEWED_DECKS, s.id).not.toHaveProperty(s.id);
-      expect(getDeckRevision(s.id), s.id).toBe('pendiente');
+      expect(REVIEWED_DECKS[s.id]?.revision, s.id).toBe('revisado');
+      expect(REVIEWED_DECKS[s.id]?.informe, s.id).toBe('docs/REVISION_SUPUESTOS_LOTE2_2026-11-08.md');
+      expect(getDeckRevision(s.id), s.id).toBe('revisado');
     }
   });
 

@@ -13,3 +13,6 @@ content/
 supabase/migrations/*_datos_*.sql
 pwa-capturas/
 __pycache__/
+
+# ADR 2025 (16,7 MB): no se versiona; URL y SHA-256 en data/fuentes/BOE-A-2025-77/meta.json
+data/fuentes/BOE-A-2025-77/BOE-A-2025-77.pdf

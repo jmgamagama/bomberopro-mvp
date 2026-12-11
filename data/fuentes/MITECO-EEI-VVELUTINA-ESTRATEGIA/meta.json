@@ -1,0 +1,17 @@
+{
+ "id": "MITECO-EEI-VVELUTINA-ESTRATEGIA",
+ "titulo": "MITECO, «Estrategia de gestión, control y posible erradicación del avispón asiático o avispa negra (Vespa velutina ssp. nigrithorax) en España» (aprobada por la Comisión Estatal para el Patrimonio Natural y la Biodiversidad el 14/11/2014 y por la Conferencia Sectorial de Medio Ambiente el 16/04/2015)",
+ "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/publicaciones/estrategias/estrategia_vespavelutina_tcm30-69976.pdf",
+ "pagina_indice": "https://www.miteco.gob.es/es/biodiversidad/publicaciones/pbl-fauna-flora-estrategias-eei-vespa.html",
+ "archivo": null,
+ "paginas": 62,
+ "nota_paginas": "Se cita la página N del PDF (#page=N); la página impresa del documento es N - 4.",
+ "pdf_creado": "2015-05-12",
+ "last_modified_http": "Wed, 29 Mar 2023 15:48:47 GMT",
+ "descargado": "2026-11-08T19:55:00+01:00",
+ "sha256_pdf": "b196e2adfa333db027144ecbbc659c26a60534e2be11384f37f057fd04c98783",
+ "vigencia": "«La vigencia de esta Estrategia es indefinida» (apdo. 3.4). Es la versión publicada hoy en la página de MITECO (consultada el 08/11/2026); no se ha localizado una revisión posterior.",
+ "texto_paginas": "paginas.json (pdftotext de poppler, solo las páginas citadas)",
+ "por_que_sin_pdf": "PDF de 5,4 MB con fotografías de terceros (portada ©Muséum de Toulouse, Agents Rurals, FAAC…): el repo guarda solo la URL, el SHA-256 y el texto de las páginas citadas.",
+ "uso": "fichas del Tema 24, lote 02 (feat/t24-velutina, 08/11/2026)"
+}

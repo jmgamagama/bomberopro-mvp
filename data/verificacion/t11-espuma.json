@@ -1,0 +1,300 @@
+{
+ "fichas": 57,
+ "literales": 57,
+ "pdf_insst": {
+  "url": "https://www.insst.es/documents/94886/162520/Cap%C3%ADtulo%2041.%20Incendios.pdf",
+  "sha256": "5c847211ddb87c8a27e28321b53dadd3b8261196205ed5b2c786e153b974bebd"
+ },
+ "normas_boe": [
+  "BOE-A-2017-6606",
+  "BOE-A-2017-8755",
+  "BOE-A-2025-7190"
+ ],
+ "detalle": [
+  {
+   "id": "CPEI-T11-OF-32E578FC",
+   "donde": "BOE-A-2017-6606#s1-2",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-87E88D17",
+   "donde": "BOE-A-2017-6606#s1-2",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-69AF5A25",
+   "donde": "BOE-A-2017-6606#s1-2",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-00FC5B7E",
+   "donde": "BOE-A-2017-6606#s1-2",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-99AAB724",
+   "donde": "BOE-A-2017-6606#s1-2",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-373DCC28",
+   "donde": "BOE-A-2017-6606#ap",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-C263A015",
+   "donde": "BOE-A-2017-6606#ap",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-9A1533AD",
+   "donde": "BOE-A-2017-6606#ap",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-EE90086D",
+   "donde": "BOE-A-2017-6606#ap",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-D6EA16EB",
+   "donde": "BOE-A-2017-6606#ap",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-3B07B800",
+   "donde": "BOE-A-2017-6606#ai-4",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-3924F451",
+   "donde": "BOE-A-2017-6606#ai-4",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-42E0274E",
+   "donde": "BOE-A-2017-6606#ai-4",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-742EE75B",
+   "donde": "BOE-A-2017-6606#s1-3",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-3E70802E",
+   "donde": "BOE-A-2017-6606#s1-3",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-09899726",
+   "donde": "BOE-A-2025-7190#ai-3",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-F045740C",
+   "donde": "BOE-A-2025-7190#ai-3",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-65D939A4",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-07F986D8",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-B37DC5CA",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-369BB486",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-4A049D93",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-B20DD61D",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-A2215B26",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-0430B3EF",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-63223298",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-B6209EF5",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-AE759F95",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-C741C294",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-A1B4199C",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-141FB318",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-ECD51F7B",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-2BD19CB6",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-E5131B26",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-D0BE77BE",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-A4F60B6F",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-AFCADADC",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-3E17FE40",
+   "donde": "BOE-A-2017-8755#ar-40",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-D561D605",
+   "donde": "BOE-A-2017-8755#ar-41",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-64CEB7A2",
+   "donde": "BOE-A-2017-8755#ar-39",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-71861B2C",
+   "donde": "BOE-A-2017-8755#ar-38",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-5ACD5DB7",
+   "donde": "BOE-A-2017-8755#ar-31",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-E5079B1E",
+   "donde": "BOE-A-2017-8755#ar-31",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-8B4A2505",
+   "donde": "BOE-A-2017-8755#ar-65",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-97AB1AF3",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-08EFAC2D",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-4282E90B",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-9910079F",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-FB48372E",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-9A237477",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-44FD6BD2",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-A546F438",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-CA31D7C0",
+   "donde": "INSST-OIT-CAP41 pág. 5",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-DF5002F3",
+   "donde": "INSST-OIT-CAP41 pág. 24",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-8C104CA8",
+   "donde": "INSST-OIT-CAP41 pág. 24",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-BF63F4B8",
+   "donde": "INSST-OIT-CAP41 pág. 24",
+   "literal": true
+  },
+  {
+   "id": "CPEI-T11-OF-E8522790",
+   "donde": "INSST-OIT-CAP41 pág. 24",
+   "literal": true
+  }
+ ]
+}

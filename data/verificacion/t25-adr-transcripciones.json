@@ -1,0 +1,362 @@
+{
+ "T": {
+  "CPEI-T25-OF-67379FD7": {
+   "pagina": 98,
+   "transcripcion": "Clase 1 Materias y objetos explosivos",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-70248DDB": {
+   "pagina": 98,
+   "transcripcion": "Clase 2 Gases",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-B4A31082": {
+   "pagina": 98,
+   "transcripcion": "Clase 3 Líquidos inflamables",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-55C1E681": {
+   "pagina": 98,
+   "transcripcion": "Clase 4.1 Materias sólidas inflamables, materias autorreactivas, materias polimerizantes y materias explosivas desensibilizadas sólidas",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-FA53A0E6": {
+   "pagina": 98,
+   "transcripcion": "Clase 4.2 Materias que pueden experimentar inflamación espontánea",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-26F13EB5": {
+   "pagina": 98,
+   "transcripcion": "Clase 4.3 Materias que en contacto con el agua desprenden gases inflamables",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-62F1EA55": {
+   "pagina": 98,
+   "transcripcion": "Clase 5.1 Materias comburentes",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-C90181B5": {
+   "pagina": 98,
+   "transcripcion": "Clase 5.2 Peróxidos orgánicos",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-9AABB1A7": {
+   "pagina": 98,
+   "transcripcion": "Clase 6.1 Materias tóxicas",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-2B113A7F": {
+   "pagina": 98,
+   "transcripcion": "Clase 6.2 Materias infecciosas",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-DBFB4CA9": {
+   "pagina": 98,
+   "transcripcion": "Clase 7 Materias radiactivas",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-11590175": {
+   "pagina": 98,
+   "transcripcion": "Clase 8 Materias corrosivas",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-4AF2CAF4": {
+   "pagina": 98,
+   "transcripcion": "Clase 9 Materias y objetos peligrosos diversos",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-0501975D": {
+   "pagina": 99,
+   "transcripcion": "A fines de clasificación, las materias cuyo punto de fusión o el punto de fusión inicial sea igual o inferior a 20 °C a una presión de 101,3 kPa, deberán considerarse como líquidas.",
+   "respuesta_nueva": "Las materias cuyo punto de fusión o el punto de fusión inicial sea igual o inferior a 20 °C a una presión de 101,3 kPa"
+  },
+  "CPEI-T25-OF-A9A44D5D": {
+   "pagina": 108,
+   "transcripcion": "Materias pirotécnicas: materias explosivas destinadas a producir un efecto calorífico, luminoso, sonoro, gaseoso o fumígeno o una combinación de tales efectos, como consecuencia de reacciones químicas exotérmicas autosostenidas no detonantes.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-595BFBDE": {
+   "pagina": 109,
+   "transcripcion": "El código de clasificación se compone del número de división y la letra del grupo de compatibilidad.",
+   "respuesta_nueva": "Del número de división y la letra del grupo de compatibilidad"
+  },
+  "CPEI-T25-OF-25E14C6B": {
+   "pagina": 109,
+   "transcripcion": "División 1.1 Materias y objetos que presentan un peligro de explosión en masa (una explosión en masa es una explosión que afecta de manera prácticamente instantánea a casi toda la carga)",
+   "respuesta_nueva": "Un peligro de explosión en masa (una explosión en masa es una explosión que afecta de manera prácticamente instantánea a casi toda la carga)"
+  },
+  "CPEI-T25-OF-D9BC1B41": {
+   "pagina": 109,
+   "transcripcion": "División 1.2 Materias y objetos que presentan un peligro de proyección sin peligro de explosión en masa.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-3D79C9EF": {
+   "pagina": 109,
+   "transcripcion": "División 1.3 Materias y objetos que presentan un peligro de incendio con ligero peligro de efectos de onda expansiva o de proyección o de ambos efectos, pero sin peligro de explosión en masa,",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-A8591FCF": {
+   "pagina": 109,
+   "transcripcion": "División 1.4 Materias y objetos que sólo presentan un pequeño peligro de explosión en caso de ignición o cebado durante el transporte. Los efectos se limitan esencialmente a los bultos y normalmente no dan lugar a la proyección de fragmentos de tamaño apreciable ni a grandes distancias.",
+   "respuesta_nueva": "Sólo presentan un pequeño peligro de explosión en caso de ignición o cebado durante el transporte. Los efectos se limitan esencialmente a los bultos"
+  },
+  "CPEI-T25-OF-527ED362": {
+   "pagina": 109,
+   "transcripcion": "División 1.5 Materias muy poco sensibles que presentan un peligro de explosión en masa, con una sensibilidad tal que,",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-A09D6515": {
+   "pagina": 109,
+   "transcripcion": "División 1.6 Objetos extremadamente poco sensibles que no supongan peligro de explosión en masa.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-183C218C": {
+   "pagina": 132,
+   "transcripcion": "Por gas se entenderá una materia que: a) a 50 °C tenga una tensión de vapor superior a 300 kPa (3 bar); o b) esté por completo en estado gaseoso a 20 °C, a la presión normalizada de 101,3 kPa.",
+   "respuesta_nueva": "a) a 50 °C tenga una tensión de vapor superior a 300 kPa (3 bar); o b) esté por completo en estado gaseoso a 20 °C, a la presión normalizada de 101,3 kPa"
+  },
+  "CPEI-T25-OF-CF384C4F": {
+   "pagina": 132,
+   "transcripcion": "NOTA 1: El N.º ONU 1052, FLUORURO DE HIDRÓGENO ANHÍDRO, se clasificará en la clase 8.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-A8A265E0": {
+   "pagina": 132,
+   "transcripcion": "Gas comprimido: gas que, cuando se embala a presión para su transporte, es enteramente gaseoso a -50 °C; esta categoría comprende todos los gases que tengan una temperatura crítica menor o igual a -50 °C;",
+   "respuesta_nueva": "Gas que, cuando se embala a presión para su transporte, es enteramente gaseoso a -50 °C; esta categoría comprende todos los gases que tengan una temperatura crítica menor o igual a -50 °C"
+  },
+  "CPEI-T25-OF-C38AAF6C": {
+   "pagina": 132,
+   "transcripcion": "Gas licuado a alta presión: un gas que tiene una temperatura crítica superior a -50 °C y menor o igual a +65 °C; y",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-424620FB": {
+   "pagina": 132,
+   "transcripcion": "Gas licuado a baja presión: un gas con temperatura crítica superior a +65 °C;",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-42D43D73": {
+   "pagina": 132,
+   "transcripcion": "Gas licuado refrigerado: un gas que, cuando se embala para su transporte, se encuentra parcialmente en estado líquido a causa de su baja temperatura;",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-40F37618": {
+   "pagina": 132,
+   "transcripcion": "Gas disuelto: un gas que, cuando se embala a presión para su transporte, se encuentra disuelto en un disolvente en fase líquida;",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-479F34FA": {
+   "pagina": 132,
+   "transcripcion": "A asfixiante; O comburente; F inflamable; T tóxico;",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-4450F6BA": {
+   "pagina": 133,
+   "transcripcion": "Para los gases y mezclas de gases que presenten, según estos criterios, propiedades peligrosas que dependan de más de un grupo, los grupos con la letra T prevalecerán sobre los demás grupos. Los grupos con la letra F prevalecerán sobre los grupos designados con las letras A u O.",
+   "respuesta_nueva": "Los grupos con la letra T prevalecerán sobre los demás grupos. Los grupos con la letra F prevalecerán sobre los grupos designados con las letras A u O"
+  },
+  "CPEI-T25-OF-9229C1DB": {
+   "pagina": 133,
+   "transcripcion": "NOTA 3: Los gases corrosivos se considerarán tóxicos y, por tanto, se incluirán en los grupos TC, TFC o TOC.",
+   "respuesta_nueva": "Se considerarán tóxicos y, por tanto, se incluirán en los grupos TC, TFC o TOC"
+  },
+  "CPEI-T25-OF-B2C2E0F3": {
+   "pagina": 133,
+   "transcripcion": "Gases asfixiantes Gases no comburentes, no inflamables y no tóxicos y que diluyan o reemplacen al oxígeno normalmente presente en la atmosfera.",
+   "respuesta_nueva": "Gases no comburentes, no inflamables y no tóxicos y que diluyan o reemplacen al oxígeno normalmente presente en la atmosfera"
+  },
+  "CPEI-T25-OF-99DF9A80": {
+   "pagina": 133,
+   "transcripcion": "Gases inflamables Gases que, a una temperatura de 20 °C y a la presión normalizada de 101,3 kPa: a) sean inflamables en mezclas de un 13% como máximo (volumen) con aire, o b) tengan una banda de inflamabilidad con el aire de al menos 12 puntos de porcentaje, con independencia de su límite inferior de inflamabilidad.",
+   "respuesta_nueva": "a) sean inflamables en mezclas de un 13% como máximo (volumen) con aire, o b) tengan una banda de inflamabilidad con el aire de al menos 12 puntos de porcentaje, con independencia de su límite inferior de inflamabilidad"
+  },
+  "CPEI-T25-OF-428CB691": {
+   "pagina": 133,
+   "transcripcion": "Estos son los gases puros o mezclas de gases con poder comburente mayor que el 23,5%, determinado por un método definido en la norma ISO 10156:2010.",
+   "respuesta_nueva": "Mayor que el 23,5%"
+  },
+  "CPEI-T25-OF-73E6D90F": {
+   "pagina": 141,
+   "transcripcion": "tengan un punto de inflamación máximo de 60 °C (véase en 2.3.3.1 el ensayo pertinente).",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-4A114FAA": {
+   "pagina": 141,
+   "transcripcion": "El título de la clase 3 incluirá igualmente las materias líquidas inflamables y las materias sólidas en estado fundido cuyo punto de inflamación sea superior a 60 °C y que sean entregadas al transporte o transportadas en caliente a una temperatura igual o superior a su punto de inflamación. Estas materias se asignan al N.º ONU 3256.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-0F2381D8": {
+   "pagina": 142,
+   "transcripcion": "NOTA 2. No obstante lo dispuesto en el apartado 2.2.3.1.1 anterior, el combustible para motores diésel, el gasóleo y el aceite mineral para calefacción (ligero), incluidos los productos obtenidos por síntesis con un punto de inflamación superior a 60 °C, pero no superior a 100 °C, se considerarán materias de la clase 3, N.º ONU 1202.",
+   "respuesta_nueva": "Se considerarán materias de la clase 3, N.º ONU 1202"
+  },
+  "CPEI-T25-OF-DA885FD5": {
+   "pagina": 147,
+   "transcripcion": "Las materias sólidas fácilmente inflamables son materias pulverulentas, granuladas o pastosas, que son peligrosas si pueden inflamarse fácilmente por contacto breve con una fuente de ignición, como una cerilla ardiendo, y si la llama se propaga rápidamente.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-505607B0": {
+   "pagina": 147,
+   "transcripcion": "Los polvos metálicos son particularmente peligrosos, pues resultan difíciles de extinguir una vez inflamados; los agentes extintores normales, como el dióxido de carbono o el agua, pueden aumentar el peligro.",
+   "respuesta_nueva": "Pues resultan difíciles de extinguir una vez inflamados; los agentes extintores normales, como el dióxido de carbono o el agua, pueden aumentar el peligro"
+  },
+  "CPEI-T25-OF-E8399826": {
+   "pagina": 147,
+   "transcripcion": "SR Materias autorreactivas. SR1 Que no necesitan regulación de la temperatura; SR2 Que necesitan regulación de la temperatura.",
+   "respuesta_nueva": "Materias autorreactivas"
+  },
+  "CPEI-T25-OF-358A9F00": {
+   "pagina": 156,
+   "transcripcion": "las materias pirofóricas, que son las materias, incluidas las mezclas y soluciones (líquidas o sólidas), que, en contacto con el aire, aun en pequeñas cantidades, se inflamen en un período de cinco minutos.",
+   "respuesta_nueva": "Las materias, incluidas las mezclas y soluciones (líquidas o sólidas), que, en contacto con el aire, aun en pequeñas cantidades, se inflamen en un período de cinco minutos"
+  },
+  "CPEI-T25-OF-C304B76F": {
+   "pagina": 156,
+   "transcripcion": "Estas materias únicamente pueden inflamarse en gran cantidad (varios kilogramos) y después de un largo período de tiempo (horas o días).",
+   "respuesta_nueva": "En gran cantidad (varios kilogramos) y después de un largo período de tiempo (horas o días)"
+  },
+  "CPEI-T25-OF-AD8C1050": {
+   "pagina": 160,
+   "transcripcion": "El título de la clase 4.3 abarca las materias y objetos que, por reacción con el agua, desprenden gases inflamables que pueden formar mezclas explosivas con el aire, así como los objetos que contienen materias de esta clase.",
+   "respuesta_nueva": "Las materias y objetos que, por reacción con el agua, desprenden gases inflamables que pueden formar mezclas explosivas con el aire, así como los objetos que contienen materias de esta clase"
+  },
+  "CPEI-T25-OF-75E8E972": {
+   "pagina": 160,
+   "transcripcion": "Estas mezclas se inflaman fácilmente por influencia de cualquier agente normal de encendido, en particular por llamas desnudas, chispas provocadas por herramientas, lámparas no protegidas, etc.",
+   "respuesta_nueva": "Cualquier agente normal de encendido, en particular por llamas desnudas, chispas provocadas por herramientas, lámparas no protegidas, etc."
+  },
+  "CPEI-T25-OF-7C0CE295": {
+   "pagina": 163,
+   "transcripcion": "El título de la clase 5.1 incluye las materias que, sin ser necesariamente combustibles ellas mismas, pueden, por lo general al desprender oxígeno, provocar o favorecer la combustión de otras materias y los objetos que los contengan.",
+   "respuesta_nueva": "Las materias que, sin ser necesariamente combustibles ellas mismas, pueden, por lo general al desprender oxígeno, provocar o favorecer la combustión de otras materias y los objetos que los contengan"
+  },
+  "CPEI-T25-OF-C701648F": {
+   "pagina": 167,
+   "transcripcion": "P2 Peróxidos orgánicos que necesitan regulación de la temperatura.",
+   "respuesta_nueva": "Peróxidos orgánicos que necesitan regulación de la temperatura"
+  },
+  "CPEI-T25-OF-5DC19F1F": {
+   "pagina": 181,
+   "transcripcion": "que pueden dañar a la salud del ser humano o causar su muerte por inhalación, absorción cutánea o ingestión.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-B8A1AD30": {
+   "pagina": 181,
+   "transcripcion": "Por DL50 (dosis letal media) para la toxicidad aguda por ingestión la dosis estadísticamente establecida de una materia que, administrada una sola vez y por vía oral, es susceptible de causar la muerte, en un plazo de 14 días, a la mitad de un grupo de ratas jóvenes albinas adultas. La DL50 se expresa en masa de materia estudiada por unidad de masa corporal del animal sometido al experimento (mg/kg);",
+   "respuesta_nueva": "La dosis estadísticamente establecida de una materia que, administrada una sola vez y por vía oral, es susceptible de causar la muerte, en un plazo de 14 días, a la mitad de un grupo de ratas jóvenes albinas adultas"
+  },
+  "CPEI-T25-OF-1CE6D185": {
+   "pagina": 192,
+   "transcripcion": "Los agentes patógenos se definen como microorganismos (incluidas las bacterias, los virus, los parásitos y los hongos) y otros agentes tales como los priones, que pueden provocar enfermedades a los animales o a los seres humanos.",
+   "respuesta_nueva": "Microorganismos (incluidas las bacterias, los virus, los parásitos y los hongos) y otros agentes tales como los priones, que pueden provocar enfermedades a los animales o a los seres humanos"
+  },
+  "CPEI-T25-OF-F991C7F6": {
+   "pagina": 192,
+   "transcripcion": "I3 Desechos clínicos;",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-FCCF08B8": {
+   "pagina": 192,
+   "transcripcion": "Categoría A: Materia infecciosa que se transporta en una forma que, al exponerse a ella, es capaz de causar una incapacidad permanente o una enfermedad mortal o potencialmente mortal para seres humanos o animales, hasta entonces con buena salud.",
+   "respuesta_nueva": "Materia infecciosa que se transporta en una forma que, al exponerse a ella, es capaz de causar una incapacidad permanente o una enfermedad mortal o potencialmente mortal para seres humanos o animales, hasta entonces con buena salud"
+  },
+  "CPEI-T25-OF-901620F9": {
+   "pagina": 199,
+   "transcripcion": "Por contaminación se entiende la presencia, en una superficie, de materias radiactivas en cantidades que sobrepasen 0,4 Bq/cm² para los emisores beta y gamma y los emisores alfa de baja toxicidad, o bien 0,04 Bq/cm² para los demás emisores alfa.",
+   "respuesta_nueva": "En cantidades que sobrepasen 0,4 Bq/cm²"
+  },
+  "CPEI-T25-OF-031AD006": {
+   "pagina": 199,
+   "transcripcion": "Por contaminación transitoria se entiende aquella que puede ser eliminada de una superficie en las condiciones normales de transporte.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-5106BA4C": {
+   "pagina": 199,
+   "transcripcion": "Nucleido fisionable se entiende el uranio 233, el uranio 235, el plutonio 239 y el plutonio 241.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-2865A674": {
+   "pagina": 221,
+   "transcripcion": "Por materias corrosivas se entiende aquellas que, por su acción química, causan lesiones cutáneas irreversibles o, en caso de fuga, producen daños materiales, o incluso destruyen, otras mercancías o medios de transporte.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-781D6CC8": {
+   "pagina": 222,
+   "transcripcion": "Por corrosión cutánea se entiende luna lesión cutánea irreversible, a saber, la necrosis visible a través de la epidermis y la dermis que tengan lugar tras la exposición a una materia.",
+   "respuesta_nueva": "Lesión cutánea irreversible, a saber, la necrosis visible a través de la epidermis y la dermis que tengan lugar tras la exposición a una materia"
+  },
+  "CPEI-T25-OF-464F1B08": {
+   "pagina": 231,
+   "transcripcion": "En el título de la clase 9 se incluyen materias y objetos que, a lo largo del transporte, supongan un peligro diferente de los que contemplan las restantes clases.",
+   "respuesta_nueva": "Materias y objetos que, a lo largo del transporte, supongan un peligro diferente de los que contemplan las restantes clases"
+  },
+  "CPEI-T25-OF-ACA2BDD3": {
+   "pagina": 231,
+   "transcripcion": "Las materias que, inhaladas en forma de polvo fino, pueden poner en peligro la salud, comprenden el amianto y las mezclas que lo contengan.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-1E4EA99A": {
+   "pagina": 231,
+   "transcripcion": "Las materias y objetos que, en caso de incendio, pueden formar dioxinas comprenden los difenilos policlorados (PCB), los terfenilos policlorados (PCT) y los difenilos y terfenilos polihalogenados y las mezclas que contienen estas materias, así como los objetos, como transformadores, condensadores y otros objetos, que contienen estas materias o mezclas preparadas con ellas.",
+   "respuesta_nueva": "Los difenilos policlorados (PCB), los terfenilos policlorados (PCT) y los difenilos y terfenilos polihalogenados y las mezclas que contienen estas materias, así como los objetos, como transformadores, condensadores y otros objetos, que contienen estas materias o mezclas preparadas con ellas"
+  },
+  "CPEI-T25-OF-D45ECC4A": {
+   "pagina": 231,
+   "transcripcion": "NOTA: Las mezclas cuyo contenido de PCB o PCT no sobrepasen de 50 mg/kg no están sujetas a las disposiciones del ADR.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-E68BFB5B": {
+   "pagina": 231,
+   "transcripcion": "Las materias que desprenden vapores inflamables comprenden los polímeros que contengan líquidos inflamables y que tengan un punto de inflamación que no sobrepase los 55 °C.",
+   "respuesta_nueva": null
+  },
+  "CPEI-T25-OF-93364B71": {
+   "pagina": 142,
+   "transcripcion": "Grupo de embalaje: I; Punto de inflamación (en vaso cerrado): --; Punto de ebullición inicial: ≤ 35 °C",
+   "respuesta_nueva": "Punto de ebullición inicial: ≤ 35 °C",
+   "tabla": "Tabla de 2.2.3.1.3 (pág. 142 del PDF, BOE pág. 1209), leída por filas: Grupo de embalaje | Punto de inflamación (en vaso cerrado) | Punto de ebullición inicial. I | -- | ≤ 35 °C. IIª | < 23 °C | > 35 °C. IIIª | ≥ 23 °C y ≤ 60 °C | > 35 °C. ª Véase también 2.2.3.1.4",
+   "nota": "08/11/2026 (feat/t25-ocultas): fila I de la tabla leída como «cabecera: celda»; la respuesta es la celda con su cabecera, sin palabras añadidas («--» en punto de inflamación: no hay criterio)."
+  },
+  "CPEI-T25-OF-DAAE33DD": {
+   "pagina": 142,
+   "transcripcion": "Grupo de embalaje: IIª; Punto de inflamación (en vaso cerrado): < 23 °C; Punto de ebullición inicial: > 35 °C. ª Véase también 2.2.3.1.4",
+   "respuesta_nueva": "Punto de inflamación (en vaso cerrado): < 23 °C; punto de ebullición inicial: > 35 °C (véase también 2.2.3.1.4)",
+   "tabla": "Tabla de 2.2.3.1.3 (pág. 142 del PDF, BOE pág. 1209), leída por filas: Grupo de embalaje | Punto de inflamación (en vaso cerrado) | Punto de ebullición inicial. I | -- | ≤ 35 °C. IIª | < 23 °C | > 35 °C. IIIª | ≥ 23 °C y ≤ 60 °C | > 35 °C. ª Véase también 2.2.3.1.4",
+   "fragmentos": [
+    "Punto de inflamación (en vaso cerrado): < 23 °C; Punto de ebullición inicial: > 35 °C",
+    "Véase también 2.2.3.1.4"
+   ],
+   "nota": "08/11/2026 (feat/t25-ocultas): fila IIª de la tabla leída como «cabecera: celda» más la nota ª de la tabla; cada fragmento es literal."
+  },
+  "CPEI-T25-OF-FF2DDF29": {
+   "pagina": 142,
+   "transcripcion": "Grupo de embalaje: IIIª; Punto de inflamación (en vaso cerrado): ≥ 23 °C y ≤ 60 °C; Punto de ebullición inicial: > 35 °C. ª Véase también 2.2.3.1.4",
+   "respuesta_nueva": "Punto de inflamación (en vaso cerrado): ≥ 23 °C y ≤ 60 °C; punto de ebullición inicial: > 35 °C (véase también 2.2.3.1.4)",
+   "tabla": "Tabla de 2.2.3.1.3 (pág. 142 del PDF, BOE pág. 1209), leída por filas: Grupo de embalaje | Punto de inflamación (en vaso cerrado) | Punto de ebullición inicial. I | -- | ≤ 35 °C. IIª | < 23 °C | > 35 °C. IIIª | ≥ 23 °C y ≤ 60 °C | > 35 °C. ª Véase también 2.2.3.1.4",
+   "fragmentos": [
+    "Punto de inflamación (en vaso cerrado): ≥ 23 °C y ≤ 60 °C; Punto de ebullición inicial: > 35 °C",
+    "Véase también 2.2.3.1.4"
+   ],
+   "nota": "08/11/2026 (feat/t25-ocultas): fila IIIª de la tabla leída como «cabecera: celda» más la nota ª de la tabla; cada fragmento es literal."
+  },
+  "CPEI-T25-OF-0F41B664": {
+   "pagina": 222,
+   "transcripcion": "2.2.8.1.4.1 Las materias y objetos de la clase 8 se subdividen de la manera siguiente: C1-C11 Materias corrosivas sin riesgo subsidiario y objetos que las contienen; C1-C4 Materias de carácter ácido: C1 Inorgánicas, líquidas C2 Inorgánicas, sólidas; C3 Orgánicas, líquidas C4 Orgánicas, sólidas; C5-C8 Materias de carácter básico: C5 Inorgánicas, líquidas C6 Inorgánicas, sólidas; C7 Orgánicas, líquidas C8 Orgánicas, sólidas; C9-C10 Otras materias corrosivas: C9 Líquidas C10 Sólidas; C11 Objetos;",
+   "respuesta_nueva": "C1-C4: Materias de carácter ácido; C5-C8: Materias de carácter básico",
+   "fragmentos": [
+    "C1-C4 Materias de carácter ácido",
+    "C5-C8 Materias de carácter básico"
+   ],
+   "nota": "08/11/2026 (feat/t25-ocultas): las dos rúbricas de la lista de 2.2.8.1.4.1, cada una literal; se omiten las subdivisiones C1 a C4 y C5 a C8 que van debajo de cada rúbrica."
+  },
+  "CPEI-T25-OF-AE853C67": {
+   "pagina": 231,
+   "transcripcion": "M4 Pilas de litio y pilas de ion sodio.",
+   "respuesta_nueva": null,
+   "nota": "08/11/2026 (feat/t25-ocultas): la corrección BOE-A-2025-8910 (pág. 1298, «final de página») solo rectifica los epígrafes 2.2.9.1.7 y 2.2.9.1.7.1 («Baterías de litio…»); la línea M4 de 2.2.9.1.2 no se corrige y sigue siendo el texto vigente."
+  }
+ },
+ "OCULTAS": {
+  "CPEI-T25-OF-5C738625": "pág. 167 (2.2.52.1.3): el BOE imprime «estructura bivalente -0-0-» con ceros (comprobado a 600 ppp el 08/11/2026: el glifo es el cero estrecho, no la O mayúscula); la corrección BOE-A-2025-8910 no toca la pág. 1234 y la versión HTML de boe.es también es imagen. La ficha dice «-O-O-» y resume el resto: no es literal; poner el literal enseñaría una errata química. Sigue oculta hasta que se publique una corrección o José decida."
+ }
+}

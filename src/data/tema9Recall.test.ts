@@ -56,21 +56,21 @@ describe('tema 9 · hidráulica (fuentes oficiales)', () => {
     expect(0.1e6).toBe(100e3);
     expect(101325 / 1e5).toBeCloseTo(1.01325, 10);
     expect(byConcepto('atmósfera normal')).toContain('101 325 Pa');
-    // 10 m de columna de agua: ρ·g·h = 98 100 Pa = 202 600 − 104 500 Pa.
+    // 10 m de columna de agua: ρ·g·h = 98 100 Pa = 202 600 − 104 500 Pa (ejemplo 2.2, literal de la guía del IDAE).
     expect(rho * g * 10).toBeCloseTo(202600 - 104500, 6);
-    expect(byConcepto('10 m de columna de agua')).toContain('98.100 Pa');
+    expect(byConcepto('ejemplo 2.2 de la guía técnica de bombas')).toMatch(/202\.600 Pa\).*104\.500 Pa\), lógicamente 10 m c\.a\. menos/);
     // Presión de vapor del agua a 20 °C en m c.a.
     expect(2344.2 / (rho * g)).toBeCloseTo(0.24, 2);
     expect(byConcepto('presión de vapor tiene el agua a 20 °C')).toContain('0,24 m c.a.');
     // Leyes de semejanza a media velocidad: Q/2, H/4, P/8.
     expect([0.5, 0.5 ** 2, 0.5 ** 3]).toEqual([1 / 2, 1 / 4, 1 / 8]);
-    expect(byConcepto('mitad la velocidad de giro')).toMatch(/caudal se divide por 2, la altura por 4 y la potencia por 8/);
+    expect(byConcepto('mitad la velocidad de giro')).toBe('El caudal se divide por 2; la altura se divide por 4; la potencia se divide por 8');
     // +15 % de caudal con pérdidas ∝ Q² → potencia ∝ Q³ ≈ +52 % (la guía redondea a 50 %).
     expect(1.15 ** 3).toBeCloseTo(1.52, 2);
-    expect(byConcepto('15 % más de caudal')).toContain('50 %');
+    expect(byConcepto('15 % más de caudal')).toBe('La potencia consumida por la bomba será un 50% superior');
     // Pérdida de carga ∝ Q²: doble caudal, cuádruple pérdida.
     expect(2 ** 2).toBe(4);
-    expect(byConcepto('varía la pérdida de carga de una instalación con el caudal')).toContain('cuatro veces');
+    expect(byConcepto('varía la pérdida de carga de una instalación con el caudal')).toBe('La pérdida de carga es proporcional al caudal al cuadrado');
     // Dos bombas iguales en paralelo: 2Q* a H*.
     expect(byConcepto('dos bombas idénticas')).toContain('2Q*');
     // Unidades: potencia útil ρ·g·Q·H en W (kg/m3 · m/s2 · m3/s · m = kg·m2/s3 = W).
@@ -82,17 +82,17 @@ describe('tema 9 · hidráulica (fuentes oficiales)', () => {
     expect(byConcepto('laminar y para cuáles turbulento')).toMatch(/2000.*4000/);
     expect(byConcepto('factor de fricción en régimen laminar')).toBe('f = 64/Re');
     // Rangos de funcionamiento de la bomba (% del caudal nominal).
-    expect(byConcepto('rango admisible')).toContain('20 % y el 150 %');
-    expect(byConcepto('rango óptimo')).toContain('85 % y el 105 %');
+    expect(byConcepto('rango admisible')).toBe('Caudal entre el 20% y el 150% del nominal');
+    expect(byConcepto('rango óptimo')).toContain('85% y el 105%');
     // Presiones: CTE HS 4 100/150/500 kPa; RIPCI 9 bar = 900 kPa; 3.450 kPa ≈ 35 kg/cm2.
     expect(9 * 100).toBe(900);
     expect(3450e3 / (9.80665 * 1e4)).toBeCloseTo(35.2, 1);
     expect(byConcepto('presión mínima debe haber en los puntos de consumo')).toContain('100 kPa');
   });
 
-  it('se registra como mazo bajo demanda, pendiente, con sus 25 fichas literales visibles (17 el 01/11/2026 y 8 de la NTP 362 el 02/11/2026)', async () => {
+  it('se registra como mazo bajo demanda, revisado, con sus 84 fichas literales visibles (17 el 01/11/2026, 8 de la NTP 362 y 43 de feat/t9-fuentes-ue el 02/11/2026, 16 de feat/t9-ocultas el 08/11/2026)', async () => {
     expect(getRecallDeck('tema9').count).toBe(N);
-    expect(getRecallDeck('tema9').revision).toBe('pendiente');
-    expect(await loadRecallDeckCards('tema9')).toHaveLength(25);
+    expect(getRecallDeck('tema9').revision).toBe('revisado');
+    expect(await loadRecallDeckCards('tema9')).toHaveLength(84);
   });
 });

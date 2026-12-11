@@ -39,6 +39,13 @@ describe('tema 25 · lote 2 · fase 2 (texto oficial consolidado)', () => {
 
   it('se registra como mazo bajo demanda', async () => {
     expect(getRecallDeck('tema25-lote02').count).toBe(68);
-    expect(await loadRecallDeckCards('tema25-lote02')).toBe(TEMA25_LOTE02_RECALL_CARDS);
+    // 62 de 68 visibles desde el 02/11/2026 (feat/t25-adr); 67 desde el 08/11/2026 (feat/t25-ocultas): sigue oculta
+    // 5C738625 (docs/REVISION_T25_OCULTAS_2026-11-08.md).
+    const visibles = await loadRecallDeckCards('tema25-lote02');
+    expect(visibles).toHaveLength(67);
+    expect(visibles.some((c) => c.id === 'CPEI-T25-OF-5C738625')).toBe(false);
+    for (const id of ['CPEI-T25-OF-93364B71', 'CPEI-T25-OF-DAAE33DD', 'CPEI-T25-OF-FF2DDF29', 'CPEI-T25-OF-0F41B664', 'CPEI-T25-OF-AE853C67']) {
+      expect(visibles.some((c) => c.id === id)).toBe(true);
+    }
   });
 });

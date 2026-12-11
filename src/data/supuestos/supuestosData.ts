@@ -97,12 +97,12 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         opciones: [
           'Que si no se oye el motor, el sistema de alto voltaje está desconectado',
           'Que basta con quitar el contacto para aislar todas las fuentes de energía',
-          'Que aunque el motor no suene, puede estar encendido',
+          'Aunque el motor no suene puede estar encendido',
           'Que solo los híbridos pueden quedar encendidos sin ruido',
         ],
         correcta: 2,
         explicacion:
-          'El manual lo destaca como aclaración: en un VE o un VH, aunque el motor no suene, puede estar encendido. Además, desconectar el encendido no garantiza el aislamiento total de las fuentes AV.',
+          'El manual lo destaca como aclaración: en VE o VH aunque el motor no suene puede estar encendido.',
         ...dgt('Anexo I, 3.1 Aclaraciones', 156),
       },
       {
@@ -122,14 +122,14 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         enunciado:
           'Hay que acceder cuanto antes a la conductora atrapada. Dentro del aislamiento (A de IRPIA), ¿en qué consiste la fase rápida?',
         opciones: [
-          'En la desconexión de la batería auxiliar de 12/24 V',
+          'Desconexión de la batería auxiliar 12/24v',
           'En el accionamiento del interruptor de alto voltaje (Plug Service)',
           'En el cierre manual de los depósitos',
           'En cortar el cable naranja más accesible',
         ],
         correcta: 0,
         explicacion:
-          'La fase rápida es la desconexión de la batería auxiliar 12/24 V: aísla rápidamente las fuentes AV/gas (relés y electroválvulas) y permite intervenir con un alto porcentaje de seguridad, por ejemplo para un acceso urgente a ocupantes atrapados.',
+          'La fase rápida es la desconexión de la batería auxiliar 12/24v: aísla las fuentes energéticas AV/Gas rápidamente (relés y electroválvulas) y permite intervenir con un alto porcentaje de seguridad (ejemplo: acceso urgente a los ocupantes atrapados).',
         ...dgt('Anexo I, 3.1 Medidas iniciales', 155),
       },
       {
@@ -138,13 +138,13 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         enunciado: 'El cable que asoma bajo el umbral es de color naranja. ¿Qué indica ese color?',
         opciones: [
           'Que es un cable del circuito de 12/24 V',
-          'Que es un cable de alto voltaje, diferenciado del circuito de baja tensión',
+          'Los cables de alto voltaje se identifican por una protección de color naranja normalizado',
           'Que es la toma de carga externa',
           'Que es un conducto de gas',
         ],
         correcta: 1,
         explicacion:
-          'Los cables de alto voltaje se identifican por una protección de color naranja normalizado para diferenciarlos de los de baja tensión 12/24 V; su tensión puede alcanzar los 750 V.',
+          'Los cables de alto voltaje se identifican por una protección de color naranja normalizado con el objeto de diferenciarlos de los cables del circuito de baja tensión 12/24 voltios. Su tensión de transporte puede alcanzar los 750 voltios.',
         ...dgt('Anexo I, 1.2 Cables de alimentación', 140),
       },
       {
@@ -154,12 +154,12 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         opciones: [
           'Con los neumáticos',
           'Con los pilares de las puertas',
-          'Con los componentes de alto voltaje (cables naranja, batería AV…) o de gas',
+          'Con componentes eléctricos de AV (cables naranja, batería AV…) o gas (depósitos, tuberías…)',
           'Con los largueros del chasis',
         ],
         correcta: 2,
         explicacion:
-          'En accidentes con estos vehículos, los puntos de apoyo de la estabilización no deben coincidir con componentes eléctricos de AV (cables naranja, batería AV…) o de gas (depósitos, tuberías…).',
+          'Los puntos de apoyo no deben coincidir con componentes eléctricos de AV (cables naranja, batería AV…) o gas (depósitos, tuberías…).',
         ...dgt('Anexo I, 3.3 Accidente', 159),
       },
       {
@@ -169,13 +169,13 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
           'Si después se acciona el interruptor de alto voltaje (Plug Service), ¿qué riesgo señala el manual y exige EPI adecuado?',
         opciones: [
           'Una fuga de electrolito inmediata',
-          'Que se produzca un arco eléctrico',
+          'Un arco eléctrico',
           'Que el vehículo arranque solo',
           'Que se active el airbag del conductor',
         ],
         correcta: 1,
         explicacion:
-          'El manual avisa: con EPI adecuado, porque en VE o VH, al accionar el interruptor AV (Plug Service), puede producirse un arco eléctrico.',
+          'El manual avisa «OJO! EPI adecuado»: en VE o VH al accionar el interruptor AV (Plug Service) puede producirse un arco eléctrico.',
         ...dgt('Anexo I, 3.1 Aclaraciones', 156),
       },
     ],
@@ -221,13 +221,13 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         enunciado: '¿Debe disponer este edificio de un espacio de maniobra para los bomberos junto a la fachada?',
         opciones: [
           'No, solo se exige a edificios de más de 28 m',
-          'Sí, porque su altura de evacuación descendente supera los 9 m',
+          'Sí, porque su altura de evacuación descendente es mayor que 9 m',
           'No, solo se exige a edificios de uso no residencial',
           'Sí, pero solo si tiene columna seca',
         ],
         correcta: 1,
         explicacion:
-          'El espacio de maniobra se exige a los edificios con una altura de evacuación descendente mayor que 9 m; este tiene 13 m.',
+          'Los edificios con una altura de evacuación descendente mayor que 9 m deben disponer de un espacio de maniobra para los bomberos; este tiene 13 m.',
         ...dbsi('1.2', 36),
       },
       {
@@ -238,7 +238,7 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         opciones: ['10 m', '18 m', '23 m', '30 m'],
         correcta: 2,
         explicacion:
-          'La separación máxima del vehículo a la fachada es de 23 m si la altura de evacuación del edificio es igual o menor que 15 m (18 m entre 15 y 20 m, y 10 m por encima de 20 m).',
+          'La separación máxima del vehículo de bomberos a la fachada del edificio es de 23 m en edificios de hasta 15 m de altura de evacuación (18 m si es de más de 15 m y hasta 20 m, y 10 m si es de más de 20 m).',
         ...dbsi('1.2', 36),
       },
       {
@@ -270,16 +270,22 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         ],
         correcta: 2,
         explicacion:
-          'La Guía técnica de EPI indica que se debe evitar el uso de equipos filtrantes en atmósferas con posible deficiencia de oxígeno si no se garantiza aire respirable suficiente. Por eso el binomio sube con equipos aislantes autónomos.',
+          'Se debe evitar el uso de equipos filtrantes en atmósferas con posible deficiencia de oxígeno (por ejemplo, en espacios confinados) si no queda garantizada la suficiente aportación de aire respirable.',
         ...guiaEpi('selección y uso'),
       },
       {
         id: 't32-viv-01-p7',
         tipo: 'test',
         enunciado: 'Según la NTP 787, ¿qué contenido mínimo de oxígeno debe tener el ambiente para usar equipos filtrantes?',
-        opciones: ['Un 12 % en volumen', 'Un 15 % en volumen', 'Un 17 % en volumen', 'Un 21 % en volumen'],
+        opciones: [
+          'Como mínimo, un 12% en volumen de oxígeno',
+          'Como mínimo, un 15% en volumen de oxígeno',
+          'Como mínimo, un 17% en volumen de oxígeno',
+          'Como mínimo, un 21% en volumen de oxígeno',
+        ],
         correcta: 2,
-        explicacion: 'Los equipos filtrantes exigen un ambiente con, como mínimo, un 17 % en volumen de oxígeno.',
+        explicacion:
+          'Los equipos filtrantes sólo se deben emplear en ambientes que contengan, como mínimo, un 17% en volumen de oxígeno.',
         ...NTP787,
       },
       {
@@ -288,13 +294,13 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         enunciado: '¿De dónde procede el aire que respira el binomio con un equipo autónomo?',
         opciones: [
           'Del ambiente, purificado por un filtro',
-          'De una botella a presión portada por el propio usuario',
+          'Una botella a presión portada por el mismo usuario del equipo',
           'De una manguera conectada a una unidad móvil de aire',
           'De un compresor situado en la calle',
         ],
         correcta: 1,
         explicacion:
-          'Los equipos aislantes suministran aire de una fuente no contaminada; en los autónomos, esa fuente es una botella a presión portada por el mismo usuario del equipo.',
+          'Los equipos aislantes suministran aire respirable procedente de una fuente externa no contaminada. Equipos autónomos: la fuente de aire es una botella a presión portada por el mismo usuario del equipo.',
         ...guiaEpi('tipos de EPR'),
       },
       {
@@ -398,7 +404,7 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
         id: 't33-agua-01-p6',
         tipo: 'test',
         enunciado:
-          'En zona urbana, ¿qué distancia de recorrido real, medida horizontalmente, debe haber como máximo hasta cualquier hidrante?',
+          'En zona urbana, ¿cuál debe ser la distancia de recorrido real, medida horizontalmente, a cualquier hidrante?',
         opciones: ['Inferior a 40 m', 'Inferior a 50 m', 'Inferior a 100 m', 'Inferior a 200 m'],
         correcta: 2,
         explicacion:

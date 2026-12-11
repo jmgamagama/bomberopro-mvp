@@ -14,6 +14,31 @@
 > norma oficial, cada dato técnico se etiqueta como «material técnico» y se contrasta con la norma vigente cuando
 > exista.
 >
+> **Decisión de JM (11/12/2026): se aceptan el INSST y el material del CEIS Guadalajara.** Se le preguntó por las
+> dos fuentes que frenaban la integración de las fichas revisadas del handoff del 08/11/2026 (rama
+> `grok/integrar-fichas-handoff-2026-12`) y respondió «Acepta el INSST y también el material de Guadalajara».
+>
+> - **INSST** (Notas Técnicas de Prevención, temario de Titulados Superiores, Enciclopedia OIT publicada por el INSST,
+>   guías técnicas y el documento de la CNSST que publica el INSST). Regla: cada ficha cita el documento concreto
+>   (identificador `INSST-…`, página, SHA-256 del PDF y URL de insst.es), nunca «el INSST» en general. Comprobado el
+>   11/12/2026 en los mazos integrados: 383 fichas citan el INSST y las 383 llevan documento y página. El aviso de las NTP
+>   («se autoriza su reproducción sin ánimo de lucro citando la fuente») no cubre de forma expresa un plan de pago: JM
+>   lo acepta así.
+> - **CEIS Guadalajara** (Manual de incendios v6, 2015, partes 1 y 3; Grupo Tragsa y CEIS Guadalajara): mazo
+>   `tema18-lote02`, 66 fichas. **La licencia es CC BY-NC-SA 4.0: no permite uso comercial** y obliga a compartir las
+>   obras derivadas con la misma licencia. BomberoPro tiene plan Pro de pago y este mazo es Pro, así que ese uso no
+>   está cubierto por la licencia. **Es una decisión del propietario, bajo su responsabilidad**: no se ha guardado
+>   ninguna autorización escrita del CEIS (manualesbb@ceisguadalajara.es) y nadie ha contactado con ellos. Cada ficha
+>   lleva autoría y licencia; las respuestas son fragmentos literales y breves del manual y las preguntas, de redacción
+>   propia (esto se aparta de la regla de «redacción propia» del 23/10/2026 para las respuestas; JM acepta el lote tal
+>   cual). No se usa ninguna imagen. Si el CEIS lo pidiera o JM cambiara de criterio, basta con quitar
+>   `tema18-lote02` de `MAZOS_REVISADOS` (src/data/recallReview.ts) y de `REVIEWED_DECKS` (recallReviewMotivos.ts)
+>   para ocultarlo.
+> - **Otras fuentes del mismo handoff que NO dependen de esta decisión** (se integran con el criterio de fuentes que
+>   JM delegó en Academia el 02/11/2026; ver los docs/REVISION_* de cada una): manual de la DGT-APRAT de 2019 (T21,
+>   115 fichas), ADR 2025 del BOE (T25), texto único del RRI de 2012 (T5, con aviso de la modificación de 2022),
+>   CTE DB SI, MITECO, DOE, EUR-Lex y BOE. Quedan señaladas para que JM las confirme al revisar la PR.
+>
 > Lo que sigue es el análisis anterior (11/10/2026), que se conserva como histórico.
 
 Fecha: 11/10/2026. Rama `feat/temas-fase2-oficial`.
@@ -132,6 +157,59 @@ citado ya figura en `data/`.
   dispositivo importando un JSON propio («Mis supuestos (privado)», `docs/SUPUESTOS_IMPORT_PRIVADO.md`). El
   contenido se queda en el `localStorage` de su navegador y cuenta; en el repo solo hay el código, un ejemplo
   ficticio y el conversor `scripts/convertir-base-casos.ts` (sin datos, escribe fuera del repo).
+
+## Manual de incendios del CEIS Guadalajara: T18 lote 02 (08/11/2026)
+
+Rama `feat/t18-flashover`. José pidió expresamente el 08/11/2026 usar los manuales públicos del CEIS Guadalajara (y CONBE
+si hiciera falta) para flashover, backdraft y límites de inflamabilidad; ya había autorizado su uso el 23/10/2026.
+
+- **Fuente**: CEIS Guadalajara y Grupo Tragsa, Manual de incendios (Manual 1) v6, PDF de 13/10/2015: parte 1 «Teoría del
+  fuego» (SHA-256 `4b23cf11c591a375612141231f55c3181289285716cec6496b29be6c07fe0679`) y parte 3 «Incendios de interior.
+  Ventilación de incendios» (SHA-256 `db435ea21ee5398721ff514e7cd0351495a08d30514778739726336ddee9857e`), enlazadas desde
+  https://www.ceisguadalajara.es/documentacion/domcumentacion-2/ y alojadas en `ceis.antiun.net`. Descargadas y comprobadas
+  el 08/11/2026.
+- **Licencia**: CC BY-NC-SA 4.0. El pie de cada página dice: «No se permite un uso comercial de la obra original ni de las
+  posibles obras derivadas, la distribución de las cuales se debe hacer con una licencia igual a la que regula la obra
+  original. Asimismo, no se podrán distribuir o modificar las imágenes contenidas en este manual sin la autorización previa
+  de los autores o propietarios originales aquí indicados».
+- **Cómo se usa**: preguntas de redacción propia; respuestas de una frase o fragmento literal con manual, parte, página y
+  enlace; autoría y licencia en cada ficha; ninguna imagen; el repo guarda solo el texto de las páginas citadas
+  (`data/fuentes/CEIS-M1-P1` y `CEIS-M1-P3`), no los PDF. Las fichas de este mazo se comparten con la misma licencia.
+- **Riesgo abierto (decisión de José)**: el mazo es «Pro» (`PRO_DECKS_FROM_SERVER`). Si el plan Pro es de pago, el uso «no
+  comercial» no está cubierto por la licencia: hace falta la autorización por escrito del CEIS (manualesbb@ceisguadalajara.es)
+  o dejar este mazo en la parte gratuita. No se ha contactado con nadie.
+
+## Avispón asiático y enjambres: T24 lote 02 (08/11/2026)
+
+Rama `feat/t24-velutina`. Solo fuentes ya aceptadas: MITECO (Estrategia estatal del avispón asiático y memoria técnica de
+Vespa spp. del Catálogo), DOE (Orden de 29/04/2021, protocolo extremeño), BOE (RD 209/2002, Ley 42/2007 y Resolución de
+7/11/2024 sobre la apicultura), EUR-Lex (Reglamento de Ejecución (UE) 2016/1141 consolidado) e INSST (Guía técnica de agentes
+biológicos, 2024). No se usa el manual del CEIS Guadalajara (no trata himenópteros).
+
+- **Reutilización**: textos de las administraciones públicas (Ley 37/2007 y RD 1495/2011; EUR-Lex, Decisión 2011/833/UE),
+  citados con fuente, URL y página. Los PDF no se guardan en el repo (la portada de la Estrategia lleva fotografías de terceros):
+  solo el SHA-256 y el texto de las páginas citadas.
+- **Sin usar (decisión de José)**: el manual del ICASST (Gobierno de Canarias) «Retirada de enjambres en los SPEIS», que no
+  está entre las fuentes aceptadas. No se ha contactado con nadie.
+
+## Vehículos prioritarios y permisos de conducción: T14 lote 02 (08/11/2026)
+
+Rama `feat/t14-prioritarios`. Solo textos consolidados vigentes del BOE (RDL 6/2015, RD 1428/2003, RD 2822/1998, RD 159/2021
+y RD 818/2009), descargados con `scripts/fuente_boe.py` (API de datos abiertos del BOE).
+
+- **Reutilización**: legislación consolidada del BOE, de libre reutilización citando la fuente (Ley 37/2007 y RD 1495/2011).
+  Se guarda en el repo el texto consolidado (XML del BOE, bloques y texto legible), como en las demás normas del BOE.
+- No se ha usado ninguna fuente nueva ni pendiente de aceptar. No se ha contactado con nadie.
+
+## Primeros auxilios: T17 lote 02 (08/11/2026)
+
+Rama `feat/t17-primeros-auxilios`. Solo cuatro Notas Técnicas de Prevención del INSST (NTP 524, 469, 546 y 568), fuente
+aceptada por José (el INSST en general, 02/11/2026), descargadas de insst.es; copias en `data/fuentes/INSST-NTP<n>/` con SHA-256.
+
+- **Reutilización**: publicaciones del INSST citando la fuente, como el resto de las NTP ya usadas (T8, T9, T15, T25).
+- Las NTP son guías de buenas prácticas, no obligatorias, de 1997 a 2000 (fecha en cada ficha).
+- **Sin usar**: las guías ERC y cualquier manual sanitario (no aceptados); la NTP 247 (reanimación cardiopulmonar), por ser RCP.
+- No se ha contactado con nadie.
 
 ## Qué hacer cuando haya permiso
 

@@ -140,7 +140,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-0501975D",
     "orden": 140,
     "concepto": "Según el ADR 2025, a efectos de clasificación, ¿qué materias deben considerarse líquidas?",
-    "respuesta": "Aquellas cuyo punto de fusión o punto de fusión inicial sea igual o inferior a 20 °C a una presión de 101,3 kPa",
+    "respuesta": "Las materias cuyo punto de fusión o el punto de fusión inicial sea igual o inferior a 20 °C a una presión de 101,3 kPa",
     "fuente": "ADR 2025, 2.1.2.7, «Principios de la clasificación», pág. 99. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=99",
     "localizacion": "ADR 2025, 2.1.2.7, «Principios de la clasificación», pág. 99",
     "apartado": "Clases de mercancías peligrosas (2.1.1.1)"
@@ -158,7 +158,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-595BFBDE",
     "orden": 160,
     "concepto": "Según el ADR 2025, ¿de qué se compone el código de clasificación de una materia u objeto de la clase 1?",
-    "respuesta": "Del número de división y de la letra del grupo de compatibilidad",
+    "respuesta": "Del número de división y la letra del grupo de compatibilidad",
     "fuente": "ADR 2025, 2.2.1.1.4, «Divisiones y grupos de compatibilidad», pág. 109. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=109",
     "localizacion": "ADR 2025, 2.2.1.1.4, «Divisiones y grupos de compatibilidad», pág. 109",
     "apartado": "Clase 1: materias y objetos explosivos"
@@ -167,7 +167,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-25E14C6B",
     "orden": 170,
     "concepto": "Según el ADR 2025, ¿qué peligro presentan las materias y objetos de la división 1.1?",
-    "respuesta": "Peligro de explosión en masa (explosión que afecta de manera prácticamente instantánea a casi toda la carga)",
+    "respuesta": "Un peligro de explosión en masa (una explosión en masa es una explosión que afecta de manera prácticamente instantánea a casi toda la carga)",
     "fuente": "ADR 2025, 2.2.1.1.5, «Definición de las divisiones», pág. 109. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=109",
     "localizacion": "ADR 2025, 2.2.1.1.5, «Definición de las divisiones», pág. 109",
     "apartado": "Clase 1: materias y objetos explosivos"
@@ -194,7 +194,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-A8591FCF",
     "orden": 200,
     "concepto": "Según el ADR 2025, ¿qué peligro presentan las materias y objetos de la división 1.4?",
-    "respuesta": "Sólo un pequeño peligro de explosión en caso de ignición o cebado durante el transporte; los efectos se limitan esencialmente a los bultos",
+    "respuesta": "Sólo presentan un pequeño peligro de explosión en caso de ignición o cebado durante el transporte. Los efectos se limitan esencialmente a los bultos",
     "fuente": "ADR 2025, 2.2.1.1.5, «Definición de las divisiones», pág. 109. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=109",
     "localizacion": "ADR 2025, 2.2.1.1.5, «Definición de las divisiones», pág. 109",
     "apartado": "Clase 1: materias y objetos explosivos"
@@ -221,7 +221,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-183C218C",
     "orden": 230,
     "concepto": "Según el ADR 2025, ¿qué condiciones debe cumplir una materia para considerarse gas?",
-    "respuesta": "Que a 50 °C tenga una tensión de vapor superior a 300 kPa (3 bar), o que esté por completo en estado gaseoso a 20 °C a la presión normalizada de 101,3 kPa",
+    "respuesta": "a) a 50 °C tenga una tensión de vapor superior a 300 kPa (3 bar); o b) esté por completo en estado gaseoso a 20 °C, a la presión normalizada de 101,3 kPa",
     "fuente": "ADR 2025, 2.2.2.1.1, «Criterios de la clase 2», pág. 132. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=132",
     "localizacion": "ADR 2025, 2.2.2.1.1, «Criterios de la clase 2», pág. 132",
     "apartado": "Clase 2: gases"
@@ -239,7 +239,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-A8A265E0",
     "orden": 250,
     "concepto": "Según el ADR 2025, ¿qué es un gas comprimido?",
-    "respuesta": "Un gas que, cuando se embala a presión para su transporte, es enteramente gaseoso a -50 °C (comprende todos los gases con temperatura crítica menor o igual a -50 °C)",
+    "respuesta": "Gas que, cuando se embala a presión para su transporte, es enteramente gaseoso a -50 °C; esta categoría comprende todos los gases que tengan una temperatura crítica menor o igual a -50 °C",
     "fuente": "ADR 2025, 2.2.2.1.2, «Subdivisión de la clase 2», pág. 132. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=132",
     "localizacion": "ADR 2025, 2.2.2.1.2, «Subdivisión de la clase 2», pág. 132",
     "apartado": "Clase 2: gases"
@@ -293,7 +293,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-4450F6BA",
     "orden": 310,
     "concepto": "Según el ADR 2025, si un gas tiene propiedades peligrosas de más de un grupo, ¿qué grupos prevalecen?",
-    "respuesta": "Los grupos con la letra T prevalecen sobre los demás; los grupos con la letra F prevalecen sobre los designados con A u O",
+    "respuesta": "Los grupos con la letra T prevalecerán sobre los demás grupos. Los grupos con la letra F prevalecerán sobre los grupos designados con las letras A u O",
     "fuente": "ADR 2025, 2.2.2.1.3, «Grupos de la clase 2», pág. 133. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=133",
     "localizacion": "ADR 2025, 2.2.2.1.3, «Grupos de la clase 2», pág. 133",
     "apartado": "Clase 2: gases"
@@ -302,7 +302,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-9229C1DB",
     "orden": 320,
     "concepto": "Según el ADR 2025, ¿cómo se clasifican los gases corrosivos?",
-    "respuesta": "Se consideran tóxicos y se incluyen en los grupos TC, TFC o TOC",
+    "respuesta": "Se considerarán tóxicos y, por tanto, se incluirán en los grupos TC, TFC o TOC",
     "fuente": "ADR 2025, 2.2.2.1.3, NOTA 3, «Grupos de la clase 2», pág. 133. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=133",
     "localizacion": "ADR 2025, 2.2.2.1.3, NOTA 3, «Grupos de la clase 2», pág. 133",
     "apartado": "Clase 2: gases"
@@ -311,7 +311,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-B2C2E0F3",
     "orden": 330,
     "concepto": "Según el ADR 2025, ¿qué son los gases asfixiantes?",
-    "respuesta": "Gases no comburentes, no inflamables y no tóxicos que diluyen o reemplazan al oxígeno normalmente presente en la atmósfera",
+    "respuesta": "Gases no comburentes, no inflamables y no tóxicos y que diluyan o reemplacen al oxígeno normalmente presente en la atmosfera",
     "fuente": "ADR 2025, 2.2.2.1.5, «Gases asfixiantes», pág. 133. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=133",
     "localizacion": "ADR 2025, 2.2.2.1.5, «Gases asfixiantes», pág. 133",
     "apartado": "Clase 2: gases"
@@ -320,7 +320,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-99DF9A80",
     "orden": 340,
     "concepto": "Según el ADR 2025, ¿qué gases son inflamables (a 20 °C y 101,3 kPa)?",
-    "respuesta": "Los que son inflamables en mezclas de un 13 % como máximo (volumen) con aire, o tienen una banda de inflamabilidad con el aire de al menos 12 puntos de porcentaje",
+    "respuesta": "a) sean inflamables en mezclas de un 13% como máximo (volumen) con aire, o b) tengan una banda de inflamabilidad con el aire de al menos 12 puntos de porcentaje, con independencia de su límite inferior de inflamabilidad",
     "fuente": "ADR 2025, 2.2.2.1.5, «Gases inflamables», pág. 133. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=133",
     "localizacion": "ADR 2025, 2.2.2.1.5, «Gases inflamables», pág. 133",
     "apartado": "Clase 2: gases"
@@ -329,7 +329,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-428CB691",
     "orden": 350,
     "concepto": "Según el ADR 2025, ¿qué poder comburente tienen los gases comburentes?",
-    "respuesta": "Mayor que el 23,5 %",
+    "respuesta": "Mayor que el 23,5%",
     "fuente": "ADR 2025, 2.2.2.1.5, «Gases comburentes», pág. 133. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=133",
     "localizacion": "ADR 2025, 2.2.2.1.5, «Gases comburentes», pág. 133",
     "apartado": "Clase 2: gases"
@@ -356,7 +356,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-0F2381D8",
     "orden": 380,
     "concepto": "Según el ADR 2025, ¿cómo se clasifican el gasóleo y el aceite mineral para calefacción (ligero) con punto de inflamación superior a 60 °C pero no superior a 100 °C?",
-    "respuesta": "Como materias de la clase 3, N.º ONU 1202",
+    "respuesta": "Se considerarán materias de la clase 3, N.º ONU 1202",
     "fuente": "ADR 2025, 2.2.3.1.1, NOTA 2, «Criterios de la clase 3», pág. 142. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=142",
     "localizacion": "ADR 2025, 2.2.3.1.1, NOTA 2, «Criterios de la clase 3», pág. 142",
     "apartado": "Clase 3: líquidos inflamables"
@@ -365,7 +365,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-93364B71",
     "orden": 390,
     "concepto": "Según el ADR 2025, ¿qué criterio asigna un líquido inflamable al grupo de embalaje I?",
-    "respuesta": "Punto de ebullición inicial igual o inferior a 35 °C",
+    "respuesta": "Punto de ebullición inicial: ≤ 35 °C",
     "fuente": "ADR 2025, 2.2.3.1.3, «Grupos de embalaje de la clase 3», pág. 142. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=142",
     "localizacion": "ADR 2025, 2.2.3.1.3, «Grupos de embalaje de la clase 3», pág. 142",
     "apartado": "Clase 3: líquidos inflamables"
@@ -374,7 +374,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-DAAE33DD",
     "orden": 400,
     "concepto": "Según el ADR 2025, ¿qué criterios asignan un líquido inflamable al grupo de embalaje II?",
-    "respuesta": "Punto de inflamación inferior a 23 °C y punto de ebullición inicial superior a 35 °C",
+    "respuesta": "Punto de inflamación (en vaso cerrado): < 23 °C; punto de ebullición inicial: > 35 °C (véase también 2.2.3.1.4)",
     "fuente": "ADR 2025, 2.2.3.1.3, «Grupos de embalaje de la clase 3», pág. 142. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=142",
     "localizacion": "ADR 2025, 2.2.3.1.3, «Grupos de embalaje de la clase 3», pág. 142",
     "apartado": "Clase 3: líquidos inflamables"
@@ -383,7 +383,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-FF2DDF29",
     "orden": 410,
     "concepto": "Según el ADR 2025, ¿qué criterios asignan un líquido inflamable al grupo de embalaje III?",
-    "respuesta": "Punto de inflamación igual o superior a 23 °C y no superior a 60 °C, con punto de ebullición inicial superior a 35 °C",
+    "respuesta": "Punto de inflamación (en vaso cerrado): ≥ 23 °C y ≤ 60 °C; punto de ebullición inicial: > 35 °C (véase también 2.2.3.1.4)",
     "fuente": "ADR 2025, 2.2.3.1.3, «Grupos de embalaje de la clase 3», pág. 142. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=142",
     "localizacion": "ADR 2025, 2.2.3.1.3, «Grupos de embalaje de la clase 3», pág. 142",
     "apartado": "Clase 3: líquidos inflamables"
@@ -401,7 +401,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-505607B0",
     "orden": 430,
     "concepto": "Según el ADR 2025, ¿por qué son particularmente peligrosos los polvos metálicos de la clase 4.1?",
-    "respuesta": "Porque resultan difíciles de extinguir una vez inflamados: los agentes extintores normales, como el dióxido de carbono o el agua, pueden aumentar el peligro",
+    "respuesta": "Pues resultan difíciles de extinguir una vez inflamados; los agentes extintores normales, como el dióxido de carbono o el agua, pueden aumentar el peligro",
     "fuente": "ADR 2025, 2.2.41.1.3, «Materias sólidas inflamables», pág. 147. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=147",
     "localizacion": "ADR 2025, 2.2.41.1.3, «Materias sólidas inflamables», pág. 147",
     "apartado": "Clases 4.1, 4.2 y 4.3"
@@ -410,7 +410,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-E8399826",
     "orden": 440,
     "concepto": "Según el ADR 2025, en la clase 4.1, ¿qué materias se designan con el código SR?",
-    "respuesta": "Materias autorreactivas (SR1: no necesitan regulación de la temperatura; SR2: necesitan regulación de la temperatura)",
+    "respuesta": "Materias autorreactivas",
     "fuente": "ADR 2025, 2.2.41.1.2, «Subdivisión de la clase 4.1», pág. 147. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=147",
     "localizacion": "ADR 2025, 2.2.41.1.2, «Subdivisión de la clase 4.1», pág. 147",
     "apartado": "Clases 4.1, 4.2 y 4.3"
@@ -419,7 +419,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-358A9F00",
     "orden": 450,
     "concepto": "Según el ADR 2025, ¿qué son las materias pirofóricas?",
-    "respuesta": "Materias (incluidas mezclas y soluciones, líquidas o sólidas) que, en contacto con el aire, aun en pequeñas cantidades, se inflaman en un período de cinco minutos",
+    "respuesta": "Las materias, incluidas las mezclas y soluciones (líquidas o sólidas), que, en contacto con el aire, aun en pequeñas cantidades, se inflamen en un período de cinco minutos",
     "fuente": "ADR 2025, 2.2.42.1.1, «Criterios de la clase 4.2», pág. 156. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=156",
     "localizacion": "ADR 2025, 2.2.42.1.1, «Criterios de la clase 4.2», pág. 156",
     "apartado": "Clases 4.1, 4.2 y 4.3"
@@ -428,7 +428,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-C304B76F",
     "orden": 460,
     "concepto": "Según el ADR 2025, ¿cuándo pueden inflamarse las materias que experimentan calentamiento espontáneo?",
-    "respuesta": "Únicamente en gran cantidad (varios kilogramos) y después de un largo período de tiempo (horas o días)",
+    "respuesta": "En gran cantidad (varios kilogramos) y después de un largo período de tiempo (horas o días)",
     "fuente": "ADR 2025, 2.2.42.1.1, «Criterios de la clase 4.2», pág. 156. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=156",
     "localizacion": "ADR 2025, 2.2.42.1.1, «Criterios de la clase 4.2», pág. 156",
     "apartado": "Clases 4.1, 4.2 y 4.3"
@@ -437,7 +437,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-AD8C1050",
     "orden": 470,
     "concepto": "Según el ADR 2025, ¿qué materias abarca la clase 4.3?",
-    "respuesta": "Las que, por reacción con el agua, desprenden gases inflamables que pueden formar mezclas explosivas con el aire, y los objetos que las contienen",
+    "respuesta": "Las materias y objetos que, por reacción con el agua, desprenden gases inflamables que pueden formar mezclas explosivas con el aire, así como los objetos que contienen materias de esta clase",
     "fuente": "ADR 2025, 2.2.43.1.1, «Criterios de la clase 4.3», pág. 160. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=160",
     "localizacion": "ADR 2025, 2.2.43.1.1, «Criterios de la clase 4.3», pág. 160",
     "apartado": "Clases 4.1, 4.2 y 4.3"
@@ -446,7 +446,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-75E8E972",
     "orden": 480,
     "concepto": "Según el ADR 2025, ¿qué fuentes de encendido inflaman fácilmente las mezclas de gases que desprenden las materias de la clase 4.3?",
-    "respuesta": "Cualquier agente normal de encendido, en particular llamas desnudas, chispas provocadas por herramientas, lámparas no protegidas",
+    "respuesta": "Cualquier agente normal de encendido, en particular por llamas desnudas, chispas provocadas por herramientas, lámparas no protegidas, etc.",
     "fuente": "ADR 2025, 2.2.43.1.3, «Propiedades de la clase 4.3», pág. 160. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=160",
     "localizacion": "ADR 2025, 2.2.43.1.3, «Propiedades de la clase 4.3», pág. 160",
     "apartado": "Clases 4.1, 4.2 y 4.3"
@@ -455,7 +455,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-7C0CE295",
     "orden": 490,
     "concepto": "Según el ADR 2025, ¿qué materias incluye la clase 5.1?",
-    "respuesta": "Las que, sin ser necesariamente combustibles ellas mismas, pueden, por lo general al desprender oxígeno, provocar o favorecer la combustión de otras materias",
+    "respuesta": "Las materias que, sin ser necesariamente combustibles ellas mismas, pueden, por lo general al desprender oxígeno, provocar o favorecer la combustión de otras materias y los objetos que los contengan",
     "fuente": "ADR 2025, 2.2.51.1.1, «Criterios de la clase 5.1», pág. 163. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=163",
     "localizacion": "ADR 2025, 2.2.51.1.1, «Criterios de la clase 5.1», pág. 163",
     "apartado": "Clases 5.1 y 5.2"
@@ -473,7 +473,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-C701648F",
     "orden": 510,
     "concepto": "Según el ADR 2025, ¿qué peróxidos orgánicos se designan con el código P2?",
-    "respuesta": "Los que necesitan regulación de la temperatura",
+    "respuesta": "Peróxidos orgánicos que necesitan regulación de la temperatura",
     "fuente": "ADR 2025, 2.2.52.1.2, «Subdivisión de la clase 5.2», pág. 167. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=167",
     "localizacion": "ADR 2025, 2.2.52.1.2, «Subdivisión de la clase 5.2», pág. 167",
     "apartado": "Clases 5.1 y 5.2"
@@ -491,7 +491,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-B8A1AD30",
     "orden": 530,
     "concepto": "Según el ADR 2025, ¿qué es la DL50 para la toxicidad aguda por ingestión?",
-    "respuesta": "La dosis de una materia que, administrada una sola vez por vía oral, es susceptible de causar la muerte en un plazo de 14 días a la mitad de un grupo de ratas jóvenes albinas adultas (en mg/kg)",
+    "respuesta": "La dosis estadísticamente establecida de una materia que, administrada una sola vez y por vía oral, es susceptible de causar la muerte, en un plazo de 14 días, a la mitad de un grupo de ratas jóvenes albinas adultas",
     "fuente": "ADR 2025, 2.2.61.1.3, «Definiciones de la clase 6.1», pág. 181. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=181",
     "localizacion": "ADR 2025, 2.2.61.1.3, «Definiciones de la clase 6.1», pág. 181",
     "apartado": "Clases 6.1 y 6.2"
@@ -500,7 +500,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-1CE6D185",
     "orden": 540,
     "concepto": "Según el ADR 2025, ¿qué se entiende por agentes patógenos?",
-    "respuesta": "Microorganismos (bacterias, virus, parásitos y hongos) y otros agentes como los priones, que pueden provocar enfermedades a los animales o a los seres humanos",
+    "respuesta": "Microorganismos (incluidas las bacterias, los virus, los parásitos y los hongos) y otros agentes tales como los priones, que pueden provocar enfermedades a los animales o a los seres humanos",
     "fuente": "ADR 2025, 2.2.62.1.1, «Criterios de la clase 6.2», pág. 192. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=192",
     "localizacion": "ADR 2025, 2.2.62.1.1, «Criterios de la clase 6.2», pág. 192",
     "apartado": "Clases 6.1 y 6.2"
@@ -518,7 +518,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-FCCF08B8",
     "orden": 560,
     "concepto": "Según el ADR 2025, ¿qué es una materia infecciosa de la categoría A?",
-    "respuesta": "La que se transporta en una forma que, al exponerse a ella, es capaz de causar una incapacidad permanente o una enfermedad mortal o potencialmente mortal para seres humanos o animales hasta entonces con buena salud",
+    "respuesta": "Materia infecciosa que se transporta en una forma que, al exponerse a ella, es capaz de causar una incapacidad permanente o una enfermedad mortal o potencialmente mortal para seres humanos o animales, hasta entonces con buena salud",
     "fuente": "ADR 2025, 2.2.62.1.4.1, «Clasificación de la clase 6.2», pág. 192. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=192",
     "localizacion": "ADR 2025, 2.2.62.1.4.1, «Clasificación de la clase 6.2», pág. 192",
     "apartado": "Clases 6.1 y 6.2"
@@ -527,7 +527,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-901620F9",
     "orden": 570,
     "concepto": "Según el ADR 2025, ¿a partir de qué cantidad en superficie hay contaminación por emisores beta y gamma y emisores alfa de baja toxicidad?",
-    "respuesta": "Cuando se sobrepasan 0,4 Bq/cm²",
+    "respuesta": "En cantidades que sobrepasen 0,4 Bq/cm²",
     "fuente": "ADR 2025, 2.2.7.1.2, «Contaminación», pág. 199. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=199",
     "localizacion": "ADR 2025, 2.2.7.1.2, «Contaminación», pág. 199",
     "apartado": "Clase 7: materias radiactivas"
@@ -563,7 +563,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-781D6CC8",
     "orden": 610,
     "concepto": "Según el ADR 2025, ¿qué se entiende por corrosión cutánea?",
-    "respuesta": "Una lesión cutánea irreversible: la necrosis visible a través de la epidermis y la dermis tras la exposición a una materia",
+    "respuesta": "Lesión cutánea irreversible, a saber, la necrosis visible a través de la epidermis y la dermis que tengan lugar tras la exposición a una materia",
     "fuente": "ADR 2025, 2.2.8.1.2, «Corrosión cutánea», pág. 222. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=222",
     "localizacion": "ADR 2025, 2.2.8.1.2, «Corrosión cutánea», pág. 222",
     "apartado": "Clase 8: materias corrosivas"
@@ -572,7 +572,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-0F41B664",
     "orden": 620,
     "concepto": "Según el ADR 2025, en la clase 8, ¿qué materias agrupan los códigos C1 a C4 y C5 a C8?",
-    "respuesta": "C1-C4: materias de carácter ácido; C5-C8: materias de carácter básico",
+    "respuesta": "C1-C4: Materias de carácter ácido; C5-C8: Materias de carácter básico",
     "fuente": "ADR 2025, 2.2.8.1.4.1, «Subdivisión de la clase 8», pág. 222. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=222",
     "localizacion": "ADR 2025, 2.2.8.1.4.1, «Subdivisión de la clase 8», pág. 222",
     "apartado": "Clase 8: materias corrosivas"
@@ -581,7 +581,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-464F1B08",
     "orden": 630,
     "concepto": "Según el ADR 2025, ¿qué materias y objetos incluye la clase 9?",
-    "respuesta": "Los que, a lo largo del transporte, supongan un peligro diferente de los que contemplan las restantes clases",
+    "respuesta": "Materias y objetos que, a lo largo del transporte, supongan un peligro diferente de los que contemplan las restantes clases",
     "fuente": "ADR 2025, 2.2.9.1.1, «Criterios de la clase 9», pág. 231. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=231",
     "localizacion": "ADR 2025, 2.2.9.1.1, «Criterios de la clase 9», pág. 231",
     "apartado": "Clase 9: materias y objetos peligrosos diversos"
@@ -599,7 +599,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "id": "CPEI-T25-OF-1E4EA99A",
     "orden": 650,
     "concepto": "Según el ADR 2025, ¿qué materias de la clase 9 pueden formar dioxinas en caso de incendio?",
-    "respuesta": "Los difenilos policlorados (PCB), los terfenilos policlorados (PCT), los difenilos y terfenilos polihalogenados y sus mezclas, y los objetos que los contienen, como transformadores y condensadores",
+    "respuesta": "Los difenilos policlorados (PCB), los terfenilos policlorados (PCT) y los difenilos y terfenilos polihalogenados y las mezclas que contienen estas materias, así como los objetos, como transformadores, condensadores y otros objetos, que contienen estas materias o mezclas preparadas con ellas",
     "fuente": "ADR 2025, 2.2.9.1.5, «Materias que pueden formar dioxinas», pág. 231. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=231",
     "localizacion": "ADR 2025, 2.2.9.1.5, «Materias que pueden formar dioxinas», pág. 231",
     "apartado": "Clase 9: materias y objetos peligrosos diversos"
@@ -627,7 +627,7 @@ export const TEMA25_LOTE02_RECALL_CARDS: Tema25Lote02RecallCard[] = [
     "orden": 680,
     "concepto": "Según el ADR 2025, en la clase 9, ¿qué designa el código M4?",
     "respuesta": "Pilas de litio y pilas de ion sodio",
-    "fuente": "ADR 2025, 2.2.9.1.2, «Subdivisión de la clase 9», pág. 231. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=231",
+    "fuente": "ADR 2025, 2.2.9.1.2, «Subdivisión de la clase 9», pág. 231. BOE-A-2025-77, texto enmendado de los Anejos A y B del ADR 2025 (BOE nº 3, de 03/01/2025); texto íntegro oficial (BOE nº 3 de 03/01/2025, PDF oficial (ficha BOE actualizada a 20/12/2025)): https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf#page=231 La corrección de errores BOE-A-2025-8910 (BOE nº 109, 06/05/2025) cambia a «Baterías de litio y baterías de ion sodio» el epígrafe 2.2.9.1.7 del final de esta página, pero no la línea M4 de 2.2.9.1.2, que sigue diciendo «Pilas de litio y pilas de ion sodio».",
     "localizacion": "ADR 2025, 2.2.9.1.2, «Subdivisión de la clase 9», pág. 231",
     "apartado": "Clase 9: materias y objetos peligrosos diversos"
   }

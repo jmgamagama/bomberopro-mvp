@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import AvisoRevisionTema from './AvisoRevisionTema';
 import { ArrowLeft, Download, ExternalLink, Loader2, CheckCircle2, MinusCircle } from 'lucide-react';
 import ConceptStudy from './ConceptStudy';
 import Skeleton from './Skeleton';
@@ -126,6 +127,7 @@ export default function MaterialTema({ userId, onExit, tema: temaInicial = 1, vo
         </p>
         <h1 className="mt-1 text-xl font-bold text-slate-900">{nombre || `Tema ${tema}`}</h1>
         {material?.alcance && <p className="mt-2 text-sm text-slate-600">{material.alcance}</p>}
+        <AvisoRevisionTema tema={tema} className="mt-3" />
 
         <h2 className="mt-4 text-sm font-bold text-slate-900">Qué tiene este tema en la app</h2>
         <ul className="mt-2 space-y-1.5" data-testid="estado-tema">

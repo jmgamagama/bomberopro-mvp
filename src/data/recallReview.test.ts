@@ -4,6 +4,7 @@ import '../test/setup';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAZOS_REVISADOS, getDeckRevision } from './recallReview';
 import { REVIEWED_DECKS } from './recallReviewMotivos';
+import { SUPUESTOS_INDEX } from './supuestos/supuestosRegistry';
 import {
   RECALL_DECKS,
   REVIEWED_RECALL_DECKS,
@@ -24,7 +25,7 @@ import {
   setRevisionViewer,
 } from '../utils/revisionAccess';
 
-const PUBLICADOS = ['tema1', 'tema9', 'tema15', 'tema32', 'tema2', 'tema3', 'tema4', 'tema6', 'tema7', 'tema8', 'tema10', 'tema10-lote02', 'tema12', 'tema12-lote02', 'tema13', 'tema13-lote02', 'tema14', 'tema16', 'tema16-lote02', 'tema17', 'tema20', 'tema22', 'tema22-lote02', 'tema23', 'tema23-lote02', 'tema24', 'tema26', 'tema27', 'tema27-lote02', 'tema28', 'tema28-lote02', 'tema29', 'tema30', 'tema31', 'tema33', 'tema33-lote02', 'tema34-lote01', 'tema34-lote02', 'tema34-lote03', 'tema35', 'tema36-lote01', 'tema36-lote02', 'tema36-lote03', 'tema36-lote04', 'tema36-lote05', 'tema36-lote06', 'tema36-lote07', 'tema36-lote08', 'tema37', 'tema38', 'tema39', 'tema40'];
+const PUBLICADOS = ['tema1', 'tema9', 'tema15', 'tema32', 'tema2', 'tema3', 'tema4', 'tema5', 'tema6', 'tema7', 'tema8', 'tema8-lote02', 'tema10', 'tema10-lote02', 'tema11', 'tema12', 'tema12-lote02', 'tema13', 'tema13-lote02', 'tema14', 'tema14-lote02', 'tema16', 'tema16-lote02', 'tema17', 'tema17-lote02', 'tema18', 'tema18-lote02', 'tema20', 'tema20-lote02', 'tema21', 'tema21-lote02', 'tema22', 'tema22-lote02', 'tema23', 'tema23-lote02', 'tema24', 'tema24-lote02', 'tema25', 'tema25-lote02', 'tema25-lote03', 'tema26', 'tema27', 'tema27-lote02', 'tema28', 'tema28-lote02', 'tema29', 'tema30', 'tema31', 'tema33', 'tema33-lote02', 'tema34-lote01', 'tema34-lote02', 'tema34-lote03', 'tema35', 'tema36-lote01', 'tema36-lote02', 'tema36-lote03', 'tema36-lote04', 'tema36-lote05', 'tema36-lote06', 'tema36-lote07', 'tema36-lote08', 'tema37', 'tema38', 'tema39', 'tema40'];
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -40,8 +41,8 @@ afterEach(() => {
 describe('estado de revisión por mazo', () => {
   it('cada mazo del registro tiene revision y los revisados existen en el registro', () => {
     for (const deck of RECALL_DECKS) expect(['revisado', 'pendiente']).toContain(deck.revision);
-    const ids = new Set(RECALL_DECKS.map((d) => d.id));
-    for (const id of Object.keys(REVIEWED_DECKS)) expect(ids.has(id)).toBe(true);
+    const ids = new Set([...RECALL_DECKS.map((d) => d.id), ...SUPUESTOS_INDEX.map((s) => s.id)]);
+    for (const id of Object.keys(REVIEWED_DECKS)) expect(ids.has(id), id).toBe(true);
   });
   it('los ids revisados de la app (recallReview.ts) coinciden con el registro de motivos (recallReviewMotivos.ts)', () => {
     expect([...MAZOS_REVISADOS].sort()).toEqual(Object.keys(REVIEWED_DECKS).sort());
@@ -50,12 +51,14 @@ describe('estado de revisión por mazo', () => {
 
   it('solo 35, 38, 39, 40 y los mazos revisados ficha a ficha están «revisado»', () => {
     expect(REVIEWED_RECALL_DECKS.map((d) => d.id).sort()).toEqual([...PUBLICADOS].sort());
-    expect(getDeckRevision('tema36-lote01')).toBe('pendiente');
+    expect(getDeckRevision('tema36-lote01')).toBe('revisado'); // 08/11/2026 (feat/mazos-cotejados): T36 lotes 01 a 08
     expect(getDeckRevision('tema16-lote02')).toBe('revisado'); // 21 de 21 literales en el RR UIT 2024, aceptado el 02/11/2026
-    // T9 y T15 siguen pendientes; desde el 01/11/2026 se ven solo sus fichas literales de BOE/CTE (abrirT32T9T15.test.ts).
-    expect(getDeckRevision('tema9')).toBe('pendiente');
-    // Mazos de los huecos del temario CEP (fuentes oficiales gratuitas): pendientes hasta revisión manual.
-    for (const id of ['tema15', 'tema21-lote02', 'tema25-lote02']) {
+    // T9 revisado el 08/11/2026 (feat/t9-ocultas): 84 de 84 literales (abrirT32T9T15.test.ts, tema9Ocultas.test.ts). T15 revisado el 08/11/2026 (feat/mazos-cotejados).
+    expect(getDeckRevision('tema9')).toBe('revisado');
+    // Mazos de los huecos del temario CEP (fuentes oficiales gratuitas). Desde el 08/11/2026 (feat/mazos-cotejados) tema15, tema21 y
+    // tema21-lote02 están revisados; solo tema25-lote02 sigue pendiente (5C738625, errata «-0-0-» del BOE, decisión pendiente de José).
+    for (const id of ['tema15', 'tema21', 'tema21-lote02']) expect(getDeckRevision(id), id).toBe('revisado');
+    for (const id of ['tema25-lote02']) {
       expect(getDeckRevision(id)).toBe('pendiente');
       expect(RECALL_DECKS.find((d) => d.id === id)?.revision).toBe('pendiente');
     }
@@ -69,8 +72,8 @@ describe('vista del alumno', () => {
   it('no ve los mazos pendientes en ningún listado', () => {
     expect(canSeePendingDecks()).toBe(false);
     expect(getVisibleDecks().map((d) => d.id).sort()).toEqual([...PUBLICADOS].sort());
-    expect(getVisibleTotalCards()).toBe(2886);
-    expect(getVisibleTopics().map((t) => t.id)).toEqual(['tema1', 'tema2', 'tema3', 'tema4', 'tema6', 'tema7', 'tema8', 'tema9', 'tema10', 'tema12', 'tema13', 'tema14', 'tema15', 'tema16', 'tema17', 'tema20', 'tema22', 'tema23', 'tema24', 'tema26', 'tema27', 'tema28', 'tema29', 'tema30', 'tema31', 'tema32', 'tema33', 'tema34', 'tema35', 'tema36', 'tema37', 'tema38', 'tema39', 'tema40']);
+    expect(getVisibleTotalCards()).toBe(4006); // + 203 del T17 lote 02 (feat/t17-primeros-auxilios, 08/11/2026); + 88 del T14 lote 02 (feat/t14-prioritarios, 08/11/2026); + 81 del T24 lote 02 (feat/t24-velutina, 08/11/2026); + 66 del T18 lote 02 (feat/t18-flashover, 08/11/2026); + 90 del T20 lote 02 (feat/t20-forestales, 08/11/2026); + 80 del T8 lote 02 (feat/t8-fuego-lote02, 08/11/2026); + 16 del T9 (feat/t9-ocultas, 08/11/2026); + 1 del T21 (EF78C163, feat/mazos-cotejados, 08/11/2026)
+    expect(getVisibleTopics().map((t) => t.id)).toEqual(['tema1', 'tema2', 'tema3', 'tema4', 'tema5', 'tema6', 'tema7', 'tema8', 'tema9', 'tema10', 'tema11', 'tema12', 'tema13', 'tema14', 'tema15', 'tema16', 'tema17', 'tema18', 'tema20', 'tema21', 'tema22', 'tema23', 'tema24', 'tema25', 'tema26', 'tema27', 'tema28', 'tema29', 'tema30', 'tema31', 'tema32', 'tema33', 'tema34', 'tema35', 'tema36', 'tema37', 'tema38', 'tema39', 'tema40']);
     expect(getVisibleBloques().map((b) => b.id)).toEqual(['comun', 'especifica']);
     // T16: lote 1 y, desde el 02/11/2026 (UIT aceptada), lote 2.
     expect(getVisibleTopic('tema16')!.decks.map((d) => d.id)).toEqual(['tema16', 'tema16-lote02']);
@@ -78,13 +81,13 @@ describe('vista del alumno', () => {
     // T36: lotes 01 a 08, y de ellos solo las fichas revisadas sueltas (recallCardReview.ts).
     expect(getVisibleTopic('tema36')!.decks.map((d) => d.id)).toEqual(['tema36-lote01', 'tema36-lote02', 'tema36-lote03', 'tema36-lote04', 'tema36-lote05', 'tema36-lote06', 'tema36-lote07', 'tema36-lote08']);
     expect(getVisibleTopic('tema36')!.count).toBe(365);
-    expect(canAccessTopic(getRecallTopic('tema25')!)).toBe(false);
+    expect(canAccessTopic(getRecallTopic('tema5')!)).toBe(true); // abierto el 02/11/2026 (feat/t5-rri)
     expect(getAccessibleDecks().every((d) => d.revision === 'revisado')).toBe(true);
   });
 
   it('la sesión diaria solo toma fichas de mazos revisados', async () => {
     const pool = await loadRecallPoolForPlan();
-    expect(pool).toHaveLength(2886);
+    expect(pool).toHaveLength(4006); // + 203 del T17 lote 02 (feat/t17-primeros-auxilios, 08/11/2026); + 88 del T14 lote 02 (feat/t14-prioritarios, 08/11/2026); + 81 del T24 lote 02 (feat/t24-velutina, 08/11/2026); + 66 del T18 lote 02 (feat/t18-flashover, 08/11/2026); + 90 del T20 lote 02 (feat/t20-forestales, 08/11/2026); 3.346 + 80 del T8 lote 02 (feat/t8-fuego-lote02, 08/11/2026)
     expect(pool.every((c) => c.revision === 'revisado')).toBe(true);
     expect(new Set(pool.map((c) => c.deckId))).toEqual(new Set(PUBLICADOS));
   });
