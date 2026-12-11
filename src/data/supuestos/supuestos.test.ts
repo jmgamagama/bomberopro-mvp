@@ -203,12 +203,30 @@ describe('revisión por mazo', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('los 10 supuestos están pendientes y el alumno no ve ninguno', () => {
-    for (const s of SUPUESTOS_INDEX) {
-      expect(s.revision).toBe('pendiente');
-      expect(REVIEWED_DECKS[s.id]).toBeUndefined();
+  it('los lotes 1 y 2 están publicados (10 supuestos) y el alumno los ve todos', () => {
+    const lote1 = ['supuesto-t21-ve-01', 'supuesto-t32-vivienda-01', 'supuesto-t33-agua-01'];
+    const lote2 = [
+      'supuesto-t9-hidrostatica-01',
+      'supuesto-t9-pascal-arquimedes-01',
+      'supuesto-t9-caudal-01',
+      'supuesto-t9-bernoulli-perdidas-01',
+      'supuesto-t9-descarga-chorro-01',
+      'supuesto-t9-bombeo-01',
+      'supuesto-t22-poleas-01',
+    ];
+    const visibles = getVisibleSupuestos();
+    expect(visibles.map((s) => s.id)).toEqual([...lote1, ...lote2]);
+    expect(visibles.map((s) => s.numPreguntas)).toEqual([7, 9, 8, 6, 6, 5, 7, 5, 6, 6]);
+    expect(visibles.every((s) => s.revision === 'revisado')).toBe(true);
+    for (const id of lote1) {
+      expect(REVIEWED_DECKS[id]?.revision).toBe('revisado');
+      expect(REVIEWED_DECKS[id]?.informe).toBe('docs/REVISION_SUPUESTOS_LOTE1_2026-11-08.md');
     }
-    expect(getVisibleSupuestos()).toEqual([]);
+    for (const id of lote2) {
+      expect(REVIEWED_DECKS[id]?.revision).toBe('revisado');
+      expect(REVIEWED_DECKS[id]?.informe).toBe('docs/REVISION_SUPUESTOS_LOTE2_2026-11-08.md');
+    }
+    expect(SUPUESTOS_INDEX.filter((s) => s.revision === 'pendiente')).toEqual([]);
   });
 
   it('el build de administrador de revisión los ve todos', () => {

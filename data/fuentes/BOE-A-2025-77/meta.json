@@ -1,0 +1,13 @@
+{
+ "id": "BOE-A-2025-77",
+ "titulo": "Texto enmendado de los Anejos A y B del Acuerdo sobre transporte internacional de mercancías peligrosas por carretera (ADR 2025) con las Enmiendas adoptadas durante las sesiones 111.ª a 115.ª del Grupo de trabajo de transportes de mercancías peligrosas de la CEPE.",
+ "boe": "BOE nº 3, de 3 de enero de 2025, págs. 1068 a 2259 (1192 págs.)",
+ "fecha_entrada_en_vigor": "2025-01-01",
+ "vigencia": "Edición vigente en 2026 (el ADR se enmienda cada dos años; la siguiente edición, ADR 2027, no está publicada en el BOE a 02/11/2026). Única corrección de errores: BOE-A-2025-8910 (BOE nº 109, 06/05/2025). Otra referencia posterior: BOE-A-2025-12309 (acuerdo multilateral sobre documentos a bordo, no modifica el texto).",
+ "url_pdf": "https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf",
+ "url_ficha": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-77",
+ "descargado": "2026-11-02T12:54:00+01:00",
+ "sha256_pdf": "e6c0a3538fc8e82f43a60ee9c644758914106e005b03e8eb2ac9359849755080",
+ "bytes_pdf": 16664048,
+ "nota_pdf": "El PDF (16,7 MB) no se versiona (.gitignore); es idéntico byte a byte a /workspace/fuentes_oficiales/tema25/ADR2025.pdf, usado para generar las fichas. Página del PDF N = página del BOE 1067 + N. Los capítulos 2.1 y 2.2 (págs. 97 a 256 del PDF) están publicados como imagen, sin capa de texto."
+}

@@ -1,0 +1,14 @@
+{
+ "id": "DOE-2021050065",
+ "titulo": "Orden de 29 de abril de 2021 por la que se aprueba el protocolo para el control y/o erradicación del avispón asiático (Vespa velutina) en Extremadura (DOE n.º 87, de 10/05/2021, págs. 23147-23185)",
+ "url": "https://doe.juntaex.es/pdfs/doe/2021/870o/21050065.pdf",
+ "archivo": null,
+ "paginas": 39,
+ "nota_paginas": "Se cita la página N del PDF (#page=N); la página del DOE es 23146 + N.",
+ "last_modified_http": "Fri, 07 May 2021 12:35:48 GMT",
+ "descargado": "2026-11-08T19:55:00+01:00",
+ "sha256_pdf": "d499ab54dcc595a5697a974fce8ca7fd1050a4f033d03f706969a09bc494ee5a",
+ "vigencia": "En vigor desde el 11/05/2021 (disposición final única); vigencia indefinida (apdo. 10 del protocolo). Sin versión consolidada en el DOE (21050065C.pdf da 404, es decir, sin modificaciones) y sin órdenes posteriores que la modifiquen o deroguen localizadas el 08/11/2026.",
+ "texto_paginas": "paginas.json (pdftotext de poppler, solo las páginas citadas)",
+ "uso": "fichas del Tema 24, lote 02 (feat/t24-velutina, 08/11/2026). No se usan las normas EN 340 y EN 345 que cita el apdo. 7.2 (sustituidas hoy por EN ISO 13688 y EN ISO 20345), ni los nombres de órganos y el correo de la Junta (cambiados tras 2023)."
+}

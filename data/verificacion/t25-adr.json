@@ -1,0 +1,1046 @@
+{
+ "pdf_sha256": "e6c0a3538fc8e82f43a60ee9c644758914106e005b03e8eb2ac9359849755080",
+ "url": "https://www.boe.es/boe/dias/2025/01/03/pdfs/BOE-A-2025-77.pdf",
+ "correccion_errores": "BOE-A-2025-8910",
+ "mazos": {
+  "tema25": [
+   {
+    "id": "CPEI-T25-OF-40D9AC2F",
+    "pagina": 25,
+    "pagina_boe": 1092,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-E4359238",
+    "pagina": 25,
+    "pagina_boe": 1092,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-130E4CEA",
+    "pagina": 25,
+    "pagina_boe": 1092,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-75431C45",
+    "pagina": 16,
+    "pagina_boe": 1083,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-39970D0C",
+    "pagina": 16,
+    "pagina_boe": 1083,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-4D8A6215",
+    "pagina": 16,
+    "pagina_boe": 1083,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-A007DD76",
+    "pagina": 811,
+    "pagina_boe": 1878,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-0347A831",
+    "pagina": 812,
+    "pagina_boe": 1879,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-DA1BFF07",
+    "pagina": 812,
+    "pagina_boe": 1879,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-5EF4E218",
+    "pagina": 812,
+    "pagina_boe": 1879,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-739B0312",
+    "pagina": 812,
+    "pagina_boe": 1879,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-2C424B41",
+    "pagina": 813,
+    "pagina_boe": 1880,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-98E0057D",
+    "pagina": 813,
+    "pagina_boe": 1880,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-5AB685C0",
+    "pagina": 813,
+    "pagina_boe": 1880,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-32DA303D",
+    "pagina": 813,
+    "pagina_boe": 1880,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-3042DBC4",
+    "pagina": 813,
+    "pagina_boe": 1880,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-D40A8F7A",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-36E1AB62",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-769DADDC",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-44BA051B",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-3AFE15E5",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-9631AB52",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-B3BC8275",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-164BED67",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-57EA67B5",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-C7F36352",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-26CD0F45",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-27FD5692",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-AD16DBA5",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-AEFDA76B",
+    "pagina": 814,
+    "pagina_boe": 1881,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-33307AB4",
+    "pagina": 810,
+    "pagina_boe": 1877,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-65F2E71E",
+    "pagina": 810,
+    "pagina_boe": 1877,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-9E41B2A4",
+    "pagina": 810,
+    "pagina_boe": 1877,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-F5191B90",
+    "pagina": 810,
+    "pagina_boe": 1877,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-482BFB79",
+    "pagina": 810,
+    "pagina_boe": 1877,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-B0B4CCB9",
+    "pagina": 811,
+    "pagina_boe": 1878,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-F9551F48",
+    "pagina": 830,
+    "pagina_boe": 1897,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-448BD6B1",
+    "pagina": 830,
+    "pagina_boe": 1897,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-2DBA5B29",
+    "pagina": 830,
+    "pagina_boe": 1897,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-EF7A9BA9",
+    "pagina": 831,
+    "pagina_boe": 1898,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-DF32C1C3",
+    "pagina": 831,
+    "pagina_boe": 1898,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-288334FB",
+    "pagina": 831,
+    "pagina_boe": 1898,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-01169D47",
+    "pagina": 831,
+    "pagina_boe": 1898,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-9A6FD63B",
+    "pagina": 832,
+    "pagina_boe": 1899,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-22C8E0B7",
+    "pagina": 832,
+    "pagina_boe": 1899,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-2A8C0FE2",
+    "pagina": 90,
+    "pagina_boe": 1157,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-54A3F117",
+    "pagina": 90,
+    "pagina_boe": 1157,
+    "ok": true,
+    "via": "capa_texto",
+    "pagina_corregida": false,
+    "motivo": ""
+   }
+  ],
+  "tema25-lote02": [
+   {
+    "id": "CPEI-T25-OF-67379FD7",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-70248DDB",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-B4A31082",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-55C1E681",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-FA53A0E6",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-26F13EB5",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-62F1EA55",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-C90181B5",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-9AABB1A7",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-2B113A7F",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-DBFB4CA9",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-11590175",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-4AF2CAF4",
+    "pagina": 98,
+    "pagina_boe": 1165,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-0501975D",
+    "pagina": 99,
+    "pagina_boe": 1166,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-A9A44D5D",
+    "pagina": 108,
+    "pagina_boe": 1175,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-595BFBDE",
+    "pagina": 109,
+    "pagina_boe": 1176,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-25E14C6B",
+    "pagina": 109,
+    "pagina_boe": 1176,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-D9BC1B41",
+    "pagina": 109,
+    "pagina_boe": 1176,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-3D79C9EF",
+    "pagina": 109,
+    "pagina_boe": 1176,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-A8591FCF",
+    "pagina": 109,
+    "pagina_boe": 1176,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-527ED362",
+    "pagina": 109,
+    "pagina_boe": 1176,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-A09D6515",
+    "pagina": 109,
+    "pagina_boe": 1176,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-183C218C",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-CF384C4F",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-A8A265E0",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-C38AAF6C",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-424620FB",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-42D43D73",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-40F37618",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-479F34FA",
+    "pagina": 132,
+    "pagina_boe": 1199,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-4450F6BA",
+    "pagina": 133,
+    "pagina_boe": 1200,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-9229C1DB",
+    "pagina": 133,
+    "pagina_boe": 1200,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-B2C2E0F3",
+    "pagina": 133,
+    "pagina_boe": 1200,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-99DF9A80",
+    "pagina": 133,
+    "pagina_boe": 1200,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-428CB691",
+    "pagina": 133,
+    "pagina_boe": 1200,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-73E6D90F",
+    "pagina": 141,
+    "pagina_boe": 1208,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-4A114FAA",
+    "pagina": 141,
+    "pagina_boe": 1208,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-0F2381D8",
+    "pagina": 142,
+    "pagina_boe": 1209,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-93364B71",
+    "pagina": 142,
+    "pagina_boe": 1209,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-DAAE33DD",
+    "pagina": 142,
+    "pagina_boe": 1209,
+    "ok": true,
+    "via": "transcripcion_fragmentos",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-FF2DDF29",
+    "pagina": 142,
+    "pagina_boe": 1209,
+    "ok": true,
+    "via": "transcripcion_fragmentos",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-DA885FD5",
+    "pagina": 147,
+    "pagina_boe": 1214,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-505607B0",
+    "pagina": 147,
+    "pagina_boe": 1214,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-E8399826",
+    "pagina": 147,
+    "pagina_boe": 1214,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-358A9F00",
+    "pagina": 156,
+    "pagina_boe": 1223,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-C304B76F",
+    "pagina": 156,
+    "pagina_boe": 1223,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-AD8C1050",
+    "pagina": 160,
+    "pagina_boe": 1227,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-75E8E972",
+    "pagina": 160,
+    "pagina_boe": 1227,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-7C0CE295",
+    "pagina": 163,
+    "pagina_boe": 1230,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-5C738625",
+    "pagina": 167,
+    "pagina_boe": 1234,
+    "ok": false,
+    "via": "oculta",
+    "pagina_corregida": false,
+    "motivo": "pág. 167 (2.2.52.1.3): el BOE imprime «estructura bivalente -0-0-» con ceros (comprobado a 600 ppp el 08/11/2026: el glifo es el cero estrecho, no la O mayúscula); la corrección BOE-A-2025-8910 no toca la pág. 1234 y la versión HTML de boe.es también es imagen. La ficha dice «-O-O-» y resume el resto: no es literal; poner el literal enseñaría una errata química. Sigue oculta hasta que se publique una corrección o José decida."
+   },
+   {
+    "id": "CPEI-T25-OF-C701648F",
+    "pagina": 167,
+    "pagina_boe": 1234,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-5DC19F1F",
+    "pagina": 181,
+    "pagina_boe": 1248,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-B8A1AD30",
+    "pagina": 181,
+    "pagina_boe": 1248,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-1CE6D185",
+    "pagina": 192,
+    "pagina_boe": 1259,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-F991C7F6",
+    "pagina": 192,
+    "pagina_boe": 1259,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-FCCF08B8",
+    "pagina": 192,
+    "pagina_boe": 1259,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-901620F9",
+    "pagina": 199,
+    "pagina_boe": 1266,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-031AD006",
+    "pagina": 199,
+    "pagina_boe": 1266,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-5106BA4C",
+    "pagina": 199,
+    "pagina_boe": 1266,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-2865A674",
+    "pagina": 221,
+    "pagina_boe": 1288,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-781D6CC8",
+    "pagina": 222,
+    "pagina_boe": 1289,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-0F41B664",
+    "pagina": 222,
+    "pagina_boe": 1289,
+    "ok": true,
+    "via": "transcripcion_fragmentos",
+    "pagina_corregida": false,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-464F1B08",
+    "pagina": 231,
+    "pagina_boe": 1298,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": true,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-ACA2BDD3",
+    "pagina": 231,
+    "pagina_boe": 1298,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": true,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-1E4EA99A",
+    "pagina": 231,
+    "pagina_boe": 1298,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": true,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-D45ECC4A",
+    "pagina": 231,
+    "pagina_boe": 1298,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": true,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-E68BFB5B",
+    "pagina": 231,
+    "pagina_boe": 1298,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": true,
+    "motivo": ""
+   },
+   {
+    "id": "CPEI-T25-OF-AE853C67",
+    "pagina": 231,
+    "pagina_boe": 1298,
+    "ok": true,
+    "via": "transcripcion",
+    "pagina_corregida": true,
+    "motivo": ""
+   }
+  ]
+ }
+}

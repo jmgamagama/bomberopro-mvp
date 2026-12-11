@@ -19,7 +19,7 @@ describe('MaterialTema', () => {
   beforeEach(() => {
     rpc.mockReset(); from.mockReset();
     rpc.mockResolvedValue({ data: [{ tema: 6, nombre: 'LPRL', total: 183, dominados: 0, preguntas: 685 }], error: null });
-    from.mockReturnValue({ select: () => ({ eq: () => ({ order: () => Promise.resolve({ data: [{ numero: 11, nombre: 'Espumas' }], error: null }) }) }) });
+    from.mockReturnValue({ select: () => ({ eq: () => ({ order: () => Promise.resolve({ data: [{ numero: 19, nombre: 'Incendios industriales' }], error: null }) }) }) });
     vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, text: async () => readFileSync(`public${decodeURI(url)}`, 'utf8') })));
   });
 
@@ -54,7 +54,7 @@ describe('MaterialTema', () => {
   });
 
   it('tema sin material: dice qué tiene y qué no, sin pantalla vacía', async () => {
-    render(<MaterialTema userId="u" onExit={() => {}} tema={11} />);
+    render(<MaterialTema userId="u" onExit={() => {}} tema={19} />);
     const estado = screen.getByTestId('estado-tema');
     expect(await within(estado).findByText(/Conceptos: ninguno publicado/)).toBeInTheDocument();
     expect(within(estado).getByText(/Esquema: todavía no/)).toBeInTheDocument();

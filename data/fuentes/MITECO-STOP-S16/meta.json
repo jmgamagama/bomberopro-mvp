@@ -1,0 +1,13 @@
+{
+ "id": "MITECO-STOP-S16",
+ "titulo": "CLIF, ficha STOP «Situación de riesgo nº 16: si existen abundantes focos secundarios» (MITECO)",
+ "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_16_SITUACION_RIESGO_tcm30-137562.pdf",
+ "archivo": "documento.pdf",
+ "paginas": 1,
+ "nota_paginas": "Se cita la página N del PDF (#page=N).",
+ "pdf_creado": "Mon Sep 29 11:35:39 2014 CEST",
+ "descargado": "2026-11-08T17:55:00+01:00",
+ "sha256_pdf": "06d6948455739ddec8f85bda3d6051ce91a9692075c38f73d5333d3444161d62",
+ "origen": "Página de origen: https://www.miteco.gob.es/es/biodiversidad/temas/incendios-forestales/seguridad/una_parada_por_la_seguridad.html",
+ "uso": "fichas del Tema 20, lote 02 (feat/t20-forestales, 08/11/2026)."
+}

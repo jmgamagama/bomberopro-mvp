@@ -39,6 +39,7 @@ describe('tema 21 · fase 2 (texto oficial consolidado)', () => {
 
   it('se registra como mazo bajo demanda', async () => {
     expect(getRecallDeck('tema21').count).toBe(42);
-    expect(await loadRecallDeckCards('tema21')).toBe(TEMA21_RECALL_CARDS);
+    // 42 de 42 visibles desde el 02/11/2026 (feat/t21-dgt): manual de la DGT aceptado, todas literales en la página citada.
+    expect(await loadRecallDeckCards('tema21')).toEqual(TEMA21_RECALL_CARDS);
   });
 });

@@ -1,0 +1,13 @@
+{
+ "id": "MITECO-STOP-OBS",
+ "titulo": "CLIF, ficha STOP «Protocolo OACEL: observación» (MITECO, STOP: una parada por la seguridad)",
+ "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/stop_observacion_tcm30-137532.pdf",
+ "archivo": "documento.pdf",
+ "paginas": 1,
+ "nota_paginas": "Se cita la página N del PDF (#page=N).",
+ "pdf_creado": "Fri Apr 12 12:03:51 2013 CEST",
+ "descargado": "2026-11-08T17:55:00+01:00",
+ "sha256_pdf": "14582a8e3643249425df85783f895ff035e9eff9a4db1ed39f8cc9cd8e35e791",
+ "origen": "Página de origen: https://www.miteco.gob.es/es/biodiversidad/temas/incendios-forestales/seguridad/una_parada_por_la_seguridad.html",
+ "uso": "fichas del Tema 20, lote 02 (feat/t20-forestales, 08/11/2026)."
+}

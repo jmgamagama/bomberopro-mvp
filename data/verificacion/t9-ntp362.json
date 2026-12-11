@@ -10,7 +10,7 @@
   "paginas": 10,
   "descargado": "2026-11-02T10:59+01:00"
  },
- "criterio": "respuesta entera y seguida en la página citada (o siguiendo en la siguiente) del PDF vigente de insst.es, tras normalizar; las fórmulas con exponentes aplanados en la capa de texto no se abren",
+ "criterio": "respuesta entera y seguida en la página citada (o siguiendo en la siguiente) del PDF vigente de insst.es, tras normalizar; las 3 fórmulas se transcriben a mano desde la imagen del PDF y se cotejan con su forma aplanada en la capa de texto (feat/t9-fuentes-ue)",
  "fichas": [
   {
    "id": "CPEI-T09-OF-303FA8EC",
@@ -38,19 +38,21 @@
   },
   {
    "id": "CPEI-T09-OF-0F2FD506",
-   "concepto": "Según la NTP 362 del INSST, en un recipiente abierto a la atmósfera, ¿qué velocidad teórica de salida tiene un líquido por un orificio situado a una altura h bajo el nivel libre?",
-   "respuesta": "v = (2·g·h)^1/2 (la expresión general v = [2(ph − pa)/ρ + 2·g·h]^1/2 con ph = pa)",
-   "fuente": "INSST, NTP 362 «Fugas en recipientes y conducciones: emisión en fase líquida», apartado «Fuga en un recipiente». INSST-NTP362, versión web del INSST, serie 1995: https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/10-serie-ntp-numeros-331-a-365-ano-1995/ntp-362-fugas-en-recipientes-y-conducciones-emision-en-fase-liquida",
-   "estado": "oculta",
-   "motivo": "pág. 3: la velocidad teórica solo está como fórmula «v2 = [2 (ph - pa) ρ -1 + 2 gh]1/2»; el subíndice 2, el exponente -1 y la raíz (1/2) salen como texto plano y la forma (2gh)^1/2 para ph = pa no está escrita para la velocidad"
+   "concepto": "Según la NTP 362 del INSST, ¿qué expresión da la velocidad teórica de salida v2 del líquido por el orificio de un recipiente?",
+   "respuesta": "v2 = [2 (ph − pa) ρ^-1 + 2 gh]^(1/2)",
+   "fuente": "NTP 362 (INSST), «Fugas en recipientes y conducciones: emisión en fase líquida», apartado «Fuga en un recipiente», pág. 3. INSST-NTP362, PDF oficial de insst.es (1995): https://www.insst.es/documents/94886/7875530/ntp_362.pdf#page=3",
+   "estado": "abierta",
+   "pagina": 3,
+   "metodo": "fórmula transcrita a mano desde la imagen del PDF"
   },
   {
    "id": "CPEI-T09-OF-D493D3E9",
-   "concepto": "Según la NTP 362 del INSST, ¿qué expresión da el caudal másico que sale por un orificio de un recipiente a presión atmosférica?",
-   "respuesta": "Qm = Cd · A · ρ · (2·g·h)^1/2 (Cd: coeficiente de descarga; A: área del orificio; h: altura de líquido sobre el orificio)",
-   "fuente": "INSST, NTP 362 «Fugas en recipientes y conducciones: emisión en fase líquida», apartado «Fuga en un recipiente». INSST-NTP362, versión web del INSST, serie 1995: https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/10-serie-ntp-numeros-331-a-365-ano-1995/ntp-362-fugas-en-recipientes-y-conducciones-emision-en-fase-liquida",
-   "estado": "oculta",
-   "motivo": "pág. 3: la expresión solo está como fórmula «Qm = Cd Aρ(2gh)1/2»; el exponente 1/2 sale como texto plano («(2gh)1/2») y no es un literal fiable para el alumno"
+   "concepto": "Según la NTP 362 del INSST, si la presión de almacenamiento es la atmosférica (ph = pa), ¿qué expresión da el caudal másico Qm que sale por el orificio?",
+   "respuesta": "Qm = Cd Aρ(2gh)^(1/2)",
+   "fuente": "NTP 362 (INSST), «Fugas en recipientes y conducciones: emisión en fase líquida», apartado «Fuga en un recipiente», pág. 3. INSST-NTP362, PDF oficial de insst.es (1995): https://www.insst.es/documents/94886/7875530/ntp_362.pdf#page=3",
+   "estado": "abierta",
+   "pagina": 3,
+   "metodo": "fórmula transcrita a mano desde la imagen del PDF"
   },
   {
    "id": "CPEI-T09-OF-377EBBDC",
@@ -78,11 +80,12 @@
   },
   {
    "id": "CPEI-T09-OF-B4A1C5E5",
-   "concepto": "Según la NTP 362 del INSST, ¿qué distancia horizontal x alcanza un chorro que sale horizontalmente con velocidad v desde una altura y sobre el suelo?",
-   "respuesta": "x = v · (2·y/g)^1/2 (de x = v·t e y = g·t²/2)",
-   "fuente": "INSST, NTP 362 «Fugas en recipientes y conducciones: emisión en fase líquida», apartado «Fuga en una tubería (alcance del chorro)». INSST-NTP362, versión web del INSST, serie 1995: https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/10-serie-ntp-numeros-331-a-365-ano-1995/ntp-362-fugas-en-recipientes-y-conducciones-emision-en-fase-liquida",
-   "estado": "oculta",
-   "motivo": "págs. 6-7: el alcance solo está como fórmula «x = v (2y/g)1/2» (exponente 1/2 aplanado) y la fórmula de y está como «y = gt2/2» (t al cuadrado aplanado); no hay literal fiable"
+   "concepto": "Según la NTP 362 del INSST, ¿qué distancia horizontal x alcanza el chorro que sale por una abertura horizontal con velocidad v desde una altura y sobre el suelo?",
+   "respuesta": "x = v (2y/g)^(1/2)",
+   "fuente": "NTP 362 (INSST), «Fugas en recipientes y conducciones: emisión en fase líquida», apartado «Fuga en una tubería (alcance del chorro)», pág. 7. INSST-NTP362, PDF oficial de insst.es (1995): https://www.insst.es/documents/94886/7875530/ntp_362.pdf#page=7",
+   "estado": "abierta",
+   "pagina": 7,
+   "metodo": "fórmula transcrita a mano desde la imagen del PDF"
   },
   {
    "id": "CPEI-T09-OF-0725F93D",

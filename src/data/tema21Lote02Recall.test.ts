@@ -39,6 +39,12 @@ describe('tema 21 · fase 2 (texto oficial consolidado)', () => {
 
   it('se registra como mazo bajo demanda', async () => {
     expect(getRecallDeck('tema21-lote02').count).toBe(73);
-    expect(await loadRecallDeckCards('tema21-lote02')).toBe(TEMA21_LOTE02_RECALL_CARDS);
+    // 72 de 73 visibles desde el 02/11/2026 (feat/t21-dgt); EF78C163 se abre el 08/11/2026 (feat/mazos-cotejados) con la respuesta
+    // recortada al literal seguido de la pág. 143 y el mazo pasa a «revisado»: 73 de 73.
+    const visibles = await loadRecallDeckCards('tema21-lote02');
+    expect(visibles).toHaveLength(73);
+    expect(visibles.find((c) => c.id === 'CPEI-T21-OF-EF78C163')?.respuesta).toBe(
+      'Emisión de vapores muy inflamables, a baja presión, que aumenta la potencia del fuego',
+    );
   });
 });
