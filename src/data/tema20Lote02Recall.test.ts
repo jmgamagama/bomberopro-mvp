@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA20_LOTE02_RECALL_CARDS, TEMA20_LOTE02_RECALL_META } from './tema20Lote02Recall';
 import { getDeckRevision } from './recallReview';
 import { REVIEWED_DECKS } from './recallReviewMotivos';
@@ -24,6 +25,10 @@ const verificacion = JSON.parse(readFileSync(resolve(__dirname, '../../data/veri
 };
 const meta = (id: string) =>
   JSON.parse(readFileSync(resolve(__dirname, `../../data/fuentes/${id}/meta.json`), 'utf-8')) as { sha256_pdf: string; url: string };
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
 
 describe('Tema 20 · Incendios forestales, lote 2', () => {
   it('el módulo coincide con el JSON de datos, con su metadato y con el registro', () => {
@@ -64,7 +69,7 @@ describe('Tema 20 · Incendios forestales, lote 2', () => {
   it('está revisado y publicado con su informe; el T20 pasa de 24 a 114 fichas visibles', async () => {
     expect(getDeckRevision('tema20-lote02')).toBe('revisado');
     expect(REVIEWED_DECKS['tema20-lote02']?.informe).toBe('docs/REVISION_T20_FORESTALES_2026-11-08.md');
-    expect(await loadRecallDeckCards('tema20-lote02')).toHaveLength(90);
-    expect(getVisibleTopic('tema20')!.count).toBe(114);
+    expect(await loadRecallDeckCards('tema20-lote02')).toHaveLength(90 - ret('tema20-lote02'));
+    expect(getVisibleTopic('tema20')!.count).toBe(114 - ret('tema20-lote02'));
   });
 });

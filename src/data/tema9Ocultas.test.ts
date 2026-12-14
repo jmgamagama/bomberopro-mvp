@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isCardRetenidaPorDerechos } from './derechosFuentes';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TEMA9_RECALL_CARDS } from './tema9Recall';
@@ -38,7 +39,7 @@ describe('T9 · las 16 ocultas (feat/t9-ocultas)', () => {
       expect(x.respuesta, x.id).toBe(card(x.id).respuesta);
       expect(x.concepto, x.id).toBe(card(x.id).concepto);
       expect(x.fuente, x.id).toBe(card(x.id).fuente);
-      expect(isCardVisible('tema9', x.id), x.id).toBe(true);
+      expect(isCardVisible('tema9', x.id), x.id).toBe(!isCardRetenidaPorDerechos(x.id));
     }
     const via = (v: Ficha['via']) => V.fichas.filter((x) => x.via === v).length;
     expect([via('transcrita'), via('fragmentos'), via('literal_pregunta_acotada')]).toEqual([11, 4, 1]);
@@ -50,7 +51,7 @@ describe('T9 · las 16 ocultas (feat/t9-ocultas)', () => {
     expect(getDeckRevision('tema9')).toBe('revisado');
     expect(REVIEWED_DECKS.tema9?.informe).toBe('docs/REVISION_T9_OCULTAS_2026-11-08.md');
     expect(REVIEWED_CARDS_IN_PENDING_DECKS.tema9).toBeUndefined();
-    expect(TEMA9_RECALL_CARDS.every((c) => isCardVisible('tema9', c.id))).toBe(true);
+    expect(TEMA9_RECALL_CARDS.every((c) => isCardVisible('tema9', c.id) === !isCardRetenidaPorDerechos(c.id))).toBe(true);
   });
 
   it('fragmentos: la respuesta es exactamente la unión de los fragmentos, sin palabras añadidas', () => {

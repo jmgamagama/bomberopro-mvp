@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isCardRetenidaPorDerechos, retenidasPorDerechos, totalRetenidasPorDerechos } from './derechosFuentes';
 import { OUT_OF_SYLLABUS_CARDS, REVIEWED_CARDS_IN_PENDING_DECKS, isCardOutOfSyllabus } from './recallCardReview';
 import { getDeckRevision } from './recallReview';
 import { REVIEWED_DECKS } from './recallReviewMotivos';
@@ -20,6 +21,10 @@ const PROMOCIONADOS: Record<string, { total: number; visibles: number }> = {
   'tema36-lote08': { total: 55, visibles: 55 },
 };
 
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
+
 describe('mazos cotejados que pasan a revisado (08/11/2026)', () => {
   it.each(Object.entries(PROMOCIONADOS))('%s: revisado, con motivo, sin lista de sueltas y con las mismas fichas visibles', async (id, { total, visibles }) => {
     expect(getDeckRevision(id)).toBe('revisado');
@@ -27,18 +32,22 @@ describe('mazos cotejados que pasan a revisado (08/11/2026)', () => {
     expect(REVIEWED_CARDS_IN_PENDING_DECKS[id]).toBeUndefined();
     const raw = await loadRawRecallDeckCards(id);
     expect(raw).toHaveLength(total);
-    expect(raw.filter((c) => isCardOutOfSyllabus(c.id))).toHaveLength(total - visibles);
+    expect(raw.filter((c) => isCardOutOfSyllabus(c.id))).toHaveLength(total - visibles + ret(id));
     expect((OUT_OF_SYLLABUS_CARDS[id] ?? []).length).toBe(total - visibles);
-    expect(await loadRecallDeckCards(id)).toHaveLength(visibles);
-    expect(REVIEWED_RECALL_DECKS.find((d) => d.id === id)).toMatchObject({ count: visibles });
-    expect(REVIEWED_RECALL_DECKS.find((d) => d.id === id)?.parcial).toBeUndefined();
+    expect(await loadRecallDeckCards(id)).toHaveLength(visibles - ret(id));
+    const publicado = REVIEWED_RECALL_DECKS.find((d) => d.id === id);
+    if (visibles - ret(id) === 0) expect(publicado).toBeUndefined(); // mazo entero de una familia pendiente (T21, DGT)
+    else {
+      expect(publicado).toMatchObject({ count: visibles - ret(id) });
+      expect(publicado?.parcial).toBeUndefined();
+    }
   });
 
   it('EF78C163 se abre con el literal seguido de la pág. 143 del manual de la DGT', async () => {
     const c = (await loadRawRecallDeckCards('tema21-lote02')).find((x) => x.id === 'CPEI-T21-OF-EF78C163')!;
     expect(c.respuesta).toBe('Emisión de vapores muy inflamables, a baja presión, que aumenta la potencia del fuego');
     expect(c.fuente).toMatch(/manual_basico_rescate\.pdf#page=143$/);
-    expect(isCardVisible('tema21-lote02', c.id)).toBe(true);
+    expect(isCardVisible('tema21-lote02', c.id)).toBe(!isCardRetenidaPorDerechos(c.id));
   });
 
   it('tema25-lote02 sigue pendiente y 5C738625 oculta; total visible 3.345 → 3.346', () => {
@@ -47,6 +56,6 @@ describe('mazos cotejados que pasan a revisado (08/11/2026)', () => {
     expect(REVIEWED_CARDS_IN_PENDING_DECKS['tema25-lote02']).not.toContain('CPEI-T25-OF-5C738625');
     expect(isCardVisible('tema25-lote02', 'CPEI-T25-OF-5C738625')).toBe(false);
     expect(Object.keys(REVIEWED_CARDS_IN_PENDING_DECKS)).toEqual(['tema25-lote02']);
-    expect(getVisibleTotalCards()).toBe(4006); // + 203 del T17 lote 02 (feat/t17-primeros-auxilios, 08/11/2026); + 88 del T14 lote 02 (feat/t14-prioritarios, 08/11/2026); + 81 del T24 lote 02 (feat/t24-velutina, 08/11/2026); + 66 del T18 lote 02 (feat/t18-flashover, 08/11/2026); + 90 del T20 lote 02 (feat/t20-forestales, 08/11/2026); 3.346 + 80 del T8 lote 02 (feat/t8-fuego-lote02, 08/11/2026)
+    expect(getVisibleTotalCards()).toBe(4006 - totalRetenidasPorDerechos()); // #338: 4.006 − 556 retenidas = 3.450; + 203 del T17 lote 02 (feat/t17-primeros-auxilios, 08/11/2026); + 88 del T14 lote 02 (feat/t14-prioritarios, 08/11/2026); + 81 del T24 lote 02 (feat/t24-velutina, 08/11/2026); + 66 del T18 lote 02 (feat/t18-flashover, 08/11/2026); + 90 del T20 lote 02 (feat/t20-forestales, 08/11/2026); 3.346 + 80 del T8 lote 02 (feat/t8-fuego-lote02, 08/11/2026)
   });
 });

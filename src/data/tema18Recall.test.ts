@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA18_RECALL_CARDS, TEMA18_RECALL_META } from './tema18Recall';
 import { getDeckRevision } from './recallReview';
 import { getRecallDeck, getTemasEnPreparacion, loadRecallDeckCards } from './recallRegistry';
@@ -19,6 +20,12 @@ const verificacion = JSON.parse(readFileSync(resolve(__dirname, '../../data/veri
   detalle: { id: string; donde: string; literal: boolean }[];
 };
 const metaSi = JSON.parse(readFileSync(resolve(__dirname, '../../data/fuentes/CTE-DBSI/meta.json'), 'utf-8')) as { sha256_pdf: string; url: string };
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
+// T21 entero es de la DGT: con su familia pendiente vuelve a «En preparación».
+const EN_PREPARACION = retenidasPorDerechos('tema21').size + retenidasPorDerechos('tema21-lote02').size === 115 ? [19, 21] : [19];
 
 describe('Tema 18 · Incendios estructurales', () => {
   it('el módulo coincide con el JSON de datos y con su metadato', () => {
@@ -52,7 +59,7 @@ describe('Tema 18 · Incendios estructurales', () => {
 
   it('está revisado y publicado: T18 ya no sale «En preparación» (T5 abierto después en feat/t5-rri; queda T19)', async () => {
     expect(getDeckRevision('tema18')).toBe('revisado');
-    expect(getTemasEnPreparacion().map((t) => t.tema)).toEqual([19]); // T5 abierto el 02/11/2026 (feat/t5-rri)
-    expect(await loadRecallDeckCards('tema18')).toHaveLength(87);
+    expect(getTemasEnPreparacion().map((t) => t.tema)).toEqual(EN_PREPARACION); // T5 abierto el 02/11/2026 (feat/t5-rri)
+    expect(await loadRecallDeckCards('tema18')).toHaveLength(87 - ret('tema18'));
   });
 });

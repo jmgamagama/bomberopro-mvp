@@ -46,6 +46,8 @@ Es un filtro de interfaz, no un control de acceso: las fichas pendientes siguen 
 > 08/11/2026 (feat/t14-prioritarios): se añade `tema14-lote02`, revisado, con 88 fichas literales de vehículos prioritarios, carril de emergencia, señales V-1/V-2/V-16/V-24, auxilio en vías, terminología y permisos C1/C/C+E (textos consolidados vigentes del BOE: Ley sobre Tráfico, RGC, RGV, RD 159/2021 y Reglamento General de Conductores). T14: 24 → 112. Total visible: **3.803**. Ver docs/REVISION_T14_PRIORITARIOS_2026-11-08.md.
 
 > 08/11/2026 (feat/t17-primeros-auxilios): se añade `tema17-lote02`, revisado, con 203 fichas literales de primeros auxilios (NTP 524 quemaduras, NTP 469 hemorragias y shock, NTP 546 fracturas, luxaciones y esguinces y NTP 568 contusiones y heridas del INSST), sin RCP ni soporte vital básico. T17: 14 → 217. Total visible: **4.006**. Ver docs/REVISION_T17_PRIMEROS_AUXILIOS_2026-11-08.md.
+>
+> 14/12/2026 (PR #338, propuesta de separación): las fichas de la #338 de familias con derechos pendientes (INSST 375, CEIS 66, DGT 115) quedan fuera de la vista del alumno y del bundle (src/data/derechosFuentes.ts). Total visible por defecto: **3.450** (4.006 si José acepta las tres). Ver docs/INVENTARIO_DERECHOS_FUENTES_338.md.
 
 Visibles para el alumno: **804** de 3402 fichas.
 

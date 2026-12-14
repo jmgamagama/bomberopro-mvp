@@ -39,6 +39,12 @@
 >   115 fichas), ADR 2025 del BOE (T25), texto único del RRI de 2012 (T5, con aviso de la modificación de 2022),
 >   CTE DB SI, MITECO, DOE, EUR-Lex y BOE. Quedan señaladas para que JM las confirme al revisar la PR.
 >
+> **Propuesta de separación reversible (14/12/2026, PR #338, a la espera de José y de Codex):** mientras no haya
+> permiso escrito, las fichas de la #338 de INSST (375), CEIS Guadalajara (66) y DGT-APRAT (115) no se muestran al
+> alumno ni viajan en el bundle de producción (`src/data/derechosFuentes.ts`); tampoco los 10 supuestos, por falta de
+> revisión humana acreditada. Visible por defecto: 3.450 fichas. No se borra ni se mueve nada; se activa cambiando el
+> estado de la familia. Inventario, licencias y qué falta: `docs/INVENTARIO_DERECHOS_FUENTES_338.md`.
+>
 > Lo que sigue es el análisis anterior (11/10/2026), que se conserva como histórico.
 
 Fecha: 11/10/2026. Rama `feat/temas-fase2-oficial`.

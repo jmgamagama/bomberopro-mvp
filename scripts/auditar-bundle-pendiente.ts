@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { REVIEWED_CARDS_IN_PENDING_DECKS } from '../src/data/recallCardReview';
+import { retenidasPorDerechos } from '../src/data/derechosFuentes';
 import { getDeckRevision } from '../src/data/recallReview';
 import { RECALL_DECKS } from '../src/data/recallRegistry';
 import { deckModulesFromRegistry } from './excluir-mazos-pendientes';
@@ -90,13 +91,25 @@ async function main(): Promise<void> {
   for (const { deckId, module } of pendingDecks) {
     const modulePath = path.join(root, 'src', 'data', `${module}.ts`);
     const moduleSource = await readFile(modulePath, 'utf8');
-    const approvedIds = new Set(REVIEWED_CARDS_IN_PENDING_DECKS[deckId] ?? []);
+    const retenidas = retenidasPorDerechos(deckId);
+    const approvedIds = new Set((REVIEWED_CARDS_IN_PENDING_DECKS[deckId] ?? []).filter((id) => !retenidas.has(id)));
     const cards = parseCards(moduleSource, module);
     if (cards.length !== deckCounts.get(deckId)) {
       throw new Error(`El módulo ${module} tiene ${cards.length} fichas y el registro declara ${deckCounts.get(deckId) ?? 'ninguna'}.`);
     }
     for (const card of cards) {
       if (!approvedIds.has(card.id)) pendingCards.push({ deckId, card });
+    }
+  }
+
+  // PR #338: las fichas retenidas por derechos de su fuente (derechosFuentes.ts) tampoco pueden estar en dist.
+  let retenidasComprobadas = 0;
+  for (const { deckId, module } of deckModules.filter(({ deckId }) => getDeckRevision(deckId) === 'revisado')) {
+    const retenidas = retenidasPorDerechos(deckId);
+    if (retenidas.size === 0) continue;
+    const moduleSource = await readFile(path.join(root, 'src', 'data', `${module}.ts`), 'utf8');
+    for (const card of parseCards(moduleSource, module)) {
+      if (retenidas.has(card.id)) { pendingCards.push({ deckId, card }); retenidasComprobadas++; }
     }
   }
 
@@ -108,7 +121,7 @@ async function main(): Promise<void> {
     throw new Error(`${leaks.length} fichas pendientes completas aparecen en dist:\n${examples}`);
   }
 
-  console.log(`Auditoría de bundle correcta: ${pendingCards.length} fichas de ${pendingDecks.length} mazos pendientes comprobadas; ninguna ficha completa aparece en dist.`);
+  console.log(`Auditoría de bundle correcta: ${pendingCards.length - retenidasComprobadas} fichas de ${pendingDecks.length} mazos pendientes y ${retenidasComprobadas} retenidas por derechos comprobadas; ninguna ficha completa aparece en dist.`);
 }
 
 main().catch((error: unknown) => {

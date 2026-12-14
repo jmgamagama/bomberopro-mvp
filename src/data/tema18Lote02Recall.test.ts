@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA18_LOTE02_RECALL_CARDS, TEMA18_LOTE02_RECALL_META } from './tema18Lote02Recall';
 import { getDeckRevision } from './recallReview';
 import { REVIEWED_DECKS } from './recallReviewMotivos';
@@ -23,6 +24,10 @@ const verificacion = JSON.parse(readFileSync(resolve(__dirname, '../../data/veri
 };
 const fuente = (id: string, f: string) => JSON.parse(readFileSync(resolve(__dirname, `../../data/fuentes/${id}/${f}`), 'utf-8'));
 const norm = (s: string) => s.normalize('NFC').replace(/\u00ad/g, '').replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl').replace(/\s+/g, ' ').trim();
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
 
 describe('Tema 18 · lote 2: flashover, backdraft, explosión de humo e inflamabilidad (CEIS Guadalajara)', () => {
   it('el módulo coincide con el JSON de datos, con su metadato y con el registro', () => {
@@ -75,7 +80,7 @@ describe('Tema 18 · lote 2: flashover, backdraft, explosión de humo e inflamab
   it('está revisado y publicado con su informe; el T18 pasa de 87 a 153 fichas visibles', async () => {
     expect(getDeckRevision('tema18-lote02')).toBe('revisado');
     expect(REVIEWED_DECKS['tema18-lote02']?.informe).toBe('docs/REVISION_T18_FLASHOVER_2026-11-08.md');
-    expect(await loadRecallDeckCards('tema18-lote02')).toHaveLength(66);
-    expect(getVisibleTopic('tema18')!.count).toBe(153);
+    expect(await loadRecallDeckCards('tema18-lote02')).toHaveLength(66 - ret('tema18-lote02'));
+    expect(getVisibleTopic('tema18')!.count).toBe(153 - ret('tema18-lote02') - ret('tema18'));
   });
 });

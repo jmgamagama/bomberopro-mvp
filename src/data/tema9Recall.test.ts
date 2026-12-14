@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA9_RECALL_CARDS, TEMA9_RECALL_META } from './tema9Recall';
 import { getRecallDeck, loadRecallDeckCards } from './recallRegistry';
 
@@ -19,6 +20,10 @@ const byConcepto = (texto: string) => {
   expect(found).toHaveLength(1);
   return found[0].respuesta;
 };
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
 
 describe('tema 9 · hidráulica (fuentes oficiales)', () => {
   it('carga exactamente las fichas del JSON de calidad', () => {
@@ -93,6 +98,6 @@ describe('tema 9 · hidráulica (fuentes oficiales)', () => {
   it('se registra como mazo bajo demanda, revisado, con sus 84 fichas literales visibles (17 el 01/11/2026, 8 de la NTP 362 y 43 de feat/t9-fuentes-ue el 02/11/2026, 16 de feat/t9-ocultas el 08/11/2026)', async () => {
     expect(getRecallDeck('tema9').count).toBe(N);
     expect(getRecallDeck('tema9').revision).toBe('revisado');
-    expect(await loadRecallDeckCards('tema9')).toHaveLength(84);
+    expect(await loadRecallDeckCards('tema9')).toHaveLength(84 - ret('tema9'));
   });
 });

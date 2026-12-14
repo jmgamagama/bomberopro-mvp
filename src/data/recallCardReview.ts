@@ -10,7 +10,13 @@
  *  - Tema 35: prefijo BA de las provinciales y «carreteras estatales que estructuran Badajoz»; no constan
  *    en el Decreto 98/2008 ni en la Ley 37/2015 (anexo II no asigna provincias ni «principales»).
  * Dudosas (se mantienen, a decidir por JM): audit/fuera-de-epigrafe-dudosas.md.
+ *
+ * PR #338 (14/12/2026): el alumno tampoco ve las fichas de la #338 cuya familia de fuente tiene los derechos
+ * «pendientes» (derechosFuentes.ts: INSST, CEIS y DGT por defecto). Entran en las mismas funciones de retirada
+ * (`isCardOutOfSyllabus`, `outOfSyllabusCount` y las revisadas sueltas) para que toda la app las trate igual.
  */
+import { isCardRetenidaPorDerechos, retenidasPorDerechos } from './derechosFuentes';
+
 export const OUT_OF_SYLLABUS_CARDS: Readonly<Record<string, readonly string[]>> = {
   // T12 (5) y T28-lote02 (12), antes aquí por fuente solo INSST, se abren el 01/11/2026 (feat/fichas-insst): el propietario acepta el
   // INSST en general; Tema 33 «El riesgo de incendio (I)» y NTP 400 cotejados al literal con los PDF vigentes de insst.es.
@@ -105,14 +111,19 @@ export const OUT_OF_SYLLABUS_CARDS: Readonly<Record<string, readonly string[]>> 
 
 const ALL = new Set(Object.values(OUT_OF_SYLLABUS_CARDS).flat());
 
-/** ¿Esta ficha se retira de la vista del alumno por estar fuera del epígrafe? */
+/**
+ * ¿Esta ficha se retira de la vista del alumno? Por estar fuera del epígrafe (OUT_OF_SYLLABUS_CARDS) o, en la
+ * #338, por tener su familia de fuente con derechos pendientes (derechosFuentes.ts).
+ */
 export function isCardOutOfSyllabus(cardId: string): boolean {
-  return ALL.has(cardId);
+  return ALL.has(cardId) || isCardRetenidaPorDerechos(cardId);
 }
 
-/** Fichas retiradas de un mazo (0 si ninguna). */
+/** Fichas retiradas de un mazo (0 si ninguna): fuera del epígrafe más retenidas por derechos, sin contar dos veces. */
 export function outOfSyllabusCount(deckId: string): number {
-  return OUT_OF_SYLLABUS_CARDS[deckId]?.length ?? 0;
+  let n = OUT_OF_SYLLABUS_CARDS[deckId]?.length ?? 0;
+  for (const id of retenidasPorDerechos(deckId)) if (!ALL.has(id)) n++;
+  return n;
 }
 
 /**
@@ -166,7 +177,7 @@ export const REVIEWED_CARDS_IN_PENDING_DECKS: Readonly<Record<string, readonly s
 };
 
 const REVIEWED_SUELTAS = new Map(
-  Object.entries(REVIEWED_CARDS_IN_PENDING_DECKS).map(([deck, ids]) => [deck, new Set(ids.filter((id) => !ALL.has(id)))]),
+  Object.entries(REVIEWED_CARDS_IN_PENDING_DECKS).map(([deck, ids]) => [deck, new Set(ids.filter((id) => !isCardOutOfSyllabus(id)))]),
 );
 
 /** ¿Esta ficha de un mazo pendiente está revisada por sí sola? */

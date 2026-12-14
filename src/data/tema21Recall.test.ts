@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isCardRetenidaPorDerechos } from './derechosFuentes';
 import { TEMA21_RECALL_CARDS, TEMA21_RECALL_META } from './tema21Recall';
 import { getRecallDeck, loadRecallDeckCards } from './recallRegistry';
 
@@ -40,6 +41,6 @@ describe('tema 21 · fase 2 (texto oficial consolidado)', () => {
   it('se registra como mazo bajo demanda', async () => {
     expect(getRecallDeck('tema21').count).toBe(42);
     // 42 de 42 visibles desde el 02/11/2026 (feat/t21-dgt): manual de la DGT aceptado, todas literales en la página citada.
-    expect(await loadRecallDeckCards('tema21')).toEqual(TEMA21_RECALL_CARDS);
+    expect(await loadRecallDeckCards('tema21')).toEqual(TEMA21_RECALL_CARDS.filter((c) => !isCardRetenidaPorDerechos(c.id)));
   });
 });

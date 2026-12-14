@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA11_RECALL_CARDS, TEMA11_RECALL_META } from './tema11Recall';
 import { getDeckRevision } from './recallReview';
 import { getRecallDeck, getTemasEnPreparacion, loadRecallDeckCards } from './recallRegistry';
@@ -22,6 +23,12 @@ const bloques = (boe: string) =>
       (b) => [b.id, b.parrafos.map((p) => p.texto).join(' ').replace(/\s+/g, ' ')],
     ),
   );
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
+// T21 entero es de la DGT: con su familia pendiente vuelve a «En preparación».
+const EN_PREPARACION = retenidasPorDerechos('tema21').size + retenidasPorDerechos('tema21-lote02').size === 115 ? [19, 21] : [19];
 
 describe('Tema 11 · Instalaciones de extinción con espuma', () => {
   it('el módulo coincide con el JSON de datos y con su metadato', () => {
@@ -59,7 +66,7 @@ describe('Tema 11 · Instalaciones de extinción con espuma', () => {
   it('está revisado y publicado: T11 ya no sale «En preparación»', async () => {
     expect(getDeckRevision('tema11')).toBe('revisado');
     expect(getTemasEnPreparacion().map((t) => t.tema)).not.toContain(11);
-    expect(getTemasEnPreparacion().map((t) => t.tema)).toEqual([19]); // T5 abierto el 02/11/2026 (feat/t5-rri)
-    expect(await loadRecallDeckCards('tema11')).toHaveLength(57);
+    expect(getTemasEnPreparacion().map((t) => t.tema)).toEqual(EN_PREPARACION); // T5 abierto el 02/11/2026 (feat/t5-rri)
+    expect(await loadRecallDeckCards('tema11')).toHaveLength(57 - ret('tema11'));
   });
 });

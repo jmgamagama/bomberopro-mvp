@@ -3,6 +3,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PROCEDENCIA_SUPUESTOS } from '../data/derechosFuentes';
+import {  } from '../data/derechosFuentes';
 import '../test/setup';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,6 +16,9 @@ import { completeOnboarding } from '../utils/onboarding';
 
 beforeEach(() => window.localStorage.clear());
 afterEach(() => vi.unstubAllEnvs());
+
+// PR #338: los tests del alumno cambian solos cuando José acredite la procedencia de los 10 casos.
+const PROCEDENCIA_PENDIENTE = Object.values(PROCEDENCIA_SUPUESTOS).some((e) => e !== 'acreditada');
 
 describe('SupuestosPracticos', () => {
   it('resuelve un supuesto, corrige en local y muestra resultado, pasos y fuente', async () => {
@@ -52,7 +57,15 @@ describe('SupuestosPracticos', () => {
     expect(await screen.findByText(/último: 7\/8/)).toBeInTheDocument();
   });
 
-  it('el alumno ve los 10 supuestos de los lotes 1 y 2 y no el aviso de vacíos', async () => {
+  // PR #338 (14/12/2026): los 10 casos siguen cotejados («revisado»), pero sin revisión humana acreditada de su
+  // procedencia (derechosFuentes.ts, PROCEDENCIA_SUPUESTOS) el alumno no los ve; el build de revisión sí.
+  it.skipIf(!PROCEDENCIA_PENDIENTE)('sin procedencia acreditada (#338) el alumno no ve supuestos: aviso y nada en la lista', () => {
+    render(<SupuestosPracticos onNavigateHome={() => {}} />);
+    expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Lista de supuestos' })).toBeNull();
+  });
+
+  it.skipIf(PROCEDENCIA_PENDIENTE)('con la procedencia acreditada, el alumno ve los 10 supuestos de los lotes 1 y 2 y no el aviso de vacíos', async () => {
     render(<SupuestosPracticos onNavigateHome={() => {}} />);
     const lista = await screen.findByRole('list', { name: 'Lista de supuestos' });
     expect(within(lista).getAllByRole('button')).toHaveLength(10);
@@ -75,7 +88,16 @@ describe('SupuestosPracticos', () => {
 });
 
 describe('entrada en el menú', () => {
-  it('el alumno ve «Casos prácticos» y abre los 10 supuestos de los lotes 1 y 2', async () => {
+  it.skipIf(!PROCEDENCIA_PENDIENTE)('sin procedencia acreditada (#338) el alumno no ve «Casos prácticos»', async () => {
+    completeOnboarding('skipped');
+    render(<App />);
+    await screen.findAllByRole('button', { name: 'Temas' });
+    const movil = screen.getByRole('navigation', { name: 'Navegación móvil' });
+    await userEvent.setup().click(within(movil).getByRole('button', { name: 'Más' }));
+    expect(screen.queryByRole('button', { name: /Casos prácticos/ })).toBeNull();
+  });
+
+  it.skipIf(PROCEDENCIA_PENDIENTE)('con la procedencia acreditada, el alumno ve «Casos prácticos» y abre los 10 supuestos de los lotes 1 y 2', async () => {
     completeOnboarding('skipped');
     const user = userEvent.setup();
     render(<App />);
@@ -127,8 +149,8 @@ describe('Mis supuestos (privado)', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Mis supuestos (privado)' })).toBeInTheDocument();
     expect(screen.getByText(/Material personal que no se comparte/)).toBeInTheDocument();
-    expect(await screen.findByRole('list', { name: 'Lista de supuestos' })).toBeInTheDocument();
-    expect(screen.queryByText('Todavía no hay supuestos publicados.')).toBeNull();
+    // #338: sin procedencia acreditada no hay supuestos publicados para el alumno (solo los suyos privados).
+    expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getAllByRole('button')).toHaveLength(5);
 
     // Archivo con errores: no se importa nada y se explica por qué.
@@ -163,7 +185,7 @@ describe('Mis supuestos (privado)', () => {
     await user.click(screen.getByRole('button', { name: 'Sí, borrar' }));
     expect(screen.queryByRole('list', { name: 'Mis supuestos privados' })).toBeNull();
     await user.click(document.querySelector<HTMLButtonElement>('#nav-btn-mas')!);
-    await waitFor(() => expect(document.querySelector('#mas-supuestos')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('#mas-supuestos')).toBeNull());
     expect(window.localStorage.getItem('mira_supuestos_privados_v1:demo')).toBeNull();
   });
 

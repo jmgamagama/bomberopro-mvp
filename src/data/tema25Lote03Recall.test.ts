@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA25_LOTE03_RECALL_CARDS, TEMA25_LOTE03_RECALL_META } from './tema25Lote03Recall';
 import { getDeckRevision } from './recallReview';
 import { REVIEWED_DECKS } from './recallReviewMotivos';
@@ -23,6 +24,10 @@ const verificacion = JSON.parse(readFileSync(resolve(__dirname, '../../data/veri
 };
 const meta = (id: string) =>
   JSON.parse(readFileSync(resolve(__dirname, `../../data/fuentes/${id}/meta.json`), 'utf-8')) as { sha256_pdf: string; url: string };
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
 
 describe('Tema 25 · Explosiones físicas, BLEVE y boilover, lote 3', () => {
   it('el módulo coincide con el JSON de datos, con su metadato y con el registro', () => {
@@ -62,6 +67,6 @@ describe('Tema 25 · Explosiones físicas, BLEVE y boilover, lote 3', () => {
   it('está revisado y publicado con su informe', async () => {
     expect(getDeckRevision('tema25-lote03')).toBe('revisado');
     expect(REVIEWED_DECKS['tema25-lote03']?.informe).toBe('docs/REVISION_T25_BLEVE_2026-11-08.md');
-    expect(await loadRecallDeckCards('tema25-lote03')).toHaveLength(52);
+    expect(await loadRecallDeckCards('tema25-lote03')).toHaveLength(52 - ret('tema25-lote03'));
   });
 });

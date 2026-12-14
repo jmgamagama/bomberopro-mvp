@@ -23,6 +23,7 @@ import { canSeePendingDecks, pendingDecksBundled } from '../utils/revisionAccess
 import { clearServerDeckCache, readServerDeckCache, saveServerDeckCache } from './serverDeckCache';
 import { getLocalDataOwner } from '../utils/localOwner';
 import { isCardOutOfSyllabus, isCardReviewedInPendingDeck, outOfSyllabusCount, reviewedCardCount } from './recallCardReview';
+import { retenidasPorDerechos } from './derechosFuentes';
 
 /**
  * C1, paso 2 (auditoría 2026-10-26; migración 38): con VITE_PRO_DECKS_FROM_SERVER=true el build
@@ -933,8 +934,13 @@ export const RECALL_BLOQUES: readonly RecallBloque[] = buildBloques(RECALL_TOPIC
 
 /** Mazos con revisión humana completa. */
 export const REVIEWED_RECALL_DECKS: readonly RecallDeck[] = RECALL_DECKS.flatMap((d): RecallDeck[] => {
-  // Las fichas fuera del epígrafe (recallCardReview.ts) no cuentan para el alumno.
-  if (d.revision === 'revisado') return [outOfSyllabusCount(d.id) ? { ...d, count: d.count - outOfSyllabusCount(d.id) } : d];
+  // Las fichas fuera del epígrafe o retenidas por derechos (recallCardReview.ts) no cuentan para el alumno.
+  // Un mazo revisado sin ninguna ficha visible (p. ej. todo de una familia con derechos pendientes) no se publica.
+  if (d.revision === 'revisado') {
+    const retiradas = outOfSyllabusCount(d.id);
+    if (retiradas >= d.count) return [];
+    return [retiradas ? { ...d, count: d.count - retiradas } : d];
+  }
   // Mazo pendiente con fichas revisadas una a una: se publican solo esas.
   const n = reviewedCardCount(d.id);
   return n ? [{ ...d, revision: 'revisado', count: n, parcial: true }] : [];
@@ -944,7 +950,8 @@ const REVIEWED_BLOQUES = buildBloques(REVIEWED_TOPICS);
 
 /** ¿Lo ve el usuario actual? Revisados siempre; pendientes solo propietario/admin. */
 export function isDeckVisible(deck: RecallDeck): boolean {
-  return deck.revision === 'revisado' || reviewedCardCount(deck.id) > 0 || canSeePendingDecks();
+  if (canSeePendingDecks()) return true;
+  return deck.revision === 'revisado' ? outOfSyllabusCount(deck.id) < deck.count : reviewedCardCount(deck.id) > 0;
 }
 
 /** Mazos que ve el usuario actual. */
@@ -1086,7 +1093,11 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
     .then((cards) => {
       // Build de producción: de un mazo pendiente solo viajan sus fichas revisadas sueltas (excluir-mazos-pendientes).
       if (INCOMPLETE_LOADS.has(cards)) return cards; // parte pública sin la del servidor: se reintenta luego
-      const esperadas = deck.revision !== 'revisado' && !pendingDecksBundled() ? reviewedCardCount(id) : deck.count;
+      // En producción, el bundle tampoco lleva las fichas retenidas por derechos de los mazos revisados (#338).
+      const sinPendientes = !pendingDecksBundled();
+      const esperadas = deck.revision !== 'revisado' && sinPendientes
+        ? reviewedCardCount(id)
+        : sinPendientes && !served ? deck.count - retenidasPorDerechos(id).size : deck.count;
       if (cards.length !== esperadas) {
         throw new Error(`Mazo ${deck.label}: se esperaban ${deck.count} fichas y hay ${cards.length}`);
       }

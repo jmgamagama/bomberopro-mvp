@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA25_RECALL_CARDS, TEMA25_RECALL_META } from './tema25Recall';
 import { getRecallDeck, getTemasEnPreparacion, getVisibleTopic, isCardVisible, loadRecallDeckCards } from './recallRegistry';
 import { TEMA25_LOTE02_RECALL_CARDS } from './tema25Lote02Recall';
@@ -16,6 +17,10 @@ const fichasJson = JSON.parse(readFileSync(resolve(__dirname, '../../data/tema25
   muestra_revisada: Array<{ id: string; veredicto: string }>;
   fichas: Array<{ id: string; concepto: string; respuesta: string; fuente: string }>;
 };
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
 
 describe('tema 25 · fase 2 (texto oficial consolidado)', () => {
   it('carga exactamente las fichas del JSON de calidad', () => {
@@ -105,7 +110,7 @@ describe('T25 · ADR 2025 (BOE-A-2025-77): solo las fichas literales', () => {
   });
 
   it('el T25 deja de estar en preparación: 166 de 167 visibles (114 + 52 del lote 03, feat/t25-bleve; sigue oculta 5C738625)', () => {
-    expect(getVisibleTopic('tema25')!.count).toBe(166);
+    expect(getVisibleTopic('tema25')!.count).toBe(166 - ret('tema25') - ret('tema25-lote02') - ret('tema25-lote03'));
     expect(getTemasEnPreparacion().map((t) => t.tema)).not.toContain(25);
   });
 });

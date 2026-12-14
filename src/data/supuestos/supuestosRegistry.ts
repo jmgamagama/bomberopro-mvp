@@ -11,6 +11,7 @@
  */
 import { getDeckRevision, type RecallRevision } from '../recallReview';
 import { canSeePendingDecks } from '../../utils/revisionAccess';
+import { isSupuestoProcedenciaPendiente } from '../derechosFuentes';
 import type { Supuesto } from './supuestosTypes';
 
 export interface SupuestoIndexEntry {
@@ -40,9 +41,14 @@ export const SUPUESTOS_INDEX: readonly SupuestoIndexEntry[] = RAW_INDEX.map((s) 
   revision: getDeckRevision(s.id),
 }));
 
-/** Supuestos que ve el usuario actual (revisados, o todos si puede ver pendientes). */
+/**
+ * Supuestos que ve el usuario actual: revisados y con procedencia acreditada (derechosFuentes.ts, PR #338), o
+ * todos si puede ver pendientes.
+ */
 export function getVisibleSupuestos(): readonly SupuestoIndexEntry[] {
-  return canSeePendingDecks() ? SUPUESTOS_INDEX : SUPUESTOS_INDEX.filter((s) => s.revision === 'revisado');
+  return canSeePendingDecks()
+    ? SUPUESTOS_INDEX
+    : SUPUESTOS_INDEX.filter((s) => s.revision === 'revisado' && !isSupuestoProcedenciaPendiente(s.id));
 }
 
 /** Carga el contenido completo (chunk aparte). */

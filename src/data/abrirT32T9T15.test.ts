@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isCardRetenidaPorDerechos, retenidasPorDerechos } from './derechosFuentes';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TEMA32_RECALL_CARDS } from './tema32Recall';
@@ -20,6 +21,10 @@ const ACEPTADA = /https:\/\/(?:eur-lex\.europa\.eu\/legal-content\/ES\/TXT\/HTML
 // EUR-Lex y MITECO aceptados por José el 02/11/2026 (feat/t9-fuentes-ue); el IDAE solo si el texto se verifica al pie de la letra:
 // la guía técnica de bombas del IDAE (PDF de miteco.gob.es, con página) y el Reglamento (UE) 547/2012 consolidado (EUR-Lex).
 
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
+
 describe('T32, T9 y T15: se abren solo las fichas literales con fuente aceptada', () => {
   it.each(Object.keys(MAZOS))('%s: la verificación cubre todas sus fichas', (m) => {
     // T32 se publica entero; T9 también desde el 08/11/2026 (feat/t9-ocultas, 84 de 84) y T15 desde el 08/11/2026 (feat/mazos-cotejados, 92 de 92).
@@ -28,13 +33,13 @@ describe('T32, T9 y T15: se abren solo las fichas literales con fuente aceptada'
   });
   it('cuántas se abren: T32 91 de 91, T9 84 de 84, T15 92 de 92', () => {
     const vistas = (m: keyof typeof MAZOS) => MAZOS[m].filter((c) => isCardVisible(m, c.id)).length;
-    expect([vistas('tema32'), vistas('tema9'), vistas('tema15')]).toEqual([91, 84, 92]);
+    expect([vistas('tema32'), vistas('tema9'), vistas('tema15')]).toEqual([91, 84 - ret('tema9'), 92]);
   });
   it.each(Object.keys(MAZOS))('%s: visible ⇔ «ok» en la comprobación literal, con cita y enlace a BOE, CTE, INSST, IDAE/MITECO o EUR-Lex aceptado', (m) => {
     const estado = new Map(V.mazos[m].map((x) => [x.id, x.estado]));
     for (const c of MAZOS[m as keyof typeof MAZOS]) {
       const visible = isCardVisible(m, c.id);
-      expect(visible, c.id).toBe(estado.get(c.id) === 'ok');
+      expect(visible, c.id).toBe(estado.get(c.id) === 'ok' && !isCardRetenidaPorDerechos(c.id));
       if (visible) expect(c.fuente, c.id).toMatch(ACEPTADA);
     }
   });
