@@ -234,7 +234,7 @@ export function recordRecallGrade(
 }
 
 export function isMastered(s: CardSrs | undefined): boolean {
-  return !!s && s.lastGrade !== GRADE_AGAIN && s.interval >= MASTERED_INTERVAL_DAYS;
+  return !!s && s.lastGrade === GRADE_GOOD && s.interval >= MASTERED_INTERVAL_DAYS;
 }
 
 export type RecallCardStatus = 'due' | 'failed' | 'new' | 'scheduled';
