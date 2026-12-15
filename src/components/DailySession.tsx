@@ -32,7 +32,7 @@ import { loadReviewLog, measuredElapsedMs } from '../utils/recallReviewLog';
 import ExamDateField from './ExamDateField';
 import DailyMinutesField from './DailyMinutesField';
 import FuenteOficial from './FuenteOficial';
-import { planHoyDelDispositivo } from '../utils/planHoy';
+import { cardKey, pendingKey, pendingContext, planHoyDelDispositivo, restorePending } from '../utils/planHoy';
 import { resumenSesionHoy } from '../utils/sesionHoy';
 import { rachaViva, unidadRacha } from '../utils/racha';
 import RecordatorioDiario from './RecordatorioDiario';
@@ -61,30 +61,6 @@ interface DailySessionProps {
 }
 
 type Phase = 'intro' | 'study' | 'done' | 'stats';
-
-const pendingKey = 'dailyRecallPending_v1';
-const cardKey = (card: RecallCard) => JSON.stringify([card.deckId, card.id]);
-
-function restorePending(raw: string | null, pool: RecallCard[], context: string, limit: number, srs: SrsStore, day: number) {
-  if (!raw) return [];
-  try {
-    const saved = JSON.parse(raw);
-    if (saved?.context !== context || !Array.isArray(saved.keys) || saved.keys.length > limit) return [];
-    const available = new Map(pool.map(card => [cardKey(card), card]));
-    const remaining: RecallCard[] = [];
-    for (const key of saved.keys) {
-      const card = available.get(key);
-      if (!card?.deckId) continue;
-      available.delete(key);
-      const state = getCardSrs(srs, card.deckId, card.id);
-      if (state?.lastGrade === GRADE_AGAIN && state.due === day + 1) continue;
-      remaining.push(card);
-    }
-    return remaining;
-  } catch {
-    return [];
-  }
-}
 
 export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoStart = false, firstRecall = false, onOpenPlanes, demo = true, onGuestSignup, onTryExam }: DailySessionProps) {
   const plan = getPlan();
@@ -148,7 +124,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [opening] = useState(() => ({
     day: localDayNumber(), owner: getLocalDataOwner(), raw: firstRecall ? null : readOwned(pendingKey),
   }));
-  const context = JSON.stringify([opening.day, plan, effectivePreferred, minutes, examDate]);
+  const context = pendingContext(opening.day, plan, effectivePreferred, minutes, examDate);
   const pending = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
     ? restorePending(opening.raw, pool, context, sessionSize, srsSnapshot, opening.day)
     : [], [context, firstRecall, opening, pool, sessionSize, srsSnapshot]);
@@ -574,4 +550,3 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     </div>
   );
 }
-
