@@ -162,7 +162,12 @@ export function construirPlanDiario(pool: readonly RecallCard[], o: PlanDiarioOp
   const size = Math.max(0, o.size);
   const prioridad = o.prioridad ?? {};
   const prio = pool
-    .filter((c) => c.deckId && (prioridad[cardKey(c.deckId, c.id)] ?? Infinity) <= today)
+    .filter((c) => {
+      if (!c.deckId || !((prioridad[cardKey(c.deckId, c.id)] ?? Infinity) <= today)) return false;
+      // Una prioridad anterior al fallo no debe saltarse el día de espera.
+      const state = getCardSrs(o.srs, c.deckId, c.id);
+      return state?.lastGrade !== GRADE_AGAIN || state.due <= today;
+    })
     .slice(0, size);
   const prioSet = new Set(prio);
   const rest = pool.filter((c) => !prioSet.has(c));
