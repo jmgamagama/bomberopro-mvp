@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { pickDailyRecallSession } from './dailySession';
+import { construirPlanDiario } from './planDiario';
 import { localDayNumber } from './localDate';
 import { learningState } from './recallLearning';
 import { GRADE_AGAIN, GRADE_GOOD, GRADE_HARD, isMastered, scheduleReview } from './recallSrs';
@@ -47,5 +48,24 @@ it('no adelanta una fallida de hoy ni al rellenar plazas ni en tramo final', () 
     expect(pickDailyRecallSession(pool, 2, date, options)).toEqual([pool[1]]);
     expect(pickDailyRecallSession(pool.slice(0, 1), 1, date, options)).toEqual([]);
     expect(pickDailyRecallSession(pool.slice(0, 1), 1, new Date(2026, 11, 16, 12), options)).toEqual([pool[0]]);
+  }
+});
+
+it('una prioridad pendiente no adelanta el fallo de hoy y recupera su plaza mañana', () => {
+  const date = new Date(2026, 11, 15, 12);
+  const day = localDayNumber(date);
+  const pool = ['fallo', 'otra'].map(id => ({ id, deckId: 'x', prompt: id, answer: 'a', fuente: 'f' }));
+  const srs = { x: { fallo: scheduleReview(undefined, GRADE_AGAIN, day) } };
+  const prioridad = { 'x|fallo': day - 1, 'x|otra': day };
+  for (const finalStretch of [false, true]) {
+    const options = { size: 1, srs, prioridad, finalStretch };
+    const today = construirPlanDiario(pool, { ...options, date });
+    expect(today.cards).toEqual([pool[1]]);
+    const empty = construirPlanDiario(pool.slice(0, 1), { ...options, date });
+    expect(empty.cards).toEqual([]);
+    expect(empty.pendientes).toBe(0);
+    const tomorrow = construirPlanDiario(pool, { ...options, date: new Date(2026, 11, 16, 12) });
+    expect(tomorrow.cards).toEqual([pool[0]]);
+    expect(tomorrow.pendientes).toBe(1);
   }
 });
