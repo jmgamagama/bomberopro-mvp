@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../test/setup';
+import SesionHoyCard from './SesionHoyCard';
 import DailySession from './DailySession';
 import { loadRecallPoolForPlan } from '../data/recallCards';
 import { resetLocalDataOwnerForTests, setLocalDataOwner } from '../utils/localOwner';
@@ -66,6 +67,10 @@ it('retoma solo lo pendiente del invitado y descarta la cola al terminar', async
   await screen.findByText('Recuerdo · 1 / 2');
   separate.unmount();
   setLocalDataOwner(null);
+  const home = render(<SesionHoyCard onOpen={vi.fn()} />);
+  await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
+  expect(document.querySelector('#sesion-hoy-texto')).toHaveTextContent(/^1 ficha /);
+  home.unmount();
   const resumed = render(<DailySession {...props} autoStart />);
   await screen.findByText('Recuerdo · 1 / 1');
   expect(screen.getByText(/ficticia/i).textContent).not.toBe(first);
