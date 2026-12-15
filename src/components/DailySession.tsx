@@ -32,7 +32,7 @@ import { loadReviewLog, measuredElapsedMs } from '../utils/recallReviewLog';
 import ExamDateField from './ExamDateField';
 import DailyMinutesField from './DailyMinutesField';
 import FuenteOficial from './FuenteOficial';
-import { cardKey, pendingKey, pendingContext, planHoyDelDispositivo, restorePending } from '../utils/planHoy';
+import { cardKey, pendingKey, pendingContext, planHoyDelDispositivo, restorePendingState } from '../utils/planHoy';
 import { resumenSesionHoy } from '../utils/sesionHoy';
 import { rachaViva, unidadRacha } from '../utils/racha';
 import RecordatorioDiario from './RecordatorioDiario';
@@ -91,7 +91,6 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // Estado de repaso al abrir la pantalla: fija la selección de hoy aunque se autoevalúe durante la sesión.
   const [srsSnapshot] = useState<SrsStore>(() => loadSrs());
   const [liveSrs, setLiveSrs] = useState<SrsStore>(srsSnapshot);
-  const [grades, setGrades] = useState<[number, number, number]>([0, 0, 0]);
   const [returnPhase, setReturnPhase] = useState<Phase>('intro');
   const today = localDayNumber();
 
@@ -125,9 +124,17 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     day: localDayNumber(), owner: getLocalDataOwner(), raw: firstRecall ? null : readOwned(pendingKey),
   }));
   const context = pendingContext(opening.day, plan, effectivePreferred, minutes, examDate);
-  const pending = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
-    ? restorePending(opening.raw, pool, context, sessionSize, srsSnapshot, opening.day)
-    : [], [context, firstRecall, opening, pool, sessionSize, srsSnapshot]);
+  const pendingState = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
+    ? restorePendingState(opening.raw, pool, context, sessionSize, srsSnapshot, opening.day)
+    : null, [context, firstRecall, opening, pool, sessionSize, srsSnapshot]);
+  const pending = pendingState?.cards ?? [];
+  const [grades, setGrades] = useState<[number, number, number]>([0, 0, 0]);
+  const restoredGradesApplied = useRef(false);
+  useEffect(() => {
+    if (!pendingState || restoredGradesApplied.current) return;
+    restoredGradesApplied.current = true;
+    setGrades(pendingState.grades);
+  }, [pendingState]);
   // Misma selección que «Tu plan de hoy» del Inicio (src/utils/planHoy.ts): prioridades de mañana,
   // tema con más fallos recientes si no se eligió uno, y el reparto de pickDailyRecallSession.
   const session = useMemo(
@@ -166,6 +173,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // Misma cifra que «Tu plan de hoy» del Inicio (resumenSesionHoy: todo lo que toca mañana, incluidas las prioridades).
   const dueTomorrow = useMemo(() => resumenSesionHoy(new Date(), liveSrs).manana, [liveSrs]);
   const progressLabel = session.length === 0 ? '0 / 0' : `${index + 1} / ${session.length}`;
+  const completedSessionTotal = pendingState?.total ?? session.length;
 
   const startSession = () => {
     setPhase('study');
@@ -198,8 +206,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       }
       if (!firstRecall && opening.owner === getLocalDataOwner()) {
         const keys = session.slice(index + 1).map(cardKey);
+        const nextGrades: [number, number, number] = [...grades];
+        nextGrades[grade] += 1;
         try {
-          writeOwned(pendingKey, keys.length ? JSON.stringify({ context, keys }) : null);
+          writeOwned(pendingKey, keys.length ? JSON.stringify({
+            context, keys, grades: nextGrades, total: pendingState?.total ?? session.length,
+          }) : null);
         } catch {
           // La nota ya se guardó. No repetirla si falla la escritura auxiliar.
           try { writeOwned(pendingKey, null); } catch { /* almacenamiento inaccesible */ }
@@ -489,7 +501,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <h2 className="text-xl font-bold text-slate-800">Sesión completada</h2>
-          <p className="text-sm text-slate-600">Has repasado {session.length} fichas de recuerdo.</p>
+          <p className="text-sm text-slate-600">Has repasado {completedSessionTotal} fichas de recuerdo.</p>
           <p className="text-xs text-slate-500" id="daily-session-grades">
             La sabías: {grades[2]} · Dudosas: {grades[1]} · No la sabías: {grades[0]}
           </p>
