@@ -6,7 +6,7 @@
 import type { RecallCard } from '../data/recallCards';
 import { dayNumberFromKey, toLocalDateKey } from './localDate';
 import { ownedKey, readOwned, writeOwned } from './localOwner';
-import { classifyCard, getCardSrs, type RecallCardStatus, type SrsStore } from './recallSrs';
+import { GRADE_AGAIN, classifyCard, getCardSrs, type RecallCardStatus, type SrsStore } from './recallSrs';
 import { learningState } from './recallLearning';
 
 export const DAILY_SESSION_SIZE = 30;
@@ -147,7 +147,12 @@ export function pickDailyRecallSession(
   const preferred = options.preferredDeckId ?? null;
   const total = Math.min(maxSize, pool.length);
   const tiers: Record<RecallCardStatus, RecallCard[]> = { due: [], failed: [], new: [], scheduled: [] };
-  for (const card of pool) tiers[classifyCard(getCardSrs(srs, card.deckId, card.id), today)].push(card);
+  for (const card of pool) {
+    const state = getCardSrs(srs, card.deckId, card.id);
+    // El relleno adelantado también debe respetar el «mañana» prometido tras un fallo.
+    if (state?.lastGrade === GRADE_AGAIN && state.due > today) continue;
+    tiers[classifyCard(state, today)].push(card);
+  }
 
   // Desempates: tema prioritario primero y, después, orden de rotación del día.
   const prefRank = (c: RecallCard) => (preferred && c.deckId && matchesPreferred(c.deckId, preferred) ? 0 : 1);
