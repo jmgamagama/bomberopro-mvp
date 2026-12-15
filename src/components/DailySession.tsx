@@ -129,11 +129,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     : null, [context, firstRecall, opening, pool, sessionSize, srsSnapshot]);
   const pending = pendingState?.cards ?? [];
   const [grades, setGrades] = useState<[number, number, number]>([0, 0, 0]);
-  const restoredGradesApplied = useRef(false);
   useEffect(() => {
-    if (!pendingState || restoredGradesApplied.current) return;
-    restoredGradesApplied.current = true;
-    setGrades(pendingState.grades);
+    setGrades(pendingState?.grades ?? [0, 0, 0]);
   }, [pendingState]);
   // Misma selección que «Tu plan de hoy» del Inicio (src/utils/planHoy.ts): prioridades de mañana,
   // tema con más fallos recientes si no se eligió uno, y el reparto de pickDailyRecallSession.
