@@ -36,3 +36,16 @@ it('una duda en una ficha madura retira el dominio sin reiniciar su calendario',
     expect(isMastered(scheduleReview(hard, GRADE_GOOD, hard.due))).toBe(true);
   }
 });
+
+it('no adelanta una fallida de hoy ni al rellenar plazas ni en tramo final', () => {
+  const date = new Date(2026, 11, 15, 12);
+  const day = localDayNumber(date);
+  const pool = ['fallo', 'nueva'].map(id => ({ id, deckId: 'x', prompt: id, answer: 'a', fuente: 'f' }));
+  const srs = { x: { fallo: scheduleReview(undefined, GRADE_AGAIN, day) } };
+  for (const finalStretch of [false, true]) {
+    const options = { srs, finalStretch };
+    expect(pickDailyRecallSession(pool, 2, date, options)).toEqual([pool[1]]);
+    expect(pickDailyRecallSession(pool.slice(0, 1), 1, date, options)).toEqual([]);
+    expect(pickDailyRecallSession(pool.slice(0, 1), 1, new Date(2026, 11, 16, 12), options)).toEqual([pool[0]]);
+  }
+});
