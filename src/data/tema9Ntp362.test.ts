@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isCardRetenidaPorDerechos, retenidasPorDerechos, totalRetenidasPorDerechos } from './derechosFuentes';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TEMA9_RECALL_CARDS } from './tema9Recall';
@@ -17,6 +18,10 @@ const V = JSON.parse(readFileSync(resolve(__dirname, '../../data/verificacion/t9
 const PDF = 'https://www.insst.es/documents/94886/7875530/ntp_362.pdf';
 const card = (id: string) => TEMA9_RECALL_CARDS.find((c) => c.id === id)!;
 
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
+
 describe('T9 · NTP 362 (INSST): solo se abren las fichas literales con página del PDF vigente', () => {
   it('la verificación cubre las 11 fichas de la NTP 362, con la respuesta y la cita actuales', () => {
     expect(V.script).toBe('scripts/verificar-t9-ntp362.py');
@@ -30,13 +35,14 @@ describe('T9 · NTP 362 (INSST): solo se abren las fichas literales con página 
     }
   });
 
-  it('8 abiertas y 3 ocultas (fórmulas); visible ⇔ «abierta»', () => {
-    expect(V.fichas.filter((x) => x.estado === 'abierta')).toHaveLength(8);
-    expect(V.fichas.filter((x) => x.estado === 'oculta').map((x) => x.id).sort()).toEqual([
+  it('11 abiertas: 8 literales y 3 fórmulas transcritas a mano desde la imagen del PDF (feat/t9-fuentes-ue); visible ⇔ «abierta»', () => {
+    expect(V.fichas.filter((x) => x.estado === 'abierta')).toHaveLength(11);
+    expect(V.fichas.filter((x) => x.estado === 'oculta')).toHaveLength(0);
+    expect(V.fichas.filter((x) => 'metodo' in x).map((x) => x.id).sort()).toEqual([
       'CPEI-T09-OF-0F2FD506', 'CPEI-T09-OF-B4A1C5E5', 'CPEI-T09-OF-D493D3E9',
     ]);
     for (const x of V.fichas) {
-      expect(isCardVisible('tema9', x.id), x.id).toBe(x.estado === 'abierta');
+      expect(isCardVisible('tema9', x.id), x.id).toBe(x.estado === 'abierta' && !isCardRetenidaPorDerechos(x.id));
       if (x.estado === 'oculta') expect(x.motivo, x.id).toBeTruthy();
     }
   });
@@ -57,9 +63,16 @@ describe('T9 · NTP 362 (INSST): solo se abren las fichas literales con página 
     expect(card('CPEI-T09-OF-3869B3CE').respuesta).toBe('f = 64/Re');
   });
 
-  it('T9 sigue pendiente (25 de 84 visibles); total visible 2.878 → 2.886', () => {
-    expect(getDeckRevision('tema9')).toBe('pendiente');
-    expect(TEMA9_RECALL_CARDS.filter((c) => isCardVisible('tema9', c.id))).toHaveLength(25);
-    expect(getVisibleTotalCards()).toBe(2886);
+  it('fórmulas transcritas a mano desde la imagen del PDF (págs. 3 y 7), con exponentes explícitos', () => {
+    expect(card('CPEI-T09-OF-0F2FD506').respuesta).toBe('v2 = [2 (ph − pa) ρ^-1 + 2 gh]^(1/2)');
+    expect(card('CPEI-T09-OF-D493D3E9').respuesta).toBe('Qm = Cd Aρ(2gh)^(1/2)');
+    expect(card('CPEI-T09-OF-B4A1C5E5').respuesta).toBe('x = v (2y/g)^(1/2)');
+    expect(V.fichas.find((x) => x.id === 'CPEI-T09-OF-B4A1C5E5')!.pagina).toBe(7);
+  });
+
+  it('T9 revisado (84 de 84 visibles tras feat/t9-ocultas, 08/11/2026; 68 tras feat/t9-fuentes-ue); total visible 3.329 → 3.345', () => {
+    expect(getDeckRevision('tema9')).toBe('revisado');
+    expect(TEMA9_RECALL_CARDS.filter((c) => isCardVisible('tema9', c.id))).toHaveLength(84 - ret('tema9'));
+    expect(getVisibleTotalCards()).toBe(4006 - totalRetenidasPorDerechos()); // #338: 3.450 con INSST, CEIS y DGT pendientes // + 203 del T17 lote 02 (feat/t17-primeros-auxilios, 08/11/2026); + 88 del T14 lote 02 (feat/t14-prioritarios, 08/11/2026); + 81 del T24 lote 02 (feat/t24-velutina, 08/11/2026); + 66 del T18 lote 02 (feat/t18-flashover, 08/11/2026); + 90 del T20 lote 02 (feat/t20-forestales, 08/11/2026); + 80 del T8 lote 02 (feat/t8-fuego-lote02, 08/11/2026); + 1 del T21 (EF78C163, feat/mazos-cotejados, 08/11/2026); + 16 del T9 (feat/t9-ocultas, 08/11/2026); + 5 del T25 (feat/t25-ocultas, 08/11/2026); + 28 del T5 (feat/t5-rri, 02/11/2026); // 2.929 + 114 del T21 (feat/t21-dgt, 02/11/2026); + 109 del T25 (feat/t25-adr, 02/11/2026); + 57 del T11 (feat/t11-espuma, 02/11/2026); + 87 del T18 (feat/t18-estructurales, 02/11/2026)
   });
 });

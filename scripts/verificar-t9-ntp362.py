@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cotejo LITERAL de las 11 fichas del T9 que citan la NTP 362 del INSST (feat/t9-ntp362, 02/11/2026).
 
+Actualizado en feat/t9-fuentes-ue (02/11/2026): las 3 fórmulas se abren transcritas a mano desde la imagen del PDF.
 José aceptó el INSST (todas sus NTP) como fuente oficial. Hasta ahora estas 11 fichas enlazaban a la versión web de la
 NTP 362, sin página (docs/REVISION_INSST_LOTES_2026-11-02.md). Este script usa el mismo método que
 scripts/verificar-fichas-literal.py sobre el PDF vigente enlazado desde esa página web:
@@ -35,16 +36,9 @@ SHA256 = 'eb02abf209abbbc8fde4aae47d52b3766deaa646d4b8fafb9980f3bfba4de2e0'
 IDS = ['CPEI-T09-OF-303FA8EC', 'CPEI-T09-OF-598D0A9D', 'CPEI-T09-OF-54865783', 'CPEI-T09-OF-0F2FD506',
        'CPEI-T09-OF-D493D3E9', 'CPEI-T09-OF-377EBBDC', 'CPEI-T09-OF-76FBE0B0', 'CPEI-T09-OF-0B46FCC3',
        'CPEI-T09-OF-B4A1C5E5', 'CPEI-T09-OF-0725F93D', 'CPEI-T09-OF-3869B3CE']
-# Fichas que siguen ocultas: en el PDF solo aparecen como fórmula con exponentes aplanados en la capa de texto.
-FORMULAS = {
-    'CPEI-T09-OF-0F2FD506': 'pág. 3: la velocidad teórica solo está como fórmula «v2 = [2 (ph - pa) ρ -1 + 2 gh]1/2»; '
-                            'el subíndice 2, el exponente -1 y la raíz (1/2) salen como texto plano y la forma (2gh)^1/2 '
-                            'para ph = pa no está escrita para la velocidad',
-    'CPEI-T09-OF-D493D3E9': 'pág. 3: la expresión solo está como fórmula «Qm = Cd Aρ(2gh)1/2»; el exponente 1/2 sale como '
-                            'texto plano («(2gh)1/2») y no es un literal fiable para el alumno',
-    'CPEI-T09-OF-B4A1C5E5': 'págs. 6-7: el alcance solo está como fórmula «x = v (2y/g)1/2» (exponente 1/2 aplanado) y la '
-                            'fórmula de y está como «y = gt2/2» (t al cuadrado aplanado); no hay literal fiable',
-}
+# Las 3 fórmulas (0F2FD506, D493D3E9, B4A1C5E5) se transcriben a mano desde la imagen del PDF (José, 02/11/2026,
+# feat/t9-fuentes-ue): la respuesta tiene que ser exactamente la transcripción de verificar-fichas-literal.py (TRANSCRITAS)
+# y su forma aplanada tiene que estar en la capa de texto de la página citada.
 
 
 def main() -> int:
@@ -64,9 +58,15 @@ def main() -> int:
         r = {'id': cid, 'concepto': c['concepto'], 'respuesta': c['respuesta'], 'fuente': c['fuente']}
         m = re.search(re.escape(PDF_URL) + r'#page=(\d+)$', c['fuente'])
         if not m:
-            res.append(r | {'estado': 'oculta', 'motivo': FORMULAS.get(cid, 'la cita no enlaza al PDF con página')})
+            res.append(r | {'estado': 'oculta', 'motivo': 'la cita no enlaza al PDF con página'})
             continue
         n = int(m.group(1))
+        if cid in vfl.TRANSCRITAS:
+            exacta, capa = vfl.TRANSCRITAS[cid]
+            ok = c['respuesta'] == exacta and vfl.norm(capa) in vfl.norm(vfl.pagina(d, 'NTP362', n))
+            res.append(r | ({'estado': 'abierta', 'pagina': n, 'metodo': 'fórmula transcrita a mano desde la imagen del PDF'} if ok
+                            else {'estado': 'oculta', 'pagina': n, 'motivo': 'la transcripción no cuadra con la capa de texto'}))
+            continue
         resp = vfl.norm(c['respuesta'])
         p1 = vfl.pagina(d, 'NTP362', n)
         if resp in vfl.norm(p1):
@@ -85,7 +85,8 @@ def main() -> int:
                           'pdf': PDF_URL, 'web': WEB_URL, 'sha256': sha, 'paginas': 10,
                           'descargado': '2026-11-02T10:59+01:00'},
                'criterio': 'respuesta entera y seguida en la página citada (o siguiendo en la siguiente) del PDF vigente de insst.es, '
-                           'tras normalizar; las fórmulas con exponentes aplanados en la capa de texto no se abren',
+                           'tras normalizar; las 3 fórmulas se transcriben a mano desde la imagen del PDF y se cotejan con '
+                           'su forma aplanada en la capa de texto (feat/t9-fuentes-ue)',
                'fichas': res}
         pathlib.Path(a.json).write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf8')
     return 0

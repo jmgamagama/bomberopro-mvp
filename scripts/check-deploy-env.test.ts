@@ -23,4 +23,13 @@ describe('configuración antes de desplegar', () => {
   it.each([publicConfig.VITE_SUPABASE_ANON_KEY, jwt('anon')])('acepta configuración pública; la conectividad se verifica aparte', key => {
     expect(() => validateDeploymentEnv({ ...publicConfig, VITE_SUPABASE_ANON_KEY: key })).not.toThrow();
   });
+  it('rechaza en producción una build que incluye mazos pendientes o retenidos', () => {
+    expect(() => validateDeploymentEnv({ ...publicConfig, VITE_INCLUDE_PENDING_DECKS: 'true' }, { VERCEL_ENV: 'production' })).toThrow(/VITE_INCLUDE_PENDING_DECKS/);
+    expect(() => validateDeploymentEnv(publicConfig, { VERCEL_ENV: 'production', VITE_INCLUDE_PENDING_DECKS: 'TRUE' })).toThrow(/VITE_INCLUDE_PENDING_DECKS/);
+  });
+  it('permite la build de revisión interna fuera de producción y la producción sin la bandera', () => {
+    expect(() => validateDeploymentEnv({ ...publicConfig, VITE_INCLUDE_PENDING_DECKS: 'true' }, { VERCEL_ENV: 'development' })).not.toThrow();
+    expect(() => validateDeploymentEnv({ ...publicConfig, VITE_INCLUDE_PENDING_DECKS: 'false' }, { VERCEL_ENV: 'production' })).not.toThrow();
+    expect(() => validateDeploymentEnv(publicConfig, { VERCEL_ENV: 'production' })).not.toThrow();
+  });
 });

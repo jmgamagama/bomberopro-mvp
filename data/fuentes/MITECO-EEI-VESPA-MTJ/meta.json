@@ -1,0 +1,14 @@
+{
+ "id": "MITECO-EEI-VESPA-MTJ",
+ "titulo": "MITECO, Catálogo español de especies exóticas invasoras, «Vespa Linnaeus, 1758 (especies no europeas)». Memoria técnica justificativa (fecha de actualización de la ficha: septiembre de 2022)",
+ "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/conservacion-de-especies/mtjvespaspp_tcm30-69896.pdf",
+ "archivo": null,
+ "paginas": 17,
+ "nota_paginas": "Se cita la página N del PDF (#page=N), que coincide con la página impresa («Página N de 17»).",
+ "pdf_creado": "2023-04-17",
+ "last_modified_http": "Mon, 03 Jul 2023 11:43:29 GMT",
+ "descargado": "2026-11-08T19:55:00+01:00",
+ "sha256_pdf": "2c44466aefc8b7152e772c489abefdaa87b97a3066d71badcc83be4f87e60974",
+ "texto_paginas": "paginas.json (pdftotext de poppler, solo las páginas citadas)",
+ "uso": "fichas del Tema 24, lote 02 (feat/t24-velutina, 08/11/2026). No se usa la pág. 2 para el año de llegada a Francia (dice 2005; la pág. 3 y las demás fuentes dicen 2004)."
+}

@@ -62,10 +62,10 @@ El Tema 1 sirve como patrón de secuencia pedagógica y desglose por artículos.
 |---|---|
 | 4 | No cita norma BOE; existe un mazo de 28 fichas y tres capas en borrador basadas principalmente en el BOP n.º 206/2025. La página oficial del área de Desarrollo Rural consultada en 2026 enumera unidades distintas de las del apartado 1.7 del BOP. No se presentan las capas como actuales ni se integran en la app hasta conciliar las fuentes. |
 | 5 | Hay 259 conceptos basados en el texto único del RRI publicado en BOP en 2012, pero no capas de material. En 2022 se publicó una aprobación inicial de otra modificación (BOP n.º 145, anuncio 3393/2022); no se ha localizado el texto definitivo ni su desenlace. La Diputación mantiene en su web un organigrama fechado en 2022, sin confirmación de vigencia actual. |
-| 8, 9, 11 | Teoría del fuego, hidráulica y espumas: contenido técnico sin norma (las UNE no son del BOE). |
+| 8, 9, 11 | Teoría del fuego, hidráulica y espumas: contenido técnico sin norma (las UNE no son del BOE). El T11 tiene desde el 02/11/2026 fichas de recuerdo literales (RIPCI, ITC MIE APQ-1, RSCIEI y Enciclopedia OIT del INSST; docs/REVISION_T11_ESPUMA_2026-11-02.md), pero no material de texto oficial. El T8 tiene desde el 08/11/2026 un lote 2 de fichas de recuerdo literales (INSST, BOE y MITECO; docs/REVISION_T8_FUEGO_LOTE02_2026-11-08.md), tampoco material de texto oficial. |
 | 14 | Vehículos contra incendios: normas UNE-EN 1846, no BOE. |
 | 15, 16 | Material de rescate y comunicaciones: técnico; el código ICAO no es una norma del BOE. |
-| 17, 18 | Socorrismo e incendios estructurales: técnico. |
+| 17, 18 | Socorrismo e incendios estructurales: técnico. El T18 tiene desde el 02/11/2026 fichas de recuerdo literales (CTE DB SI y Enciclopedia OIT del INSST; docs/REVISION_T18_ESTRUCTURALES_2026-11-02.md), pero no material de texto oficial. |
 | 19 | Incluido (decisión de JM, 18/11/2026: deben estar todos los temas del anexo I). Pendiente: sin fichas ni material; falta localizar fuente oficial o aceptada para «Incendios industriales». Entra en el reparto editorial con T11 y T18 (issue #318). |
 | 21, 23 | Accidentes de tráfico e inundaciones: el epígrafe no cita norma (contenido técnico y operativo). |
 | 24 | Himenópteros: pide «marco legal» sin citar norma; no se elige una por nuestra cuenta (la vespa velutina figura en el Catálogo de especies exóticas invasoras, RD 630/2013, pero el epígrafe no lo dice). Pendiente de que JM confirme. |

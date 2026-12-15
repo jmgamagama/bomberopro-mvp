@@ -7,10 +7,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Tema36Lote02Recall from './Tema36Lote02Recall';
 import { TEMA36_LOTE02_RECALL_CARDS, TEMA36_LOTE02_RECALL_META } from '../data/tema36Lote02Recall';
-import { isCardReviewedInPendingDeck } from '../data/recallCardReview';
+import { isCardOutOfSyllabus } from '../data/recallCardReview';
 
-// El alumno solo ve las fichas revisadas sueltas del lote (poblaciones verificadas con el INE).
-const VISIBLES = TEMA36_LOTE02_RECALL_CARDS.filter((c) => isCardReviewedInPendingDeck('tema36-lote02', c.id));
+// Mazo revisado desde el 08/11/2026 (feat/mazos-cotejados): el alumno ve las poblaciones (cotejadas con el INE), no los códigos INE (fuera del epígrafe).
+const VISIBLES = TEMA36_LOTE02_RECALL_CARDS.filter((c) => !isCardOutOfSyllabus(c.id));
 
 const fichasJson = JSON.parse(
   readFileSync(resolve(__dirname, '../../data/tema36/fichas_lote02_79.json'), 'utf-8'),

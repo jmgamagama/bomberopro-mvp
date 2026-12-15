@@ -63,22 +63,22 @@ No se han usado: libro CEP, material interno del CPEI, academias, /workspace/pri
 | 9 | CPEI-T09-OF-B76CA198 | Según la guía técnica de bombas del IDAE, ¿qué densidad y qué viscosidad dinámica se toman para el agua a 20 °C? | OK |  |
 | 10 | CPEI-T09-OF-E8EFF948 | Según la guía técnica de bombas del IDAE, ¿en qué tres modos se presenta la energía mecánica del flujo en un punto? | OK |  |
 | 11 | CPEI-T09-OF-BDF2E465 | Según la guía técnica de bombas del IDAE, ¿cómo se expresa en metros de columna de agua la «altura» de un punto del flujo? | OK |  |
-| 12 | CPEI-T09-OF-546D4545 | Según el ejemplo 2.2 de la guía técnica de bombas del IDAE, ¿qué diferencia de presión corresponde a 10 m de columna de agua? | OK | 98.100 = 202.600 − 104.500 Pa = 1.000·9,81·10; comprobado en test |
+| 12 | CPEI-T09-OF-546D4545 | Según el ejemplo 2.2 de la guía técnica de bombas del IDAE (flujo ideal, punto 2 diez metros más alto que el punto 1), ¿qué presión hay en cada punto? | OK | 98.100 = 202.600 − 104.500 Pa = 1.000·9,81·10; comprobado en test |
 | 13 | CPEI-T09-OF-3D462C54 | Según la guía técnica del IDAE, ¿cómo se calcula la presión dinámica de un fluido que circula a velocidad v? | OK | Parte II de la guía (ventiladores), relación general válida para cualquier fluido |
 | 14 | CPEI-T09-OF-E4B6B464 | Según la guía técnica del IDAE, ¿qué es la presión total de un flujo en un conducto? | OK |  |
-| 15 | CPEI-T09-OF-BDE1EE3C | Según la guía técnica del IDAE, en flujo ideal, ¿qué le ocurre a la presión estática cuando aumenta la velocidad del fluido? | OK | se usa solo la conclusión general; el ejemplo numérico de la guía tiene una incoherencia de diámetros |
+| 15 | CPEI-T09-OF-BDE1EE3C | Según el ejemplo 2.2 de la parte de ventiladores de la guía técnica del IDAE (flujo ideal), ¿qué le ocurre a la presión estática al aumentar la velocidad? | OK | se usa solo la conclusión general; el ejemplo numérico de la guía tiene una incoherencia de diámetros |
 | 16 | CPEI-T09-OF-303FA8EC | Según la NTP 362 del INSST, ¿cómo se define el caudal volumétrico? | OK |  |
 | 17 | CPEI-T09-OF-598D0A9D | Según la NTP 362 del INSST, ¿cómo se define el caudal másico? | OK |  |
 | 18 | CPEI-T09-OF-54865783 | Según la NTP 362 del INSST, ¿para qué tipo de flujo es válida la ecuación de Bernoulli? | OK |  |
 | 19 | CPEI-T09-OF-23AA9AFC | Según la guía técnica de bombas del IDAE, ¿en qué consiste la hipótesis de flujo ideal? | OK |  |
 | 20 | CPEI-T09-OF-5963394C | Según la guía técnica de bombas del IDAE, en flujo ideal por un tubo, ¿qué le pasa a la energía mecánica del fluido entre dos puntos? | OK |  |
 | 21 | CPEI-T09-OF-BB7EEB96 | Según la guía técnica de bombas del IDAE, ¿cómo se aplica la ecuación de Bernoulli al flujo real de una instalación? | OK |  |
-| 22 | CPEI-T09-OF-0F2FD506 | Según la NTP 362 del INSST, en un recipiente abierto a la atmósfera, ¿qué velocidad teórica de salida tiene un líquido por un orificio situado a una altura h bajo el nivel libre? | OK | v=(2gh)^½ con ph=pa a partir de la expresión general de la NTP |
-| 23 | CPEI-T09-OF-D493D3E9 | Según la NTP 362 del INSST, ¿qué expresión da el caudal másico que sale por un orificio de un recipiente a presión atmosférica? | OK |  |
+| 22 | CPEI-T09-OF-0F2FD506 | Según la NTP 362 del INSST, ¿qué expresión da la velocidad teórica de salida v2 del líquido por el orificio de un recipiente? | OK | v=(2gh)^½ con ph=pa a partir de la expresión general de la NTP |
+| 23 | CPEI-T09-OF-D493D3E9 | Según la NTP 362 del INSST, si la presión de almacenamiento es la atmosférica (ph = pa), ¿qué expresión da el caudal másico Qm que sale por el orificio? | OK |  |
 | 24 | CPEI-T09-OF-377EBBDC | Según la NTP 362 del INSST, ¿qué es el coeficiente de descarga Cd de un orificio? | OK |  |
 | 25 | CPEI-T09-OF-76FBE0B0 | Según la NTP 362 del INSST, ¿qué coeficiente de descarga aproximado tiene un orificio de borde afilado y cuál una boquilla de borde redondeado? | OK |  |
 | 26 | CPEI-T09-OF-0B46FCC3 | Según la NTP 362 del INSST, ¿qué coeficiente de descarga aproximado tiene un tramo muy corto de tubería o una boquilla externa conectados a un recipiente? | OK |  |
-| 27 | CPEI-T09-OF-B4A1C5E5 | Según la NTP 362 del INSST, ¿qué distancia horizontal x alcanza un chorro que sale horizontalmente con velocidad v desde una altura y sobre el suelo? | OK |  |
+| 27 | CPEI-T09-OF-B4A1C5E5 | Según la NTP 362 del INSST, ¿qué distancia horizontal x alcanza el chorro que sale por una abertura horizontal con velocidad v desde una altura y sobre el suelo? | OK |  |
 | 28 | CPEI-T09-OF-DC6F3830 | Según la guía técnica de bombas del IDAE, ¿con qué expresión se calculan las pérdidas de carga en tuberías (pérdidas primarias)? | OK |  |
 | 29 | CPEI-T09-OF-6B77B7C6 | Según la guía técnica de bombas del IDAE, ¿qué ecuación puede emplearse para el factor de fricción en tuberías lisas? | OK | la ecuación está en las págs. 12-13 impresas; en el texto extraído de la pág. 12 aparece maquetada |
 | 30 | CPEI-T09-OF-FD184979 | Según la guía técnica de bombas del IDAE, ¿qué ecuación se emplea habitualmente para el factor de fricción en tuberías rugosas? | OK |  |
@@ -96,9 +96,9 @@ No se han usado: libro CEP, material interno del CPEI, academias, /workspace/pri
 | 42 | CPEI-T09-OF-B1A1B860 | Según la guía técnica de bombas del IDAE, ¿cómo se define la altura manométrica Hm que suministra una bomba? | OK |  |
 | 43 | CPEI-T09-OF-E07CE23D | Según la guía técnica de bombas del IDAE, ¿qué potencia útil recibe el fluido impulsado por una bomba? | OK |  |
 | 44 | CPEI-T09-OF-1F1511D5 | Según la guía técnica de bombas del IDAE, ¿de qué tres rendimientos es producto el rendimiento total de una bomba? | OK |  |
-| 45 | CPEI-T09-OF-023CCFB9 | Según la guía técnica de bombas del IDAE, ¿qué rendimiento tiene una bomba centrífuga que trabaja a caudal nulo? | OK |  |
+| 45 | CPEI-T09-OF-023CCFB9 | Según el ejemplo 4.2 de la guía técnica de bombas del IDAE (bomba Modelo C a caudal nulo), ¿qué rendimiento tiene la bomba? | OK |  |
 | 46 | CPEI-T09-OF-AAA67B45 | Según el Reglamento (UE) 547/2012, ¿qué es el punto de máximo rendimiento (BEP) de una bomba? | OK |  |
-| 47 | CPEI-T09-OF-F56CDA32 | ¿Se aplica el Reglamento (UE) 547/2012 de diseño ecológico a las bombas destinadas únicamente a la lucha contra incendios? | OK |  |
+| 47 | CPEI-T09-OF-F56CDA32 | Según el artículo 1.2.b) del Reglamento (UE) 547/2012 de diseño ecológico, ¿a qué bombas destinadas a incendios no se aplicará el Reglamento? | OK |  |
 | 48 | CPEI-T09-OF-85B835F0 | Según la guía técnica de bombas del IDAE, ¿qué es la cavitación? | OK |  |
 | 49 | CPEI-T09-OF-26003FD5 | Según la guía técnica de bombas del IDAE, ¿qué problemas produce la cavitación en una bomba? | OK |  |
 | 50 | CPEI-T09-OF-72891238 | Según la guía técnica de bombas del IDAE, ¿en qué zona de la bomba se presenta la cavitación y de qué depende? | OK |  |
@@ -106,15 +106,15 @@ No se han usado: libro CEP, material interno del CPEI, academias, /workspace/pri
 | 52 | CPEI-T09-OF-2A9527A7 | Según la tabla 3.1 de la guía técnica de bombas del IDAE, ¿qué presión de vapor tiene el agua a 20 °C? | OK | 2.344,2 Pa / (1.000·9,81) = 0,239 m c.a. (comprobado en test) |
 | 53 | CPEI-T09-OF-22662AE4 | Según la guía técnica de bombas del IDAE, ¿cómo se define la altura neta positiva de aspiración (NPSH)? | OK |  |
 | 54 | CPEI-T09-OF-978A7EB5 | Según la guía técnica de bombas del IDAE, ¿qué condición entre NPSH disponible y NPSH requerido evita la cavitación? | OK |  |
-| 55 | CPEI-T09-OF-EAD133E1 | Según la guía técnica de bombas del IDAE, ¿cómo varía el NPSH requerido de una bomba con el caudal y quién lo facilita? | OK |  |
+| 55 | CPEI-T09-OF-EAD133E1 | Según la guía técnica de bombas del IDAE, ¿cómo varía el NPSH requerido de una bomba con el caudal? | OK |  |
 | 56 | CPEI-T09-OF-F6E7F596 | Según la guía técnica de bombas del IDAE, ¿de qué depende el NPSH disponible? | OK |  |
 | 57 | CPEI-T09-OF-BB087623 | Según la guía técnica de bombas del IDAE, ¿qué muestran las curvas características de una bomba centrífuga y cómo se obtienen? | OK |  |
-| 58 | CPEI-T09-OF-31998641 | Según la guía técnica de bombas del IDAE, ¿qué cuatro curvas características suele tener una bomba y en qué condiciones se ensayan? | OK |  |
+| 58 | CPEI-T09-OF-31998641 | Según la guía técnica de bombas del IDAE, ¿cómo se obtienen en el banco de pruebas las curvas características de una bomba? | OK |  |
 | 59 | CPEI-T09-OF-559221D2 | Según la guía técnica de bombas del IDAE, ¿cómo se determina el punto de funcionamiento de una instalación de bombeo? | OK |  |
 | 60 | CPEI-T09-OF-A899A5EA | Según la guía técnica de bombas del IDAE, ¿cuál es el rango admisible de caudal de una bomba respecto a su caudal nominal? | OK |  |
 | 61 | CPEI-T09-OF-2EF15657 | Según la guía técnica de bombas del IDAE, ¿cuál es el rango óptimo de caudal de una bomba respecto a su caudal nominal? | OK | la figura 5.4 de la guía rotula por errata «0,5Q*B»; el texto da 85 %-105 % |
-| 62 | CPEI-T09-OF-84801374 | Según la guía técnica de bombas del IDAE, ¿qué problema principal aparece si una bomba trabaja con muy poca resistencia hidráulica y caudal muy alto (más de 1,5 veces el nominal)? | OK |  |
-| 63 | CPEI-T09-OF-1114F79B | Según la guía técnica de bombas del IDAE, ¿por qué es preferible seleccionar la bomba para un caudal algo inferior al nominal? | OK |  |
+| 62 | CPEI-T09-OF-84801374 | Según la guía técnica de bombas del IDAE, a caudales elevados (Q > 1,50 Q*), ¿cuál suele ser el problema principal de una bomba? | OK |  |
+| 63 | CPEI-T09-OF-1114F79B | Según la guía técnica de bombas del IDAE, ¿por qué es preferible escoger la bomba para un caudal inferior al nominal? | OK |  |
 | 64 | CPEI-T09-OF-73336BCB | Según la guía técnica de bombas del IDAE, si por una instalación circula un 15 % más de caudal, ¿cuánto aumenta la potencia consumida por la bomba? | OK | 1,15³ = 1,52 ≈ +50 % (comprobado en test) |
 | 65 | CPEI-T09-OF-CD08AC5B | Según la guía técnica de bombas del IDAE, si se reduce a la mitad la velocidad de giro de una bomba, ¿qué ocurre con el caudal, la altura y la potencia? | OK | (1/2), (1/2)², (1/2)³ (comprobado en test) |
 | 66 | CPEI-T09-OF-748FB16E | Según la guía técnica de bombas del IDAE, ¿cuándo se emplea principalmente el acoplamiento de bombas en serie? | OK |  |
@@ -124,10 +124,10 @@ No se han usado: libro CEP, material interno del CPEI, academias, /workspace/pri
 | 70 | CPEI-T09-OF-3C1C8831 | Según la guía técnica de bombas del IDAE, al unir en paralelo dos bombas idénticas, ¿cuál es el punto nominal del conjunto? | OK |  |
 | 71 | CPEI-T09-OF-96375034 | Según el CTE DB HS 4, ¿qué elementos tiene un grupo de presión convencional? | OK |  |
 | 72 | CPEI-T09-OF-25E9FCD4 | Según el CTE DB HS 4, ¿cómo funciona un grupo de presión de accionamiento regulable o de caudal variable? | OK |  |
-| 73 | CPEI-T09-OF-22150C8C | Según la guía técnica de bombas del IDAE, ¿cómo actúa la regulación por estrangulamiento con una válvula en serie y es eficiente? | OK |  |
+| 73 | CPEI-T09-OF-22150C8C | Según la guía técnica de bombas del IDAE, ¿es energéticamente eficiente la regulación por estrangulamiento con válvula en serie? | OK |  |
 | 74 | CPEI-T09-OF-CAD9AB49 | Según la guía técnica de bombas del IDAE, ¿por qué no se debe estrangular la tubería de aspiración de una bomba? | OK |  |
 | 75 | CPEI-T09-OF-6D9E1818 | Según la guía técnica de bombas del IDAE, ¿qué inconveniente tiene la regulación con válvula en by-pass? | OK |  |
-| 76 | CPEI-T09-OF-A6682280 | Según la guía técnica de bombas del IDAE, ¿qué ventajas y límites tiene regular una bomba variando su velocidad de giro? | OK |  |
+| 76 | CPEI-T09-OF-A6682280 | Según la guía técnica de bombas del IDAE, ¿qué inconveniente tiene la regulación mediante variador de frecuencia? | OK |  |
 | 77 | CPEI-T09-OF-20C37F4A | Según el RIPCI, ¿de qué está formado un sistema de abastecimiento de agua contra incendios y qué debe asegurar? | OK |  |
 | 78 | CPEI-T09-OF-A520E5DF | Según el RIPCI, ¿para qué se exige una presión mínima de 500 kPa en la boca de salida de los hidrantes no destinados solo al llenado de camiones? | OK | solapa con el mazo del tema 10; enfoque hidráulico (pérdida de carga) |
 | 79 | CPEI-T09-OF-87E4530F | Según el RIPCI, ¿en qué unidades de presión y de caudal se expresa el coeficiente de flujo Kv de los hidrantes? | OK |  |

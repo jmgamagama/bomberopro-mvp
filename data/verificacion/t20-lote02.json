@@ -1,0 +1,630 @@
+{
+ "fichas": 90,
+ "literales": 90,
+ "repetidas": 0,
+ "pdfs": {
+  "DOE-2022040193": {
+   "url": "https://doe.juntaex.es/pdfs/doe/2022/2100o/22040193C.pdf",
+   "sha256": "0ef7d3b29bb89dc33ae8e9846c8fa0c8e5f3c16bc6b5a4737f9e54b8910ab7e3"
+  },
+  "INSST-CNSST-INCENDIOS-AGRARIO": {
+   "url": "https://www.insst.es/documents/94886/568923/DOCUMENTO+FINAL+SUBGRUPO+INCENDIOS+SECTOR+AGRARIO.pdf/fa536162-2870-44bc-8256-ccfd58090dc4",
+   "sha256": "26fa5f360020a3bd107bd16a61032589fff58062748568cc048bcbff6d7ae875"
+  },
+  "MITECO-CLIF-10NORMAS": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/Diez_normas_combate_tcm30-137424.pdf",
+   "sha256": "693d84fdcc9d7bace4481e4334055c338f0b066a75cd9fc221eb9b597783dfa4"
+  },
+  "MITECO-CLIF-18SITUACIONES": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/Dieciocho_situaciones_atencion_tcm30-137423.pdf",
+   "sha256": "c628303cba0505829f18794f65013cf724c6fefcecf02db285d7bda6c0ed512b"
+  },
+  "MITECO-CLIF-ATRAPAMIENTOS": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/Situaciones_comunes_en_los_accidentes_por_atrapamiento_con_fallecidos_en_espagna_tcm30-137426.pdf",
+   "sha256": "2ff33214cfd93476b3ba81b11dfc5998fca80ee76b2621c4c16e1c1a75b0bbc8"
+  },
+  "MITECO-CLIF-HERRAMIENTAS": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/equiposcomplementariosyherramientas_tcm30-137431.pdf",
+   "sha256": "087f9f2fda711f647b3edb25c655a5821d972685a00803e22a831714e7f974fe"
+  },
+  "MITECO-CLIF-OACEL": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/Protocolo_OACEL_tcm30-137425.pdf",
+   "sha256": "90569c063f9bf1f2e1b32b29d0b91aea72bd383fb591e55b52160c007b1b97aa"
+  },
+  "MITECO-STOP-LUGAR": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/stop_lugar_seguro_tcm30-137531.pdf",
+   "sha256": "0e4b7fd3f5e909961fbf8541c103b90936f1a7ed228651b629075b989729eb82"
+  },
+  "MITECO-STOP-N2": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/17.STOP_2%C2%AA_NORMA_SEG_v2_tcm30-137535.pdf",
+   "sha256": "93372f19785bd7f8aefdc71164dd71899858cfdd9553382afecb1a0ff0613012"
+  },
+  "MITECO-STOP-N3": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/18.STOP_3%C2%AA_NORMA_SEG_v2_tcm30-137536.pdf",
+   "sha256": "5d95341c25eb355214ae37df214fed84528a36d0f6df0ea6bf52433547a4b813"
+  },
+  "MITECO-STOP-OBS": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/stop_observacion_tcm30-137532.pdf",
+   "sha256": "14582a8e3643249425df85783f895ff035e9eff9a4db1ed39f8cc9cd8e35e791"
+  },
+  "MITECO-STOP-S1": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_1_SITUACION_RIESGO_tcm30-137547.pdf",
+   "sha256": "68cb97ff5cea196ffe824714b3fa190852d6e44e56d8bb32e670389d189dba58"
+  },
+  "MITECO-STOP-S10": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_10%C2%AA_SITUACION_RIESGO_tcm30-137556.pdf",
+   "sha256": "2808056d8fce7fef1f20decae154bafce2df4b0d59637beccc6aab3940abedcb"
+  },
+  "MITECO-STOP-S13": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_13_SITUACION_RIESGO_tcm30-137559.pdf",
+   "sha256": "dbf246748bf4dc132dedcfa13fc52a64c6b57020ce946320fca6767e3a0ef0fe"
+  },
+  "MITECO-STOP-S14": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_14_SITUACION_RIESGO_tcm30-137560.pdf",
+   "sha256": "2c4b17be68603002ab9a32c8bf20b7e12c2c2da10e9cddadfd5ebae9c031c345"
+  },
+  "MITECO-STOP-S15": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_15_SITUACION_RIESGO_tcm30-137561.pdf",
+   "sha256": "cb0ad0659a262da8a9e811bd29b7c0d7b75b34aaad2f3e774c458b43afb574fe"
+  },
+  "MITECO-STOP-S16": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_16_SITUACION_RIESGO_tcm30-137562.pdf",
+   "sha256": "06d6948455739ddec8f85bda3d6051ce91a9692075c38f73d5333d3444161d62"
+  },
+  "MITECO-STOP-S8": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_8_SITUACION_RIESGO_tcm30-137554.pdf",
+   "sha256": "da39cf9efa41994180a08b6bc6adbfa286191f31c83deef1282700e529880760"
+  },
+  "MITECO-STOP-S9": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_9_SITUACION_RIESGO_tcm30-137555.pdf",
+   "sha256": "dbbb13bcaf72b4316029a2e9a019ad76aeddae3da95ba98b9556d22802f50e37"
+  }
+ },
+ "normas_boe": [
+  "BOE-A-2003-21339",
+  "BOE-A-2026-1483",
+  "BOE-A-2026-9159"
+ ],
+ "detalle": [
+  {
+   "id": "CPEI-T20-OF-6C994BF7",
+   "donde": "MITECO-CLIF-OACEL pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-335E9A22",
+   "donde": "MITECO-CLIF-OACEL pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-72CAAABB",
+   "donde": "MITECO-CLIF-OACEL pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-75824561",
+   "donde": "MITECO-CLIF-OACEL pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-A9D9C6B9",
+   "donde": "MITECO-CLIF-OACEL pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-ACF104E1",
+   "donde": "MITECO-CLIF-OACEL pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-52F4052E",
+   "donde": "MITECO-CLIF-OACEL pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-A013AD71",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-A99E62C5",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-C9A60083",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-5758590D",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-DFAA0734",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-7CF75C72",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-D34AAD79",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-4E2D0A47",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-AE4A616B",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-88475C24",
+   "donde": "MITECO-CLIF-10NORMAS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-E78A419D",
+   "donde": "MITECO-CLIF-18SITUACIONES pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-56E282A5",
+   "donde": "MITECO-CLIF-18SITUACIONES pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-131D8834",
+   "donde": "MITECO-CLIF-18SITUACIONES pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-BB97DA28",
+   "donde": "MITECO-CLIF-18SITUACIONES pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-902568F0",
+   "donde": "MITECO-CLIF-18SITUACIONES pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-0D830B7A",
+   "donde": "MITECO-CLIF-18SITUACIONES pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-4895D442",
+   "donde": "MITECO-CLIF-ATRAPAMIENTOS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-D490D0C3",
+   "donde": "MITECO-CLIF-ATRAPAMIENTOS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-B143DFC2",
+   "donde": "MITECO-CLIF-ATRAPAMIENTOS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-97CE32EF",
+   "donde": "MITECO-CLIF-ATRAPAMIENTOS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-CC0D0AAE",
+   "donde": "MITECO-STOP-N2 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-DF068158",
+   "donde": "MITECO-STOP-N2 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-662EEA10",
+   "donde": "MITECO-STOP-N3 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-B6785B48",
+   "donde": "MITECO-STOP-S1 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-2C6D4745",
+   "donde": "MITECO-STOP-S1 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-359027B4",
+   "donde": "MITECO-STOP-OBS pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-BB6ED204",
+   "donde": "MITECO-STOP-LUGAR pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-87572A16",
+   "donde": "MITECO-STOP-LUGAR pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-06CCA835",
+   "donde": "MITECO-STOP-S8 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-83C865C9",
+   "donde": "MITECO-STOP-S8 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-272AB0F5",
+   "donde": "MITECO-STOP-S8 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-14902CBF",
+   "donde": "MITECO-STOP-S9 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-0E87062E",
+   "donde": "MITECO-STOP-S9 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-E7637EEB",
+   "donde": "MITECO-STOP-S10 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-A71A86E7",
+   "donde": "MITECO-STOP-S13 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-7A5FA701",
+   "donde": "MITECO-STOP-S13 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-516C688A",
+   "donde": "MITECO-STOP-S14 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-BDCC0586",
+   "donde": "MITECO-STOP-S15 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-03AC579A",
+   "donde": "MITECO-STOP-S15 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-6FD531D2",
+   "donde": "MITECO-STOP-S15 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-AE42445C",
+   "donde": "MITECO-STOP-S16 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-82E105F1",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 47",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-39A856A6",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 47",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-4248A703",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 50",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-9A5B422F",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 50",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-B8BF838E",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 54",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-F3E0039A",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 54",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-3BDFDB7B",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 57",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-72696797",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 57",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-93D77624",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 60",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-1907135D",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 61",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-EE571EFF",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 70",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-5375603A",
+   "donde": "MITECO-CLIF-HERRAMIENTAS pág. 70",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-18FFEC4B",
+   "donde": "INSST-CNSST-INCENDIOS-AGRARIO pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-51EF0D1F",
+   "donde": "INSST-CNSST-INCENDIOS-AGRARIO pág. 14",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-09DFA9F0",
+   "donde": "INSST-CNSST-INCENDIOS-AGRARIO pág. 22",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-05F628EF",
+   "donde": "BOE-A-2003-21339#a45",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-278D3363",
+   "donde": "BOE-A-2003-21339#a46",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-C99E4BFD",
+   "donde": "BOE-A-2003-21339#a46",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-522DFFC8",
+   "donde": "BOE-A-2003-21339#a47",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-5BA7BD7D",
+   "donde": "BOE-A-2003-21339#a47",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-EFA6516A",
+   "donde": "BOE-A-2026-1483#ai",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-2B959ABE",
+   "donde": "BOE-A-2026-1483#ai",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-2A44961F",
+   "donde": "BOE-A-2026-1483#ai",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-3C93912A",
+   "donde": "BOE-A-2026-1483#ai-3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-671B3333",
+   "donde": "BOE-A-2026-1483#ai-3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-D4D61F09",
+   "donde": "BOE-A-2026-1483#ai-3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-E30557C0",
+   "donde": "BOE-A-2026-1483#ai-4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-B520ED1A",
+   "donde": "BOE-A-2026-1483#ai-4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-937E0379",
+   "donde": "BOE-A-2026-1483#ai-4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-187DCA11",
+   "donde": "BOE-A-2026-1483#ai-4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-C4EE6CA4",
+   "donde": "BOE-A-2026-1483#ai-2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-3FD10AF7",
+   "donde": "BOE-A-2026-1483#av",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-343A02A9",
+   "donde": "BOE-A-2026-1483#av",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-B2F30F44",
+   "donde": "BOE-A-2026-1483#av",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-6844E129",
+   "donde": "BOE-A-2026-9159#dp",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-41D3C704",
+   "donde": "BOE-A-2026-9159#dp",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-C245A613",
+   "donde": "BOE-A-2026-9159#ai",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-657F4967",
+   "donde": "DOE-2022040193 bloque a8 (pág. 4)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-4825E319",
+   "donde": "DOE-2022040193 bloque a8 (pág. 4)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-F3F12A9B",
+   "donde": "DOE-2022040193 bloque a8 (pág. 4)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-7478D2CF",
+   "donde": "DOE-2022040193 bloque a8 (pág. 4)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T20-OF-ADC36011",
+   "donde": "DOE-2022040193 bloque a19 (pág. 9)",
+   "literal": true,
+   "repite_respuesta_de": null
+  }
+ ]
+}

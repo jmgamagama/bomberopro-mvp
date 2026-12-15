@@ -1,0 +1,414 @@
+{
+ "fichas": 66,
+ "literales": 66,
+ "repetidas": 0,
+ "pdfs": {
+  "CEIS-M1-P1": {
+   "url": "https://ceis.antiun.net/docus/pdfsonline/m1/M1_Incendios_v6_01_teoriaFuego/M1-Incendios-v6-01-teoriaFuego.pdf",
+   "sha256": "4b23cf11c591a375612141231f55c3181289285716cec6496b29be6c07fe0679"
+  },
+  "CEIS-M1-P3": {
+   "url": "https://ceis.antiun.net/docus/pdfsonline/m1/M1_Incendios_v6_03_interiorVentilacion/M1-Incendios-v6-03-interiorVentilacion.pdf",
+   "sha256": "db435ea21ee5398721ff514e7cd0351495a08d30514778739726336ddee9857e"
+  }
+ },
+ "licencia": "CC BY-NC-SA 4.0 (Grupo Tragsa y CEIS Guadalajara)",
+ "detalle": [
+  {
+   "id": "CPEI-T18-OF-964C4158",
+   "donde": "CEIS-M1-P3 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-09D0B2DD",
+   "donde": "CEIS-M1-P3 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-DC2EA62C",
+   "donde": "CEIS-M1-P3 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-71B59387",
+   "donde": "CEIS-M1-P3 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-654E6802",
+   "donde": "CEIS-M1-P3 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-8438EDB7",
+   "donde": "CEIS-M1-P3 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-C8DDD86B",
+   "donde": "CEIS-M1-P3 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-25172201",
+   "donde": "CEIS-M1-P3 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-EB36634B",
+   "donde": "CEIS-M1-P3 pág. 7",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-16869739",
+   "donde": "CEIS-M1-P3 pág. 7",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-15E24442",
+   "donde": "CEIS-M1-P3 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-E40209D9",
+   "donde": "CEIS-M1-P3 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-F824F9A0",
+   "donde": "CEIS-M1-P3 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-929C53D8",
+   "donde": "CEIS-M1-P3 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-313B45B9",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-E9709ACC",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-32624933",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-2E1B225A",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-20DAB02F",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-9FC63A4B",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-38856FFB",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-9C165F60",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-FF2B2897",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-AC6BA22F",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-59FCC4B9",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-71453F87",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-420251D7",
+   "donde": "CEIS-M1-P3 pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-65EF0816",
+   "donde": "CEIS-M1-P3 pág. 11",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-ABFBFC4E",
+   "donde": "CEIS-M1-P3 pág. 11",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-BA6662B4",
+   "donde": "CEIS-M1-P3 pág. 11",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-C4169744",
+   "donde": "CEIS-M1-P3 pág. 11",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-84B15C0C",
+   "donde": "CEIS-M1-P3 pág. 12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-4AB08C5B",
+   "donde": "CEIS-M1-P3 pág. 12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-149924FE",
+   "donde": "CEIS-M1-P3 pág. 12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-8127E683",
+   "donde": "CEIS-M1-P3 pág. 12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-76226238",
+   "donde": "CEIS-M1-P3 pág. 12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-55A7B8E3",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-3D4365A0",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-C86AD225",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-6144F229",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-E5306546",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-17EC03B6",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-0CF300F1",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-39A5C79D",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-2C0BAE14",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-D76D9981",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-ED498A59",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-62E12618",
+   "donde": "CEIS-M1-P3 pág. 74",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-02123E58",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-F10F25CA",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-BAE47138",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-F021F69F",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-94E28BA1",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-5987B82C",
+   "donde": "CEIS-M1-P3 pág. 13",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-DD241F64",
+   "donde": "CEIS-M1-P3 pág. 17",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-2E318843",
+   "donde": "CEIS-M1-P3 pág. 18",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-46651D36",
+   "donde": "CEIS-M1-P3 pág. 37",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-E6E3FABB",
+   "donde": "CEIS-M1-P3 pág. 39",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-4A748136",
+   "donde": "CEIS-M1-P1 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-4478863E",
+   "donde": "CEIS-M1-P1 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-D914888D",
+   "donde": "CEIS-M1-P1 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-799F675E",
+   "donde": "CEIS-M1-P1 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-BA7E36C1",
+   "donde": "CEIS-M1-P1 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-E1FBCDF4",
+   "donde": "CEIS-M1-P1 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-CB46137A",
+   "donde": "CEIS-M1-P1 pág. 21",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T18-OF-C6A63BC4",
+   "donde": "CEIS-M1-P1 pág. 32",
+   "literal": true,
+   "repite_respuesta_de": null
+  }
+ ]
+}

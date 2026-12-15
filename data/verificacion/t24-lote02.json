@@ -1,0 +1,537 @@
+{
+ "fichas": 81,
+ "literales": 81,
+ "repetidas": 0,
+ "por_fuente": {
+  "BOE-A-2002-5016": 4,
+  "BOE-A-2007-21490": 2,
+  "BOE-A-2024-23935": 5,
+  "DOE-2021050065": 40,
+  "EURLEX-02016R1141-20250807": 2,
+  "INSST-GT-AGENTES-BIOLOGICOS-2024": 2,
+  "MITECO-EEI-VESPA-MTJ": 6,
+  "MITECO-EEI-VVELUTINA-ESTRATEGIA": 20
+ },
+ "pdfs": {
+  "MITECO-EEI-VVELUTINA-ESTRATEGIA": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/publicaciones/estrategias/estrategia_vespavelutina_tcm30-69976.pdf",
+   "sha256": "b196e2adfa333db027144ecbbc659c26a60534e2be11384f37f057fd04c98783"
+  },
+  "MITECO-EEI-VESPA-MTJ": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/conservacion-de-especies/mtjvespaspp_tcm30-69896.pdf",
+   "sha256": "2c44466aefc8b7152e772c489abefdaa87b97a3066d71badcc83be4f87e60974"
+  },
+  "DOE-2021050065": {
+   "url": "https://doe.juntaex.es/pdfs/doe/2021/870o/21050065.pdf",
+   "sha256": "d499ab54dcc595a5697a974fce8ca7fd1050a4f033d03f706969a09bc494ee5a"
+  },
+  "INSST-GT-AGENTES-BIOLOGICOS-2024": {
+   "url": "https://www.insst.es/documents/94886/203536/Guia+tecnica+para+la+evaluacion+y+prevencion+de+los+riesgos+relacionados+con+la+exposicion+a+agentes+biologicos+durante+el+trabajo+2024.pdf",
+   "sha256": "baabfdbaedbbb9afc86fcaf14921cf89ee89a0dd2f50b69b995fa04a544eb425"
+  }
+ },
+ "normas_boe": [
+  "BOE-A-2002-5016",
+  "BOE-A-2007-21490"
+ ],
+ "boe_diario": {
+  "BOE-A-2024-23935": {
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-23935",
+   "sha256_xml": "c1d4c4bc44c7f58f432bfa8cca2db04c3571d3688e8753dff2b255e5a6d92283"
+  }
+ },
+ "eurlex": {
+  "EURLEX-02016R1141-20250807": {
+   "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R1141-20250807",
+   "sha256_html": "2e751cca1d353e795b55aa1775fcc3fecef3f590f2a5eef18f02dfb8af592480"
+  }
+ },
+ "detalle": [
+  {
+   "id": "CPEI-T24-OF-FC7467B3",
+   "donde": "BOE-A-2002-5016#a2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-99325A3B",
+   "donde": "BOE-A-2002-5016#a2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-4DFA676F",
+   "donde": "BOE-A-2024-23935 (anexo, apdo. 4.1)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-733922A8",
+   "donde": "BOE-A-2024-23935 (anexo, apdo. 4.1)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-C6118877",
+   "donde": "BOE-A-2024-23935 (anexo, apdo. 4.1)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-CA6488A9",
+   "donde": "BOE-A-2024-23935 (anexo, apdo. 4.1)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-F0E8C45A",
+   "donde": "BOE-A-2024-23935 (anexo, apdo. 4.1)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-723CEEBB",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 50",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-6DA5DAD1",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 50",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-10DE85BE",
+   "donde": "MITECO-EEI-VESPA-MTJ pág. 3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-46CE2372",
+   "donde": "DOE-2021050065 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-36FF0ED8",
+   "donde": "DOE-2021050065 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-75936D91",
+   "donde": "DOE-2021050065 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-228111E0",
+   "donde": "DOE-2021050065 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-658B3A37",
+   "donde": "MITECO-EEI-VESPA-MTJ pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-2371C491",
+   "donde": "DOE-2021050065 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-904D08E7",
+   "donde": "DOE-2021050065 pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-3D8F79A3",
+   "donde": "MITECO-EEI-VESPA-MTJ pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-504FCB42",
+   "donde": "DOE-2021050065 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-7358CD66",
+   "donde": "DOE-2021050065 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-2B7C83B1",
+   "donde": "DOE-2021050065 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-8CEA68AC",
+   "donde": "DOE-2021050065 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-E307ABBA",
+   "donde": "DOE-2021050065 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-11FF9AAB",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 14",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-10488DC5",
+   "donde": "DOE-2021050065 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-B3B2F07D",
+   "donde": "DOE-2021050065 pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-748D4A7E",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 21",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-69E47BDB",
+   "donde": "DOE-2021050065 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-61C1D833",
+   "donde": "MITECO-EEI-VESPA-MTJ pág. 8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-DCEA6B39",
+   "donde": "DOE-2021050065 pág. 12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-4AA4AFFA",
+   "donde": "DOE-2021050065 pág. 12",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-5C935B29",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 36",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-84462664",
+   "donde": "MITECO-EEI-VESPA-MTJ pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-5E939416",
+   "donde": "MITECO-EEI-VESPA-MTJ pág. 10",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-3BB81A1A",
+   "donde": "DOE-2021050065 pág. 15",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-5D01A8B5",
+   "donde": "DOE-2021050065 pág. 19",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-6B58BA61",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 48",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-1CCF6213",
+   "donde": "DOE-2021050065 pág. 16",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-F2CC86AF",
+   "donde": "DOE-2021050065 pág. 19",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-3B9CEF6A",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 50",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-B1FE6F14",
+   "donde": "DOE-2021050065 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-E0B69A93",
+   "donde": "DOE-2021050065 pág. 19",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-024D3E5B",
+   "donde": "DOE-2021050065 pág. 18",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-DFC0F09A",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 26",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-302A7C33",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 24",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-278C9ECD",
+   "donde": "DOE-2021050065 pág. 21",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-7A771A5C",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 24",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-D0EB81C5",
+   "donde": "DOE-2021050065 pág. 19",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-AAFDAFAA",
+   "donde": "DOE-2021050065 pág. 19",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-CB0D364B",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 24",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-ACF56A23",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 25",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-677B4E78",
+   "donde": "DOE-2021050065 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-C6D946C0",
+   "donde": "DOE-2021050065 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-0052AD24",
+   "donde": "DOE-2021050065 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-7BE41FA0",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 51",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-6E609454",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 51",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-05281C8B",
+   "donde": "DOE-2021050065 pág. 21",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-120DDE32",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 25",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-9DABF909",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 49",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-CE48A35E",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 49",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-542D2BE9",
+   "donde": "DOE-2021050065 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-893D50B2",
+   "donde": "DOE-2021050065 pág. 20",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-4984D61C",
+   "donde": "DOE-2021050065 pág. 21",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-DC7D123D",
+   "donde": "DOE-2021050065 pág. 21",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-A4035BC8",
+   "donde": "DOE-2021050065 pág. 21",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-D045DC22",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 52",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-075C6836",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 51",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-B32D2C30",
+   "donde": "INSST-GT-AGENTES-BIOLOGICOS-2024 pág. 62",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-9CDE8FF5",
+   "donde": "INSST-GT-AGENTES-BIOLOGICOS-2024 pág. 62",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-8543929C",
+   "donde": "DOE-2021050065 pág. 18",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-76A0187C",
+   "donde": "DOE-2021050065 pág. 18",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-74B74087",
+   "donde": "DOE-2021050065 pág. 23",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-D32717D5",
+   "donde": "MITECO-EEI-VVELUTINA-ESTRATEGIA pág. 9",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-7B3C386F",
+   "donde": "EURLEX-02016R1141-20250807 (anexo)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-CA7EC11D",
+   "donde": "EURLEX-02016R1141-20250807 (anexo)",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-ED97AE86",
+   "donde": "BOE-A-2007-21490#a64bis",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-A0185204",
+   "donde": "BOE-A-2007-21490#a64",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-86AB09AE",
+   "donde": "DOE-2021050065 pág. 24",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-C2807803",
+   "donde": "DOE-2021050065 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-AD0D7998",
+   "donde": "BOE-A-2002-5016#a8",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T24-OF-92650F4F",
+   "donde": "BOE-A-2002-5016#a8",
+   "literal": true,
+   "repite_respuesta_de": null
+  }
+ ]
+}

@@ -25,6 +25,9 @@ export const OFFICIAL_DOMAINS = [
   'itu.int',
   'europa.eu',
   'miteco.gob.es',
+  // CEIS Guadalajara (consorcio público provincial): web y alojamiento de los PDF de sus manuales enlazados desde ella.
+  'ceisguadalajara.es',
+  'ceis.antiun.net',
 ] as const;
 
 /**

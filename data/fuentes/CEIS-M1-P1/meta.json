@@ -1,0 +1,17 @@
+{
+ "id": "CEIS-M1-P1",
+ "titulo": "CEIS Guadalajara (Consorcio para el Servicio de Prevención, Extinción de Incendios, Protección Civil y Salvamento de la Provincia de Guadalajara) y Grupo Tragsa, Manual de incendios (Manual 1), parte 1 «Teoría del fuego», versión 6 (PDF de 13/10/2015)",
+ "url": "https://ceis.antiun.net/docus/pdfsonline/m1/M1_Incendios_v6_01_teoriaFuego/M1-Incendios-v6-01-teoriaFuego.pdf",
+ "pagina_indice": "https://www.ceisguadalajara.es/documentacion/domcumentacion-2/",
+ "archivo": null,
+ "paginas": 43,
+ "nota_paginas": "Se cita la página N del PDF (#page=N); la página impresa del manual es N + 16.",
+ "desfase_pagina_impresa": 16,
+ "pdf_creado": "2015-10-13",
+ "last_modified_http": "Wed, 11 Nov 2015 11:52:02 GMT",
+ "descargado": "2026-11-08T19:00:00+01:00",
+ "sha256_pdf": "4b23cf11c591a375612141231f55c3181289285716cec6496b29be6c07fe0679",
+ "licencia": "Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 (CC BY-NC-SA 4.0), según el pie de cada página del PDF y el aviso de https://www.ceisguadalajara.es/documentacion/ (consultados el 08/11/2026). Autoría: Grupo Tragsa y CEIS Guadalajara. No se permite el uso comercial de la obra ni de sus derivadas; las derivadas se comparten con la misma licencia; las imágenes no se pueden distribuir ni modificar sin autorización de sus autores (por eso no se guarda el PDF en el repo, solo el texto de las páginas citadas).",
+ "texto_paginas": "paginas.json (pdftotext de poppler, solo las páginas citadas)",
+ "uso": "fichas del Tema 18, lote 02 (feat/t18-flashover): fases del incendio de interior, rollover, flashover, flashover inducido por la ventilación, backdraft, explosión de humo, inflamabilidad de los gases de incendio y límites de inflamabilidad (definiciones). Petición expresa de José (08/11/2026). No se usan la tabla 3 de rangos de inflamabilidad de la parte 1 ni las cifras de CO (ver docs/REVISION_T18_FLASHOVER_2026-11-08.md)."
+}

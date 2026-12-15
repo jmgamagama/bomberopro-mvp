@@ -4,6 +4,7 @@ import '../../test/setup';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PROCEDENCIA_SUPUESTOS, isSupuestoProcedenciaPendiente } from '../derechosFuentes';
 import { SUPUESTOS, SUPUESTOS_LOTE1 } from './supuestosData';
 import { SUPUESTOS_LOTE2 } from './supuestosLote2';
 import { SUPUESTOS_INDEX, getVisibleSupuestos, loadSupuestos } from './supuestosRegistry';
@@ -203,12 +204,34 @@ describe('revisión por mazo', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('los 10 supuestos están pendientes y el alumno no ve ninguno', () => {
-    for (const s of SUPUESTOS_INDEX) {
-      expect(s.revision).toBe('pendiente');
-      expect(REVIEWED_DECKS[s.id]).toBeUndefined();
-    }
+  it('los lotes 1 y 2 están cotejados (10 supuestos); sin procedencia acreditada (#338) el alumno no ve ninguno', () => {
+    const lote1 = ['supuesto-t21-ve-01', 'supuesto-t32-vivienda-01', 'supuesto-t33-agua-01'];
+    const lote2 = [
+      'supuesto-t9-hidrostatica-01',
+      'supuesto-t9-pascal-arquimedes-01',
+      'supuesto-t9-caudal-01',
+      'supuesto-t9-bernoulli-perdidas-01',
+      'supuesto-t9-descarga-chorro-01',
+      'supuesto-t9-bombeo-01',
+      'supuesto-t22-poleas-01',
+    ];
+    // PR #338 (14/12/2026): redactados y cotejados por agentes, sin revisión humana que conste (derechosFuentes.ts).
+    expect(Object.keys(PROCEDENCIA_SUPUESTOS)).toEqual([...lote1, ...lote2]);
+    expect([...lote1, ...lote2].every(isSupuestoProcedenciaPendiente)).toBe(true);
     expect(getVisibleSupuestos()).toEqual([]);
+    const cotejados = SUPUESTOS_INDEX.filter((s) => s.revision === 'revisado');
+    expect(cotejados.map((s) => s.id)).toEqual([...lote1, ...lote2]);
+    expect(cotejados.map((s) => s.numPreguntas)).toEqual([7, 9, 8, 6, 6, 5, 7, 5, 6, 6]);
+    expect(cotejados.reduce((n, s) => n + s.numPreguntas, 0)).toBe(65);
+    for (const id of lote1) {
+      expect(REVIEWED_DECKS[id]?.revision).toBe('revisado');
+      expect(REVIEWED_DECKS[id]?.informe).toBe('docs/REVISION_SUPUESTOS_LOTE1_2026-11-08.md');
+    }
+    for (const id of lote2) {
+      expect(REVIEWED_DECKS[id]?.revision).toBe('revisado');
+      expect(REVIEWED_DECKS[id]?.informe).toBe('docs/REVISION_SUPUESTOS_LOTE2_2026-11-08.md');
+    }
+    expect(SUPUESTOS_INDEX.filter((s) => s.revision === 'pendiente')).toEqual([]);
   });
 
   it('el build de administrador de revisión los ve todos', () => {

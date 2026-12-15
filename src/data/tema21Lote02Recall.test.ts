@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { retenidasPorDerechos } from './derechosFuentes';
 import { TEMA21_LOTE02_RECALL_CARDS, TEMA21_LOTE02_RECALL_META } from './tema21Lote02Recall';
-import { getRecallDeck, loadRecallDeckCards } from './recallRegistry';
+import { getRecallDeck, loadRawRecallDeckCards, loadRecallDeckCards } from './recallRegistry';
 
 const fichasJson = JSON.parse(readFileSync(resolve(__dirname, '../../data/tema21/tema21_lote02_fichas.json'), 'utf-8')) as {
   tema: number;
@@ -12,6 +13,10 @@ const fichasJson = JSON.parse(readFileSync(resolve(__dirname, '../../data/tema21
   muestra_revisada: Array<{ id: string; veredicto: string }>;
   fichas: Array<{ id: string; concepto: string; respuesta: string; fuente: string }>;
 };
+
+// PR #338 (14/12/2026): las fichas de familias con derechos pendientes (derechosFuentes.ts) no se ven; las cifras
+// se expresan como «total del cotejo − retenidas» para que vuelvan solas al total cuando José acepte la familia.
+const ret = (id: string) => retenidasPorDerechos(id).size;
 
 describe('tema 21 · fase 2 (texto oficial consolidado)', () => {
   it('carga exactamente las fichas del JSON de calidad', () => {
@@ -39,6 +44,12 @@ describe('tema 21 · fase 2 (texto oficial consolidado)', () => {
 
   it('se registra como mazo bajo demanda', async () => {
     expect(getRecallDeck('tema21-lote02').count).toBe(73);
-    expect(await loadRecallDeckCards('tema21-lote02')).toBe(TEMA21_LOTE02_RECALL_CARDS);
+    // 72 de 73 visibles desde el 02/11/2026 (feat/t21-dgt); EF78C163 se abre el 08/11/2026 (feat/mazos-cotejados) con la respuesta
+    // recortada al literal seguido de la pág. 143 y el mazo pasa a «revisado»: 73 de 73.
+    const visibles = await loadRecallDeckCards('tema21-lote02');
+    expect(visibles).toHaveLength(73 - ret('tema21-lote02'));
+    expect((await loadRawRecallDeckCards('tema21-lote02')).find((c) => c.id === 'CPEI-T21-OF-EF78C163')?.respuesta).toBe(
+      'Emisión de vapores muy inflamables, a baja presión, que aumenta la potencia del fuego',
+    );
   });
 });

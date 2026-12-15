@@ -3,6 +3,7 @@
 import { render, screen, waitFor, within, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {  } from '../data/derechosFuentes';
 import '../test/setup';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -166,6 +167,7 @@ describe('con la aplicación completa', () => {
     expect(JSON.parse(window.localStorage.getItem('mira_supuestos_v1:user-A') ?? '{}')).toHaveProperty(['cuenta:EJEMPLO-CUENTA']);
   });
 
+  // PR #338: sin procedencia acreditada de los 10 casos, el alumno no tiene supuestos publicados.
   it('si la tabla no existe, la app funciona igual y no sale «Casos» (alumno sin supuestos)', async () => {
     completeOnboarding('skipped');
     getSession.mockResolvedValue({ data: { session: { user: { id: 'user-A', email: 'a@example.com' } } }, error: null });

@@ -24,6 +24,12 @@
    "NTP400": "461d79591829e8a08ad33e4f1207e40e3a0822a081f5bba469f058a2e4bec4f8",
    "INSST_T33": "13a7201e5d42a5bc9018f274e7c645aeb99242537f68d63f00f4b0b952ef0a2d",
    "NTP362": "eb02abf209abbbc8fde4aae47d52b3766deaa646d4b8fafb9980f3bfba4de2e0"
+  },
+  "IDAE": {
+   "IDAE_BOMBAS": "d9fa0d4890957048771f496851d3ce2e0d6fa0a56e04ddee819c6556493a37cf"
+  },
+  "EUR-Lex": {
+   "R547 (CELEX 02012R0547-20170109)": "b1a9c0edb959710e9de1dd27da51d38fec4752388a8417fdb728eff118d3cd5c"
   }
  },
  "mazos": {
@@ -499,8 +505,11 @@
    },
    {
     "id": "CPEI-T09-OF-7FF3307F",
-    "estado": "no_literal",
-    "motivo": "la respuesta no está literal en el bloque citado"
+    "estado": "ok",
+    "origen": "BOE",
+    "norma": "BOE-A-2010-927",
+    "bloque": "cii",
+    "metodo": "fragmentos literales y seguidos; respuesta = su unión, sin palabras añadidas"
    },
    {
     "id": "CPEI-T09-OF-B70EA739",
@@ -516,43 +525,58 @@
    },
    {
     "id": "CPEI-T09-OF-3909180C",
-    "estado": "no_literal",
-    "motivo": "la respuesta no está literal en el bloque citado"
+    "estado": "ok",
+    "origen": "BOE",
+    "norma": "BOE-A-2010-927",
+    "bloque": "civ",
+    "metodo": "fragmentos literales y seguidos; respuesta = su unión, sin palabras añadidas"
    },
    {
     "id": "CPEI-T09-OF-B76CA198",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 103,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-E8EFF948",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 13,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-BDF2E465",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 13,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-546D4545",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 14
    },
    {
     "id": "CPEI-T09-OF-3D462C54",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 67,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-E4B6B464",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 67,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-BDE1EE3C",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 69
    },
    {
     "id": "CPEI-T09-OF-303FA8EC",
@@ -568,28 +592,35 @@
    },
    {
     "id": "CPEI-T09-OF-23AA9AFC",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 14
    },
    {
     "id": "CPEI-T09-OF-5963394C",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 14
    },
    {
     "id": "CPEI-T09-OF-BB7EEB96",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 14
    },
    {
     "id": "CPEI-T09-OF-0F2FD506",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "INSST",
+    "pagina": 3,
+    "metodo": "fórmula transcrita a mano desde la imagen del PDF; forma aplanada comprobada en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-D493D3E9",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "INSST",
+    "pagina": 3,
+    "metodo": "fórmula transcrita a mano desde la imagen del PDF; forma aplanada comprobada en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-377EBBDC",
@@ -605,28 +636,36 @@
    },
    {
     "id": "CPEI-T09-OF-B4A1C5E5",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "INSST",
+    "pagina": 7,
+    "metodo": "fórmula transcrita a mano desde la imagen del PDF; forma aplanada comprobada en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-DC6F3830",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 14,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-6B77B7C6",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 14
    },
    {
     "id": "CPEI-T09-OF-FD184979",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 15
    },
    {
     "id": "CPEI-T09-OF-33B3CFC6",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 15,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-0725F93D",
@@ -638,23 +677,27 @@
    },
    {
     "id": "CPEI-T09-OF-F2E0ACDA",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 15
    },
    {
     "id": "CPEI-T09-OF-42B59AF3",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 15
    },
    {
     "id": "CPEI-T09-OF-0890DF9A",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 15
    },
    {
     "id": "CPEI-T09-OF-75A2DDEF",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 34
    },
    {
     "id": "CPEI-T09-OF-90325772",
@@ -663,163 +706,201 @@
    },
    {
     "id": "CPEI-T09-OF-41460F53",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 8
    },
    {
     "id": "CPEI-T09-OF-B0BD161B",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 9
    },
    {
     "id": "CPEI-T09-OF-A83C1878",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 10
    },
    {
     "id": "CPEI-T09-OF-B1A1B860",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 15,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-E07CE23D",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 16,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-1F1511D5",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 16
    },
    {
     "id": "CPEI-T09-OF-023CCFB9",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 26
    },
    {
     "id": "CPEI-T09-OF-AAA67B45",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "EUR-Lex",
+    "celex": "02012R0547-20170109"
    },
    {
     "id": "CPEI-T09-OF-F56CDA32",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "EUR-Lex",
+    "celex": "02012R0547-20170109"
    },
    {
     "id": "CPEI-T09-OF-85B835F0",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 19
    },
    {
     "id": "CPEI-T09-OF-26003FD5",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 19,
+    "metodo": "fragmentos literales y seguidos; respuesta = su unión, sin palabras añadidas"
    },
    {
     "id": "CPEI-T09-OF-72891238",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 19
    },
    {
     "id": "CPEI-T09-OF-76DD3666",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 19
    },
    {
     "id": "CPEI-T09-OF-2A9527A7",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 20,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-22662AE4",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 21,
+    "metodo": "transcrita a mano desde la imagen del PDF; formas aplanadas comprobadas en la capa de texto"
    },
    {
     "id": "CPEI-T09-OF-978A7EB5",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 22
    },
    {
     "id": "CPEI-T09-OF-EAD133E1",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 22
    },
    {
     "id": "CPEI-T09-OF-F6E7F596",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 22
    },
    {
     "id": "CPEI-T09-OF-BB087623",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 25
    },
    {
     "id": "CPEI-T09-OF-31998641",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 25
    },
    {
     "id": "CPEI-T09-OF-559221D2",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 35
    },
    {
     "id": "CPEI-T09-OF-A899A5EA",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 36
    },
    {
     "id": "CPEI-T09-OF-2EF15657",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 36
    },
    {
     "id": "CPEI-T09-OF-84801374",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 36
    },
    {
     "id": "CPEI-T09-OF-1114F79B",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 36
    },
    {
     "id": "CPEI-T09-OF-73336BCB",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 37
    },
    {
     "id": "CPEI-T09-OF-CD08AC5B",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 29,
+    "metodo": "fragmentos literales y seguidos; respuesta = su unión, sin palabras añadidas"
    },
    {
     "id": "CPEI-T09-OF-748FB16E",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 26
    },
    {
     "id": "CPEI-T09-OF-F43FF55D",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 26
    },
    {
     "id": "CPEI-T09-OF-FA0F7876",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 26
    },
    {
     "id": "CPEI-T09-OF-74DB3340",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 27
    },
    {
     "id": "CPEI-T09-OF-3C1C8831",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 27
    },
    {
     "id": "CPEI-T09-OF-96375034",
@@ -833,23 +914,27 @@
    },
    {
     "id": "CPEI-T09-OF-22150C8C",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 43
    },
    {
     "id": "CPEI-T09-OF-CAD9AB49",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 43
    },
    {
     "id": "CPEI-T09-OF-6D9E1818",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 44
    },
    {
     "id": "CPEI-T09-OF-A6682280",
-    "estado": "fuente_no_aceptada",
-    "motivo": "fuente fuera de BOE/DOE/BOP/CTE/INSST/INSARAG/UIT"
+    "estado": "ok",
+    "origen": "IDAE",
+    "pagina": 44
    },
    {
     "id": "CPEI-T09-OF-20C37F4A",
@@ -1850,5 +1935,7 @@
  "t15_literal": "2026-11-01: 3 fichas recitadas al literal del RD 1644/2008 (feat/t15-literal); 56 siguen ocultas (fuente INSST sin texto equivalente en una norma BOE vigente, o ya cubierto por otra ficha visible)",
  "fichas_insst": "2026-11-01: INSST aceptado como fuente oficial (NTP 221, 841, 842 y Guía técnica de equipos de trabajo); 56 fichas de T15 cotejadas al literal con los PDF vigentes de insst.es, 2 respuestas ajustadas al literal (feat/fichas-insst)",
  "fichas_insst_2": "2026-11-01: INSST aceptado en general; T12 (5, Tema 33 «El riesgo de incendio (I)») y T28-lote02 (12, NTP 400) cotejadas al literal con los PDF vigentes de insst.es, 17 de 17 ok sin cambios (feat/fichas-insst)",
- "t9_ntp362": "2026-11-02 (feat/t9-ntp362): 8 de las 11 de la NTP 362 citan el PDF vigente de insst.es con página y son literales; 3 fórmulas siguen ocultas"
+ "t9_ntp362": "2026-11-02 (feat/t9-ntp362): 8 de las 11 de la NTP 362 citan el PDF vigente de insst.es con página y son literales; 3 fórmulas siguen ocultas",
+ "t9_fuentes_ue": "2026-11-02 (feat/t9-fuentes-ue): EUR-Lex y MITECO aceptados; IDAE solo al pie de la letra. 43 fichas del T9 se abren (38 IDAE, 2 EUR-Lex, 3 fórmulas de la NTP 362 transcritas a mano desde la imagen del PDF); 14 IDAE y 2 BOE siguen ocultas",
+ "t9_ocultas": "2026-11-08 (feat/t9-ocultas): se abren las 16 fichas del T9 que seguían ocultas (2 BOE con fragmentos literales de tabla y nota; 11 IDAE transcritas a mano desde la imagen del PDF con sus formas aplanadas en la capa de texto; 2 IDAE con fragmentos literales de lista; 1 IDAE con la pregunta acotada a un párrafo literal). T9 84 de 84; detalle en data/verificacion/t9-ocultas.json"
 }

@@ -1,0 +1,257 @@
+{
+ "fecha": "2026-11-08",
+ "rama": "feat/t9-ocultas",
+ "script": "scripts/verificar-fichas-literal.py",
+ "fuentes": {
+  "IDAE_BOMBAS": {
+   "url": "https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf",
+   "sha256": "d9fa0d4890957048771f496851d3ce2e0d6fa0a56e04ddee819c6556493a37cf",
+   "nota": "copia local /workspace/fuentes_t9_ue/IDAE_BOMBAS.pdf, idéntica a /workspace/fuentes_oficiales/tema09/guia_bombas.pdf; no va al repo"
+  },
+  "BOE-A-2010-927": {
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2010-927",
+   "sha256_texto_xml": "73ff17917287c59074415f49caf3ceccfa09c100571044fa64fc67b8a25ce275",
+   "fecha_actualizacion_boe": "20251219T123620Z",
+   "bloques": "data/fuentes/BOE-A-2010-927/bloques.json"
+  }
+ },
+ "fichas": [
+  {
+   "id": "CPEI-T09-OF-7FF3307F",
+   "estado": "abierta",
+   "concepto": "Según la tabla 3 del RD 2032/2009, ¿cuál es el nombre y el símbolo de la unidad SI derivada coherente de la presión y cuál es su expresión mediante otras unidades SI?",
+   "respuesta": "pascal, Pa; Expresión mediante otras unidades SI: N/m2",
+   "fuente": "RD 2032/2009 (unidades legales de medida), anexo, capítulo II, tabla 3. BOE-A-2010-927, texto consolidado (últ. actualización 29/04/2020): https://www.boe.es/buscar/act.php?id=BOE-A-2010-927#cii",
+   "origen": "BOE",
+   "bloque": "cii",
+   "via": "fragmentos",
+   "fragmentos": [
+    "pascal Pa",
+    "Expresión mediante otras unidades SI",
+    "N/m2"
+   ],
+   "fila": "presión, tensión pascal Pa N/m2"
+  },
+  {
+   "id": "CPEI-T09-OF-3909180C",
+   "estado": "abierta",
+   "concepto": "Según la tabla 6 del RD 2032/2009 y su nota (d), ¿a cuántos decímetros cúbicos equivale un litro y qué símbolo se recomienda utilizar?",
+   "respuesta": "1 L = 1 l = 1 dm3; se recomienda la utilización de la «L» mayúscula para evitar el riesgo de confusión entre la letra l (ele) y la cifra 1 (uno)",
+   "fuente": "RD 2032/2009 (unidades legales de medida), anexo, capítulo IV, tabla 6 y nota (d). BOE-A-2010-927, texto consolidado (últ. actualización 29/04/2020): https://www.boe.es/buscar/act.php?id=BOE-A-2010-927#civ",
+   "origen": "BOE",
+   "bloque": "civ",
+   "via": "fragmentos",
+   "fragmentos": [
+    "1 L = 1 l = 1 dm3",
+    "Se recomienda la utilización de la «L» mayúscula para evitar el riesgo de confusión entre la letra l (ele) y la cifra 1 (uno)"
+   ],
+   "fila": "volumen litro (d) L, l 1 L = 1 l = 1 dm3"
+  },
+  {
+   "id": "CPEI-T09-OF-B76CA198",
+   "estado": "abierta",
+   "concepto": "Según la nomenclatura de la guía técnica de bombas del IDAE, ¿qué densidad y qué viscosidad dinámica se toman para el agua a 20 °C?",
+   "respuesta": "Densidad, (kg/m3), para agua a 20 °C, ρ = 1.000 kg/m3; viscosidad dinámica del fluido, (Pa.s), para agua a 20 °C, μ = 0,001 Pa.s",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), apéndice «Nomenclatura parte bombas», letras griegas, pág. 101. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=103",
+   "origen": "IDAE",
+   "pagina": 103,
+   "via": "transcrita",
+   "capa_texto": [
+    "Densidad, (kg/m3), para agua a 20 °C, r = 1.000 kg/m3",
+    "Viscosidad dinámica del fluido, (Pa.s) , para agua a 20 °C, m = 0,001 Pa.s"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-E8EFF948",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿en qué tres modos se presenta la energía mecánica del flujo de un punto p y con qué expresión?",
+   "respuesta": "Energía de presión: epr = pp/ρ; Energía potencial: ep = g zp; Energía cinética: ec = vp^2/2",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 2.1 «Ecuación de Bernoulli generalizada», pág. 11. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=13",
+   "origen": "IDAE",
+   "pagina": 13,
+   "via": "transcrita",
+   "capa_texto": [
+    "La energía mecánica del flujo de un punto p se presenta en tres modos",
+    "Energía de presión: epr = p p ρ",
+    "Energía potencial: ep = g z p",
+    "Energía cinética: ec = v 2p 2"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-BDF2E465",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿con qué expresión se da la «altura del punto p» (Hp), en m c.a.?",
+   "respuesta": "Hp = ωesp/g = pp/(ρg) + zp + vp^2/(2g) [m c.a.]",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 2.1 «Ecuación de Bernoulli generalizada», pág. 11. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=13",
+   "origen": "IDAE",
+   "pagina": 13,
+   "via": "transcrita",
+   "capa_texto": [
+    "ωesp p p v2",
+    "Hp= = + zp + p [m c.a.]",
+    "Donde Hp se denomina “altura del punto p”"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-3D462C54",
+   "estado": "abierta",
+   "concepto": "Según el ejemplo 2.1 de la parte de ventiladores de la guía técnica del IDAE, ¿cómo viene dada la presión dinámica en Pa?",
+   "respuesta": "pD = (1/2) ρa v^2",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte II, apdo. 2.1, ejemplo 2.1, pág. 65. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=67",
+   "origen": "IDAE",
+   "pagina": 67,
+   "via": "transcrita",
+   "capa_texto": [
+    "La presión dinámica en Pa viene dada por",
+    "pD = ρa v 2 ="
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-E4B6B464",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica del IDAE, ¿cómo se expresa la presión total, que es la energía mecánica empleada habitualmente en flujos de aire?",
+   "respuesta": "pT = pE + (1/2) ρ vp^2 = pE + pD [Pa]",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte II, apdo. 2.1 «Ecuación de Bernoulli generalizada», pág. 65. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=67",
+   "origen": "IDAE",
+   "pagina": 67,
+   "via": "transcrita",
+   "capa_texto": [
+    "En flujos de aire, la energía mecánica empleada habitualmente es la presión total",
+    "p T = pE + ρ v 2p = pE + pD [Pa]"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-DC6F3830",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿con qué expresión se calculan las pérdidas de carga en tuberías (pérdidas primarias)?",
+   "respuesta": "HL,tub = f (L/D) (v^2/(2g)), siendo f el factor de fricción de Darcy",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 2.1 «Pérdidas en tuberías», pág. 12. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=14",
+   "origen": "IDAE",
+   "pagina": 14,
+   "via": "transcrita",
+   "capa_texto": [
+    "Las pérdidas de presión en las tuberías (pérdidas primarias) se determinan mediante",
+    "L v2",
+    "H L ,tub = f",
+    "D 2g",
+    "Siendo f el factor de fricción de Darcy"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-33B3CFC6",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿cómo se calcula el número de Reynolds del flujo en un tubo?",
+   "respuesta": "Re = ρvD/μ, donde ρ es la densidad del fluido, v la velocidad del flujo, D el diámetro interior del tubo y μ la viscosidad dinámica del fluido",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 2.1 «Pérdidas en tuberías», pág. 13. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=15",
+   "origen": "IDAE",
+   "pagina": 15,
+   "via": "transcrita",
+   "capa_texto": [
+    "Re el número de Reynolds dado por",
+    "ρ vD",
+    "Re =",
+    "donde r es la densidad del fluido, v la velocidad del flujo, D el diámetro interior del tubo y m la viscosidad dinámica del fluido"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-A83C1878",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿qué aplicaciones industriales se citan para las bombas compactas o monobloc?",
+   "respuesta": "Aplicaciones industriales para bombeo de aguas limpias y no agresivas: equipos de presión, aire acondicionado y calefacción, sistemas de riego y equipos contra incendios",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 1.4 «Tipos de bombas», pág. 8. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=10",
+   "origen": "IDAE",
+   "pagina": 10,
+   "via": "literal_pregunta_acotada"
+  },
+  {
+   "id": "CPEI-T09-OF-B1A1B860",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿cómo se define la altura manométrica Hm suministrada por la bomba, entre la entrada (e) y la salida (s)?",
+   "respuesta": "Hm = (ps − pe)/(ρg) + (zs − ze) + (vs^2 − ve^2)/(2g)",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 2.2 «Balance de energía mecánica y rendimientos en bombas», pág. 13. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=15",
+   "origen": "IDAE",
+   "pagina": 15,
+   "via": "transcrita",
+   "capa_texto": [
+    "ps – pe v 2 – ve2",
+    "H m= + zs – ze + s"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-E07CE23D",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿cómo viene dada la potencia mecánica útil que recibe el fluido impulsado por una bomba?",
+   "respuesta": "Pf = ṁωesp = ṁ g Hm = ρ g Q Hm",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 2.2 «Balance de energía mecánica y rendimientos en bombas», pág. 14. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=16",
+   "origen": "IDAE",
+   "pagina": 16,
+   "via": "transcrita",
+   "capa_texto": [
+    "La potencia mecánica útil que recibe el fluido viene dada por",
+    "Pf = m · g H = ρ gQ H"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-26003FD5",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿qué problemas produce la cavitación en una bomba?",
+   "respuesta": "Picado de los álabes del rotor que puede llegar a producir su rotura; vibraciones en las bombas que pueden deteriorarlas; disminución del incremento de presión producido y del rendimiento",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 3 «Cavitación», pág. 17. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=19",
+   "origen": "IDAE",
+   "pagina": 19,
+   "via": "fragmentos",
+   "fragmentos": [
+    "Picado de los álabes del rotor que puede llegar a producir su rotura",
+    "Vibraciones en las bombas que pueden deteriorarlas",
+    "Disminución del incremento de presión producido y del rendimiento"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-2A9527A7",
+   "estado": "abierta",
+   "concepto": "Según la tabla 3.1 de la guía técnica de bombas del IDAE, ¿qué presión de vapor tiene el agua a 20 °C, en Pa y en m c.a.?",
+   "respuesta": "T (°C): 20; Presión de vapor pv: 2.344,2 Pa; 0,24 m c.a.",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 3.1, tabla 3.1, pág. 18. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=20",
+   "origen": "IDAE",
+   "pagina": 20,
+   "via": "transcrita",
+   "capa_texto": [
+    "T (°C)",
+    "Presión de vapor pv",
+    "20 2.344,2 0,24",
+    "Tabla 3.1: Presión de vapor del agua en función de la temperatura"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-22662AE4",
+   "estado": "abierta",
+   "concepto": "Según la guía técnica de bombas del IDAE, ¿con qué expresión se define la altura neta positiva (NPSH)?",
+   "respuesta": "NPSH = (pe − pv)/(ρg) + ve^2/(2g)",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 3.3 «Altura neta positiva disponible y necesaria», pág. 19. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=21",
+   "origen": "IDAE",
+   "pagina": 21,
+   "via": "transcrita",
+   "capa_texto": [
+    "El análisis de la presencia o no de cavitación se realiza en la práctica empleando el concepto de altura neta positiva definida por",
+    "pe – pv v 2",
+    "NPSH = +",
+    "ρg 2g"
+   ]
+  },
+  {
+   "id": "CPEI-T09-OF-CD08AC5B",
+   "estado": "abierta",
+   "concepto": "Según el ejemplo 4.6 de la guía técnica de bombas del IDAE, si se reduce a la mitad la velocidad de giro de una bomba, ¿qué ocurre con el caudal, la altura y la potencia?",
+   "respuesta": "El caudal se divide por 2; la altura se divide por 4; la potencia se divide por 8",
+   "fuente": "IDAE, Guía técnica «Selección de equipos de transporte de fluidos» (2012), parte I, apdo. 4.3, ejemplo 4.6, pág. 27. IDAE-GUIA-BOMBAS, edición de junio de 2012: https://www.miteco.gob.es/content/dam/miteco/es/energia/files-1/Eficiencia/RITE/documentosreconocidosrite/Gu%C3%ADas%20t%C3%A9cnicas/Guia_Bombas_Ventiladores.pdf#page=29",
+   "origen": "IDAE",
+   "pagina": 29,
+   "via": "fragmentos",
+   "fragmentos": [
+    "el caudal se divide por 2",
+    "la altura se divide por 4",
+    "la potencia se divide por 8"
+   ]
+  }
+ ]
+}

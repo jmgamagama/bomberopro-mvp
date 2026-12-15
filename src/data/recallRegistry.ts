@@ -23,6 +23,7 @@ import { canSeePendingDecks, pendingDecksBundled } from '../utils/revisionAccess
 import { clearServerDeckCache, readServerDeckCache, saveServerDeckCache } from './serverDeckCache';
 import { getLocalDataOwner } from '../utils/localOwner';
 import { isCardOutOfSyllabus, isCardReviewedInPendingDeck, outOfSyllabusCount, reviewedCardCount } from './recallCardReview';
+import { retenidasPorDerechos } from './derechosFuentes';
 
 /**
  * C1, paso 2 (auditoría 2026-10-26; migración 38): con VITE_PRO_DECKS_FROM_SERVER=true el build
@@ -261,6 +262,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 25,
+      lote: 'lote03',
+      title: "Tema 25 · lote 3: explosiones físicas, BLEVE y boilover (INSST NTP 293 y 294, Enciclopedia OIT cap. 41 y RD 656/2017)",
+      count: 52,
+      source: "INSST (NTP 293, NTP 294 y Enciclopedia OIT cap. 41) y RD 656/2017 ITC MIE APQ-1 art. 24 (BOE-A-2017-8755); fichas literales",
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema25Lote03Recall').then((m) => m.TEMA25_LOTE03_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 28,
       lote: 'lote02',
       title: "Tema 28 · lote 2: alumbrado público, puesta a tierra, contactos, alta tensión y efectos de la corriente (REBT, RD 337/2014, RD 614/2001 y NTP 400)",
@@ -358,6 +369,34 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 11,
+      title: 'Tema 11 · Instalaciones de extinción con espuma (RIPCI, APQ-1, RSCIEI e INSST)',
+      count: 57,
+      source: 'RD 513/2017 RIPCI (BOE-A-2017-6606), RD 656/2017 ITC MIE APQ-1 (BOE-A-2017-8755), RD 164/2025 RSCIEI (BOE-A-2025-7190) e INSST, Enciclopedia OIT cap. 41; fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema11Recall').then((m) => m.TEMA11_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 18,
+      title: 'Tema 18 · Incendios estructurales (CTE DB SI e INSST)',
+      count: 87,
+      source: 'CTE DB SI (codigotecnico.org, versión de 4 de marzo de 2025, RD 164/2025) e INSST, Enciclopedia OIT cap. 41; fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema18Recall').then((m) => m.TEMA18_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 18,
+      lote: 'lote02',
+      title: "Tema 18 · lote 2: flashover, backdraft, explosión de humo e inflamabilidad (Manual de incendios del CEIS Guadalajara)",
+      count: 66,
+      source: "CEIS Guadalajara y Grupo Tragsa, Manual de incendios v6 (2015), partes 1 y 3, licencia CC BY-NC-SA 4.0; fichas literales",
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema18Lote02Recall').then((m) => m.TEMA18_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 10,
       title: "Tema 10 · Abastecimiento de agua, hidrantes, BIE y columnas secas (RIPCI)",
       count: 34,
@@ -376,6 +415,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 8,
+      lote: 'lote02',
+      title: "Tema 8 · lote 2: elementos del fuego, combustión, inflamabilidad, clasificación de los fuegos y explosiones (INSST, BOE y MITECO)",
+      count: 80,
+      source: "INSST (Temas 33 y 41, Enciclopedia OIT cap. 41, NTP 379 y NTP 599), RD 656/2017 ITC MIE APQ-0 y APQ-1 (BOE-A-2017-8755), Ley 43/2003 de Montes (BOE-A-2003-21339) y MITECO; fichas literales",
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema8Lote02Recall').then((m) => m.TEMA8_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 9,
       title: "Tema 9 · Hidráulica: fluidos, Bernoulli, descarga, pérdidas de carga y bombas centrífugas (BOE, INSST, IDAE/MITECO, CTE, UE)",
       count: 84,
@@ -391,6 +440,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
       source: "Fase 3 · RGC (BOE-A-2003-23514) y RGV (BOE-A-1999-1826), últ. act. publicada 26/06/2026; RD 159/2021 (BOE-A-2021-4194), últ. act. publicada 21/12/2022",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema14Recall').then((m) => m.TEMA14_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 14,
+      lote: 'lote02',
+      title: "Tema 14 · lote 2: vehículos prioritarios, señales V, auxilio en vías, terminología y permisos C1/C/C+E (BOE)",
+      count: 88,
+      source: "BOE, textos consolidados vigentes: RDL 6/2015 (Ley sobre Tráfico), RD 1428/2003 (Reglamento General de Circulación), RD 2822/1998 (Reglamento General de Vehículos), RD 159/2021 (auxilio en vías públicas) y RD 818/2009 (Reglamento General de Conductores); fichas literales",
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema14Lote02Recall').then((m) => m.TEMA14_LOTE02_RECALL_CARDS),
   },
   {
     meta: {
@@ -431,12 +490,32 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 24,
+      lote: 'lote02',
+      title: "Tema 24 · lote 2: enjambres, avispa velutina, intervención, EPI y marco legal (MITECO, DOE, BOE, EUR-Lex e INSST)",
+      count: 81,
+      source: "MITECO (Estrategia estatal del avispón asiático y memoria técnica de Vespa spp.), DOE (Orden de 29/04/2021, protocolo extremeño del avispón asiático), BOE (RD 209/2002, Ley 42/2007 y Resolución de 7/11/2024 sobre la apicultura), EUR-Lex (Reglamento de Ejecución (UE) 2016/1141) e INSST (Guía técnica de agentes biológicos, 2024); fichas literales",
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema24Lote02Recall').then((m) => m.TEMA24_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 20,
       title: "Tema 20 · Incendios forestales: Plan INFOEX (Decreto 132/2022, mod. 136/2024)",
       count: 24,
       source: "Fase 3 · Plan INFOEX: artículos 6, 7, 10-13 y 16 del Decreto 132/2022 en la redacción del Decreto 136/2024 (DOE nº 215, 05/11/2024)",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema20Recall').then((m) => m.TEMA20_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 20,
+      lote: 'lote02',
+      title: "Tema 20 · lote 2: comportamiento, seguridad, autoprotección, táctica, autobombas y herramientas (MITECO-CLIF, INSST, BOE y DOE)",
+      count: 90,
+      source: "MITECO (documentos del CLIF: protocolo OACEL, normas de combate, situaciones de atención, fichas STOP y catálogo de herramientas), INSST (CNSST 2009), BOE (Ley 43/2003 de Montes, RD 38/2026 y Directriz básica de 2026) y DOE (Plan INFOEX consolidado); fichas literales",
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema20Lote02Recall').then((m) => m.TEMA20_LOTE02_RECALL_CARDS),
   },
   {
     meta: {
@@ -473,6 +552,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
       source: "Fase 3 · RD 365/2009 (BOE-A-2009-5490, texto original sin modificaciones)",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema17Recall').then((m) => m.TEMA17_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 17,
+      lote: 'lote02',
+      title: "Tema 17 · lote 2: primeros auxilios (quemaduras, hemorragias y shock, fracturas, luxaciones, contusiones y heridas; NTP 469, 524, 546 y 568 del INSST)",
+      count: 203,
+      source: "INSST, Notas Técnicas de Prevención NTP 524 (quemaduras), NTP 469 (hemorragias y shock), NTP 546 (fracturas, luxaciones y esguinces) y NTP 568 (contusiones y heridas); guías de buenas prácticas de 1997 a 2000; fichas literales",
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema17Lote02Recall').then((m) => m.TEMA17_LOTE02_RECALL_CARDS),
   },
   {
     meta: {
@@ -845,8 +934,13 @@ export const RECALL_BLOQUES: readonly RecallBloque[] = buildBloques(RECALL_TOPIC
 
 /** Mazos con revisión humana completa. */
 export const REVIEWED_RECALL_DECKS: readonly RecallDeck[] = RECALL_DECKS.flatMap((d): RecallDeck[] => {
-  // Las fichas fuera del epígrafe (recallCardReview.ts) no cuentan para el alumno.
-  if (d.revision === 'revisado') return [outOfSyllabusCount(d.id) ? { ...d, count: d.count - outOfSyllabusCount(d.id) } : d];
+  // Las fichas fuera del epígrafe o retenidas por derechos (recallCardReview.ts) no cuentan para el alumno.
+  // Un mazo revisado sin ninguna ficha visible (p. ej. todo de una familia con derechos pendientes) no se publica.
+  if (d.revision === 'revisado') {
+    const retiradas = outOfSyllabusCount(d.id);
+    if (retiradas >= d.count) return [];
+    return [retiradas ? { ...d, count: d.count - retiradas } : d];
+  }
   // Mazo pendiente con fichas revisadas una a una: se publican solo esas.
   const n = reviewedCardCount(d.id);
   return n ? [{ ...d, revision: 'revisado', count: n, parcial: true }] : [];
@@ -856,7 +950,8 @@ const REVIEWED_BLOQUES = buildBloques(REVIEWED_TOPICS);
 
 /** ¿Lo ve el usuario actual? Revisados siempre; pendientes solo propietario/admin. */
 export function isDeckVisible(deck: RecallDeck): boolean {
-  return deck.revision === 'revisado' || reviewedCardCount(deck.id) > 0 || canSeePendingDecks();
+  if (canSeePendingDecks()) return true;
+  return deck.revision === 'revisado' ? outOfSyllabusCount(deck.id) < deck.count : reviewedCardCount(deck.id) > 0;
 }
 
 /** Mazos que ve el usuario actual. */
@@ -998,7 +1093,11 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
     .then((cards) => {
       // Build de producción: de un mazo pendiente solo viajan sus fichas revisadas sueltas (excluir-mazos-pendientes).
       if (INCOMPLETE_LOADS.has(cards)) return cards; // parte pública sin la del servidor: se reintenta luego
-      const esperadas = deck.revision !== 'revisado' && !pendingDecksBundled() ? reviewedCardCount(id) : deck.count;
+      // En producción, el bundle tampoco lleva las fichas retenidas por derechos de los mazos revisados (#338).
+      const sinPendientes = !pendingDecksBundled();
+      const esperadas = deck.revision !== 'revisado' && sinPendientes
+        ? reviewedCardCount(id)
+        : sinPendientes && !served ? deck.count - retenidasPorDerechos(id).size : deck.count;
       if (cards.length !== esperadas) {
         throw new Error(`Mazo ${deck.label}: se esperaban ${deck.count} fichas y hay ${cards.length}`);
       }

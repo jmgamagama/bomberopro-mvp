@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TEMA5_RECALL_CARDS, TEMA5_RECALL_META } from './tema5Recall';
-import { getRecallDeck, loadRecallDeckCards } from './recallRegistry';
+import { getRecallDeck, getTemasEnPreparacion, loadRecallDeckCards } from './recallRegistry';
+import { getDeckRevision } from './recallReview';
+import { avisoRevisionTema } from './avisosRevisionTema';
 
 const fichasJson = JSON.parse(readFileSync(resolve(__dirname, '../../data/tema05/tema05_fichas.json'), 'utf-8')) as {
   tema: number;
@@ -40,5 +42,19 @@ describe('tema 5 · fase 2 (texto oficial consolidado)', () => {
   it('se registra como mazo bajo demanda', async () => {
     expect(getRecallDeck('tema5').count).toBe(28);
     expect(await loadRecallDeckCards('tema5')).toBe(TEMA5_RECALL_CARDS);
+  });
+
+  it('abierto el 02/11/2026 (feat/t5-rri): 28 de 28 literales con el texto de 2012 y aviso de la modificación de 2022', () => {
+    expect(getDeckRevision('tema5')).toBe('revisado');
+    expect(getTemasEnPreparacion().map((t) => t.tema)).not.toContain(5);
+    // Cada ficha cita BOP, fecha, anuncio y artículo, con enlace al artículo (scripts/verificar-t5-rri.py).
+    for (const c of TEMA5_RECALL_CARDS) {
+      expect(c.fuente, c.id).toContain('BOP Badajoz nº 149, de 06/08/2012, anuncio 5370/2012');
+      const art = /, art\. (\d+)/.exec(c.localizacion)?.[1];
+      expect(art, c.id).toBeDefined();
+      expect(c.fuente.endsWith(`#a${art}`), c.id).toBe(true);
+    }
+    expect(avisoRevisionTema(5)).toBe('Texto de 2012 (BOP nº 149, 6/8/2012). El Consejo de Administración del CPEI aprobó el 21/06/2022 una modificación puntual (BOP nº 145, 1/8/2022) cuyo texto no se ha publicado: pendiente de revisión');
+    expect(avisoRevisionTema(6)).toBeUndefined();
   });
 });

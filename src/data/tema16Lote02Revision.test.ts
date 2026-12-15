@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { totalRetenidasPorDerechos } from './derechosFuentes';
 import { TEMA16_LOTE02_RECALL_CARDS } from './tema16Lote02Recall';
 import { TEMA22_LOTE02_RECALL_CARDS } from './tema22Lote02Recall';
 import { getDeckRevision } from './recallReview';
@@ -34,11 +35,11 @@ describe('tema16-lote02 · cotejo con el RR de la UIT (fuente aceptada el 02/11/
     expect(TEMA16_LOTE02_RECALL_CARDS.every((c) => c.fuente.includes('itu.int') && !/boe\.es/.test(c.fuente))).toBe(true);
   });
 
-  it('el mazo está revisado y las 21 son visibles para el alumno; total visible 2.857 → 2.878', () => {
+  it('el mazo está revisado y las 21 son visibles para el alumno; total visible 2.857 → 2.878 (2.929 tras feat/t9-fuentes-ue)', () => {
     expect(getDeckRevision('tema16-lote02')).toBe('revisado');
     expect(REVIEWED_DECKS['tema16-lote02']?.informe).toBe('docs/REVISION_T16_LOTE02_2026-11-02.md');
     expect(TEMA16_LOTE02_RECALL_CARDS.filter((c) => isCardVisible('tema16-lote02', c.id))).toHaveLength(21);
-    expect(getVisibleTotalCards()).toBe(2886);
+    expect(getVisibleTotalCards()).toBe(4006 - totalRetenidasPorDerechos()); // #338: 3.450 con INSST, CEIS y DGT pendientes // + 203 del T17 lote 02 (feat/t17-primeros-auxilios, 08/11/2026); + 88 del T14 lote 02 (feat/t14-prioritarios, 08/11/2026); + 81 del T24 lote 02 (feat/t24-velutina, 08/11/2026); + 66 del T18 lote 02 (feat/t18-flashover, 08/11/2026); + 90 del T20 lote 02 (feat/t20-forestales, 08/11/2026); + 80 del T8 lote 02 (feat/t8-fuego-lote02, 08/11/2026); + 1 del T21 (EF78C163, feat/mazos-cotejados, 08/11/2026); + 16 del T9 (feat/t9-ocultas, 08/11/2026); + 5 del T25 (feat/t25-ocultas, 08/11/2026); + 28 del T5 (feat/t5-rri, 02/11/2026); // 2.929 + 114 del T21 (feat/t21-dgt, 02/11/2026); + 109 del T25 (feat/t25-adr, 02/11/2026); + 57 del T11 (feat/t11-espuma, 02/11/2026); + 87 del T18 (feat/t18-estructurales, 02/11/2026)
   });
 });
 

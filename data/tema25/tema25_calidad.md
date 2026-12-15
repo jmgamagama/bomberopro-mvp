@@ -24,7 +24,7 @@ El informe de cada lote no documenta si sus fichas se contrastaron con la correc
 - Etiquetas de peligro (placas-etiquetas): cubierto en dimensiones y colocación; los modelos gráficos son imágenes
 - Normas de actuación en caso de siniestro (instrucciones escritas): cubierto
 - Clasificación por clases (2.1.1.1): no incluida: el texto del PDF del BOE sale desordenado en las tablas
-- Explosiones físicas, BLEVE y boilover: PENDIENTE: el ADR no las define; no hay texto normativo oficial
+- Explosiones físicas, BLEVE y boilover: cubierto el 08/11/2026 (feat/t25-bleve) con el mazo `tema25-lote03` (52 fichas literales de la NTP 293, la NTP 294 y la Enciclopedia OIT cap. 41 del INSST, y del art. 24 de la ITC MIE APQ-1, RD 656/2017). El ADR sigue sin definirlas. No hay texto seguido cotejable de frothover ni slop-over como fenómenos distintos; docs/REVISION_T25_BLEVE_2026-11-08.md
 
 ## Comprobación automática
 

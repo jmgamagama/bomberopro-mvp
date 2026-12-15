@@ -14,7 +14,15 @@
 ## Cobertura del epígrafe
 
 - Organización de la extinción (épocas de peligro, niveles, dirección, COR, Mando Directivo, dirección técnica): cubierto con la redacción vigente de 2024
-- Comportamiento del fuego, seguridad, técnicas de extinción, tendidos y herramientas: PENDIENTE: el Plan INFOEX no lo desarrolla; requiere manuales técnicos (no son norma oficial)
+- (Lote 1) Comportamiento del fuego, seguridad, técnicas de extinción, tendidos y herramientas: PENDIENTE: el Plan INFOEX no lo desarrolla; requiere manuales técnicos (no son norma oficial)
+- **Lote 2 (`tema20-lote02`, 08/11/2026, feat/t20-forestales): 90 fichas literales, revisado** (docs/REVISION_T20_FORESTALES_2026-11-08.md):
+  - Comportamiento del incendio forestal: cubierto en parte (11; fichas STOP del CLIF, atrapamientos y glosario del RD 38/2026: dinamismo, cabeza, viento/temperatura/humedad, pendiente, focos secundarios, nudo de barranco). PENDIENTE: parámetros del frente, tipos de incendio y modelos de combustible.
+  - Seguridad y prevención de riesgos: cubierto (30; protocolo OACEL, diez normas, seis de las dieciocho situaciones, atrapamientos, fichas STOP y CNSST/INSST).
+  - Autoprotección: cubierto en parte (5; Directriz básica de 2026 y EPI del RD 38/2026).
+  - Extinción, métodos, estrategia y táctica: cubierto en parte (12; línea de defensa, anclaje, ataque directo, línea manual, fuego técnico, aeronave de coordinación).
+  - Vehículos autobomba y tendidos: cubierto en parte (9; unidades de extinción, autobombas C1-C3, brigadas, entrada con vehículo, riesgos del tendido). PENDIENTE: técnica de tendidos y maniobras con autobomba.
+  - Herramientas manuales: cubierto (12; batefuegos, pulaski, McLeod, pala, mochila extintora y antorcha de goteo, catálogo del CLIF de 2002).
+  - Organización y marco legal: ampliado (11; Ley de Montes arts. 45-47 y estados del incendio del Plan INFOEX, art. 8, y art. 19.2).
 - Resto del articulado no modificado del Decreto 132/2022: no incluido en este lote
 
 ## Comprobación automática

@@ -1,0 +1,336 @@
+{
+ "fichas": 52,
+ "literales": 52,
+ "repetidas": 0,
+ "pdfs": {
+  "INSST-NTP293": {
+   "url": "https://www.insst.es/documents/94886/7879342/ntp_293.pdf",
+   "sha256": "20d486a5e82688deeb9c40ccf462de51aa47bf148a363a8338475e241da29eb0"
+  },
+  "INSST-NTP294": {
+   "url": "https://www.insst.es/documents/94886/7879342/ntp_294.pdf",
+   "sha256": "50bb2e08aa5d28e8a6d00cec205ec653450d4256e17ec758f5ed92440faa1224"
+  },
+  "INSST-OIT-CAP41": {
+   "url": "https://www.insst.es/documents/94886/162520/Cap%C3%ADtulo%2041.%20Incendios.pdf",
+   "sha256": "5c847211ddb87c8a27e28321b53dadd3b8261196205ed5b2c786e153b974bebd"
+  }
+ },
+ "normas_boe": [
+  "BOE-A-2017-8755"
+ ],
+ "detalle": [
+  {
+   "id": "CPEI-T25-OF-C01A6A02",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-83B3CD86",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-D50B27CB",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-EAD087E7",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-3E96F9DA",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-D13C0561",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-ED68A78D",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-8DD0B658",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-13145849",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-DBAEE362",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-7685E092",
+   "donde": "INSST-NTP293 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-8CD6DE03",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-5343E73E",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-61DDF4E5",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-84D90411",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-0F3284E5",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-4E9B6DDD",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-A7CCDD85",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-D53EBEF2",
+   "donde": "INSST-NTP293 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-1123D5C5",
+   "donde": "INSST-NTP293 pág. 4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-F52E2352",
+   "donde": "INSST-NTP293 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-8F3D1789",
+   "donde": "INSST-NTP293 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-3BC35C70",
+   "donde": "INSST-NTP293 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-6FABF06C",
+   "donde": "INSST-NTP293 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-77C475B7",
+   "donde": "INSST-NTP293 pág. 5",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-34B39A8F",
+   "donde": "INSST-NTP293 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-3A856007",
+   "donde": "INSST-NTP293 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-F6960903",
+   "donde": "INSST-NTP293 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-29FFFD31",
+   "donde": "INSST-NTP293 pág. 6",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-B847A0CC",
+   "donde": "INSST-NTP294 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-180088D2",
+   "donde": "INSST-NTP294 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-BBBED8E1",
+   "donde": "INSST-NTP294 pág. 1",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-795BFBF5",
+   "donde": "INSST-NTP294 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-CB3BF8A4",
+   "donde": "INSST-NTP294 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-89117CA5",
+   "donde": "INSST-NTP294 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-9742C360",
+   "donde": "INSST-NTP294 pág. 2",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-10F3A022",
+   "donde": "INSST-NTP294 pág. 3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-DF516AF8",
+   "donde": "INSST-NTP294 pág. 3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-6B451CD0",
+   "donde": "INSST-NTP294 pág. 3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-B66C8139",
+   "donde": "INSST-NTP294 pág. 3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-837814A1",
+   "donde": "INSST-NTP294 pág. 3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-AF6900E3",
+   "donde": "INSST-NTP294 pág. 3",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-7F2545AE",
+   "donde": "INSST-NTP294 pág. 4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-42C443CE",
+   "donde": "INSST-NTP294 pág. 4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-63F9A464",
+   "donde": "INSST-NTP294 pág. 4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-A1B31E36",
+   "donde": "INSST-NTP294 pág. 4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-7B4DB24E",
+   "donde": "INSST-NTP294 pág. 4",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-B96B859E",
+   "donde": "INSST-OIT-CAP41 pág. 7",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-159D4531",
+   "donde": "INSST-OIT-CAP41 pág. 7",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-469EA541",
+   "donde": "BOE-A-2017-8755#ar-38",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-6D39DE59",
+   "donde": "BOE-A-2017-8755#ar-38",
+   "literal": true,
+   "repite_respuesta_de": null
+  },
+  {
+   "id": "CPEI-T25-OF-D8A8B3A8",
+   "donde": "BOE-A-2017-8755#ar-38",
+   "literal": true,
+   "repite_respuesta_de": null
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "id": "MITECO-STOP-S10",
+ "titulo": "CLIF, ficha STOP «Situación de riesgo nº 10: realizar un ataque a la cabeza del incendio» (MITECO)",
+ "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/incendios-forestales/STOP_10%C2%AA_SITUACION_RIESGO_tcm30-137556.pdf",
+ "archivo": "documento.pdf",
+ "paginas": 1,
+ "nota_paginas": "Se cita la página N del PDF (#page=N).",
+ "pdf_creado": "Mon Sep 29 10:23:06 2014 CEST",
+ "descargado": "2026-11-08T17:55:00+01:00",
+ "sha256_pdf": "2808056d8fce7fef1f20decae154bafce2df4b0d59637beccc6aab3940abedcb",
+ "origen": "Página de origen: https://www.miteco.gob.es/es/biodiversidad/temas/incendios-forestales/seguridad/una_parada_por_la_seguridad.html",
+ "uso": "fichas del Tema 20, lote 02 (feat/t20-forestales, 08/11/2026)."
+}

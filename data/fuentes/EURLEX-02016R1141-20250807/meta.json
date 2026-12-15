@@ -1,0 +1,18 @@
+{
+ "id": "EURLEX-02016R1141-20250807",
+ "titulo": "Reglamento de Ejecución (UE) 2016/1141 de la Comisión, de 13 de julio de 2016, por el que se adopta una lista de especies exóticas invasoras preocupantes para la Unión de conformidad con el Reglamento (UE) n.º 1143/2014 (texto consolidado de EUR-Lex 02016R1141-20250807, versión vigente: es la última consolidación publicada el 08/11/2026)",
+ "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R1141-20250807",
+ "versiones_consolidadas": [
+  "20170802",
+  "20190815",
+  "20220802",
+  "20240802",
+  "20250807"
+ ],
+ "descargado": "2026-11-08T19:55:00+01:00",
+ "sha256_html": "2e751cca1d353e795b55aa1775fcc3fecef3f590f2a5eef18f02dfb8af592480",
+ "texto": "texto.txt (texto del HTML de EUR-Lex sin etiquetas, entidades decodificadas y espacios normalizados)",
+ "sha256_texto": "23ee6c80d6567446decb45ffa35e8923c3dac3ebb7d53c86c88bf153bc32d1b3",
+ "aviso": "Los textos consolidados de EUR-Lex son instrumentos de documentación sin efecto jurídico; la versión auténtica es la del DOUE. Reutilización autorizada (Decisión 2011/833/UE).",
+ "uso": "fichas del Tema 24, lote 02 (feat/t24-velutina, 08/11/2026)"
+}

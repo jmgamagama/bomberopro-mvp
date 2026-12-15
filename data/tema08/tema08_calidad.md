@@ -18,6 +18,7 @@
 - Límites/rango de inflamabilidad, punto de inflamación, explosiones: cubierto
 - Clasificación por naturaleza del combustible: cubierto
 - Clasificación por dimensiones, forma y lugar de desarrollo: PENDIENTE: sin texto oficial localizado
+- 08/11/2026 (lote 02, feat/t8-fuego-lote02): cubierto en parte para los incendios forestales (Ley 43/2003 de Montes art. 6.k; manual del MITECO: clases por estrato —superficie, copas, subsuelo—, partes del incendio y conato < 1 ha). Sigue sin texto oficial la clasificación general por dimensiones, forma y lugar (interior/exterior, etc.). Ver docs/REVISION_T8_FUEGO_LOTE02_2026-11-08.md.
 
 ## Comprobación automática
 

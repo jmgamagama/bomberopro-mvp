@@ -18,7 +18,9 @@ import {
 } from './recallRegistry';
 import { setRevisionViewer } from '../utils/revisionAccess';
 
-const LOTE = 'tema36-lote01';
+// Único mazo pendiente con fichas sueltas desde el 08/11/2026 (feat/mazos-cotejados): tema25-lote02 (67 de 68; sigue oculta 5C738625).
+// Antes este test usaba tema36-lote01, que pasa a «revisado».
+const LOTE = 'tema25-lote02';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -73,6 +75,7 @@ describe('fichas revisadas sueltas', () => {
 
 // T36 (01/11/2026): cada ficha de los lotes 01 a 08 está revisada o retirada con motivo; no queda ninguna «sin verificar».
 // Cotejo en directo: scripts/verificar-t36-fuentes.py (INE tabla 2859 e IGN, WFS de Unidades Administrativas).
+// 08/11/2026 (feat/mazos-cotejados): los 8 lotes pasan a «revisado»; las cotejadas se ven y las retiradas siguen ocultas.
 describe('Tema 36: ninguna ficha queda pendiente de verificar', () => {
   const VISIBLES: Record<string, number> = {
     'tema36-lote01': 56, 'tema36-lote02': 40, 'tema36-lote03': 40, 'tema36-lote04': 39,
@@ -80,18 +83,21 @@ describe('Tema 36: ninguna ficha queda pendiente de verificar', () => {
   };
   const FICHA_META = 'CPEI-T36-S03-887722957A';
 
-  it('cada ficha está revisada o fuera del epígrafe, y las cifras por lote no cambian sin querer', async () => {
+  it('los 8 lotes están revisados: el alumno ve las cotejadas y no las fuera del epígrafe; las cifras no cambian sin querer', async () => {
     let visibles = 0;
     let total = 0;
     for (const [deck, esperadas] of Object.entries(VISIBLES)) {
+      expect(getRecallDeck(deck).revision, deck).toBe('revisado');
+      expect(REVIEWED_CARDS_IN_PENDING_DECKS[deck], deck).toBeUndefined();
       const raw = await loadRawRecallDeckCards(deck);
       total += raw.length;
-      for (const c of raw) {
-        const revisada = isCardReviewedInPendingDeck(deck, c.id);
-        const retirada = isCardOutOfSyllabus(c.id);
-        expect(revisada !== retirada, `${deck} ${c.id}`).toBe(true);
-      }
-      expect(reviewedCardCount(deck), deck).toBe(esperadas);
+      const vistas = await loadRecallDeckCards(deck);
+      expect(vistas.some((c) => isCardOutOfSyllabus(c.id)), deck).toBe(false);
+      expect(vistas, deck).toHaveLength(esperadas);
+      expect(raw.length - vistas.length, deck).toBe(raw.filter((c) => isCardOutOfSyllabus(c.id)).length);
+      const publicado = REVIEWED_RECALL_DECKS.find((d) => d.id === deck);
+      expect(publicado, deck).toMatchObject({ revision: 'revisado', count: esperadas });
+      expect(publicado?.parcial, deck).toBeUndefined();
       visibles += esperadas;
     }
     expect(total).toBe(531);

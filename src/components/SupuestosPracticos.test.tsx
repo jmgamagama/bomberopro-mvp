@@ -3,6 +3,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PROCEDENCIA_SUPUESTOS } from '../data/derechosFuentes';
+import {  } from '../data/derechosFuentes';
 import '../test/setup';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +17,9 @@ import { completeOnboarding } from '../utils/onboarding';
 beforeEach(() => window.localStorage.clear());
 afterEach(() => vi.unstubAllEnvs());
 
+// PR #338: los tests del alumno cambian solos cuando José acredite la procedencia de los 10 casos.
+const PROCEDENCIA_PENDIENTE = Object.values(PROCEDENCIA_SUPUESTOS).some((e) => e !== 'acreditada');
+
 describe('SupuestosPracticos', () => {
   it('resuelve un supuesto, corrige en local y muestra resultado, pasos y fuente', async () => {
     vi.stubEnv('VITE_FEATURE_REVISION_ADMIN', 'true');
@@ -23,7 +28,7 @@ describe('SupuestosPracticos', () => {
     const s = SUPUESTOS.find((x) => x.id === 'supuesto-t33-agua-01')!;
     const abrir = await screen.findByRole('button', { name: new RegExp(s.titulo) });
     await waitFor(() => expect(abrir).toBeEnabled());
-    expect(abrir).toHaveTextContent('Pendiente de revisión');
+    expect(abrir).not.toHaveTextContent('Pendiente de revisión');
     await user.click(abrir);
     expect(screen.getByRole('heading', { name: s.titulo })).toBeInTheDocument();
 
@@ -52,23 +57,65 @@ describe('SupuestosPracticos', () => {
     expect(await screen.findByText(/último: 7\/8/)).toBeInTheDocument();
   });
 
-  it('sin supuestos visibles (alumno) muestra un aviso y no lista nada', () => {
+  // PR #338 (14/12/2026): los 10 casos siguen cotejados («revisado»), pero sin revisión humana acreditada de su
+  // procedencia (derechosFuentes.ts, PROCEDENCIA_SUPUESTOS) el alumno no los ve; el build de revisión sí.
+  it.skipIf(!PROCEDENCIA_PENDIENTE)('sin procedencia acreditada (#338) el alumno no ve supuestos: aviso y nada en la lista', () => {
     render(<SupuestosPracticos onNavigateHome={() => {}} />);
     expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Lista de supuestos' })).toBeNull();
   });
+
+  it.skipIf(PROCEDENCIA_PENDIENTE)('con la procedencia acreditada, el alumno ve los 10 supuestos de los lotes 1 y 2 y no el aviso de vacíos', async () => {
+    render(<SupuestosPracticos onNavigateHome={() => {}} />);
+    const lista = await screen.findByRole('list', { name: 'Lista de supuestos' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(10);
+    const esperados: [RegExp, number][] = [
+      [/Colisión de un turismo eléctrico/, 7],
+      [/Humo en la escalera/, 9],
+      [/BIE e hidrante/, 8],
+      [/Aljibe enterrado/, 6],
+      [/Gato hidráulico/, 6],
+      [/Cisterna nodriza/, 5],
+      [/Red de agua/, 7],
+      [/Fuga en una cuba/, 5],
+      [/Llenado del depósito/, 6],
+      [/Izado de material/, 6],
+    ];
+    for (const [nombre, n] of esperados) expect(within(lista).getByRole('button', { name: nombre })).toHaveTextContent(`${n} preguntas`);
+    expect(screen.queryByText('Todavía no hay supuestos publicados.')).toBeNull();
+    expect(screen.queryByText('Pendiente de revisión')).toBeNull();
+  });
 });
 
 describe('entrada en el menú', () => {
-  it('el alumno no ve «Supuestos» ni «Casos» (todos pendientes)', async () => {
+  it.skipIf(!PROCEDENCIA_PENDIENTE)('sin procedencia acreditada (#338) el alumno no ve «Casos prácticos»', async () => {
     completeOnboarding('skipped');
+    render(<App />);
+    await screen.findAllByRole('button', { name: 'Temas' });
+    const movil = screen.getByRole('navigation', { name: 'Navegación móvil' });
+    await userEvent.setup().click(within(movil).getByRole('button', { name: 'Más' }));
+    expect(screen.queryByRole('button', { name: /Casos prácticos/ })).toBeNull();
+  });
+
+  it.skipIf(PROCEDENCIA_PENDIENTE)('con la procedencia acreditada, el alumno ve «Casos prácticos» y abre los 10 supuestos de los lotes 1 y 2', async () => {
+    completeOnboarding('skipped');
+    const user = userEvent.setup();
     render(<App />);
     await screen.findAllByRole('button', { name: 'Temas' });
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getAllByRole('button')).toHaveLength(5);
     const movil = screen.getByRole('navigation', { name: 'Navegación móvil' });
     expect(within(movil).getAllByRole('button')).toHaveLength(5);
-    await userEvent.setup().click(within(movil).getByRole('button', { name: 'Más' }));
-    expect(screen.queryByRole('button', { name: /Casos prácticos/ })).toBeNull();
+    await user.click(within(movil).getByRole('button', { name: 'Más' }));
+    await user.click(screen.getByRole('button', { name: /Casos prácticos/ }));
+    expect(await screen.findByRole('heading', { name: 'Supuestos prácticos' })).toBeInTheDocument();
+    const lista = screen.getByRole('list', { name: 'Lista de supuestos' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(10);
+    expect(within(lista).getByRole('button', { name: /Colisión de un turismo eléctrico/ })).toBeInTheDocument();
+    expect(within(lista).getByRole('button', { name: /Humo en la escalera/ })).toBeInTheDocument();
+    expect(within(lista).getByRole('button', { name: /BIE e hidrante/ })).toBeInTheDocument();
+    expect(within(lista).getByRole('button', { name: /Aljibe enterrado/ })).toBeInTheDocument();
+    expect(within(lista).getByRole('button', { name: /Izado de material/ })).toBeInTheDocument();
+    expect(document.title).toBe('Supuestos prácticos | BomberoPro');
   });
 
   it('el build de revisión muestra la entrada en escritorio y móvil y abre la pantalla', async () => {
@@ -102,6 +149,7 @@ describe('Mis supuestos (privado)', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Mis supuestos (privado)' })).toBeInTheDocument();
     expect(screen.getByText(/Material personal que no se comparte/)).toBeInTheDocument();
+    // #338: sin procedencia acreditada no hay supuestos publicados para el alumno (solo los suyos privados).
     expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getAllByRole('button')).toHaveLength(5);
 
