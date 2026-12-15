@@ -11,7 +11,7 @@ import {
 import RecallGradeButtons from './RecallGradeButtons';
 import RecallStats from './RecallStats';
 import { localDayNumber } from '../utils/localDate';
-import { getCardSrs, loadSrs, RecallSaveError, recordRecallGrade, type RecallGrade, type SrsStore } from '../utils/recallSrs';
+import { GRADE_AGAIN, getCardSrs, loadSrs, RecallSaveError, recordRecallGrade, type RecallGrade, type SrsStore } from '../utils/recallSrs';
 import type { RecallCard } from '../data/recallCards';
 import { getAccessibleDecks, canAccessTopic, getVisibleBloques, getVisibleTopic, getVisibleTopics } from '../data/recallRegistry';
 import { getPreferredDeckId, setPreferredDeckId } from '../utils/studyPreferences';
@@ -132,6 +132,15 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   );
   const mix = useMemo(() => summarizeSession(session, srsSnapshot), [session, srsSnapshot]);
   const loading = pool === null;
+  const waitingUntilTomorrow = !loadError && !firstRecall && session.length === 0 &&
+    pool !== null && pool.length > 0 && pool.every((card) => {
+      const state = getCardSrs(srsSnapshot, card.deckId, card.id);
+      return state?.lastGrade === GRADE_AGAIN && state.due === today + 1;
+    });
+  const emptyMessage = waitingUntilTomorrow
+    ? 'Las fichas que has fallado vuelven mañana. Vuelve a abrir la sesión entonces.'
+    : 'No hay fichas disponibles para la sesión de hoy.';
+  const loadFailure = 'No se han podido cargar las fichas. Comprueba la conexión y vuelve a intentarlo.';
 
   const changePreferredDeck = (id: string) => {
     const next = id === 'todos' ? null : id;
@@ -295,8 +304,11 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             )}
             {loadError && (
               <p role="alert" className="mx-auto max-w-md text-xs text-red-700">
-                No se han podido cargar las fichas. Comprueba la conexión y vuelve a intentarlo.
+                {loadFailure}
               </p>
+            )}
+            {!loading && !loadError && session.length === 0 && (
+              <p role="status" className="mx-auto max-w-md text-sm text-slate-700">{emptyMessage}</p>
             )}
             {sessionTopics.length > 0 && (
               <p className="mx-auto max-w-md text-xs text-slate-500" id="daily-session-decks">
@@ -373,8 +385,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       )}
 
       {phase === 'study' && !loading && !current && (
-        <section role="status" className="space-y-3 rounded-2xl border border-slate-100 bg-white p-6 text-center text-sm text-slate-600 shadow-sm">
-          <p>No hay fichas disponibles para la sesión de hoy.</p>
+        <section role={loadError ? 'alert' : 'status'} className="space-y-3 rounded-2xl border border-slate-100 bg-white p-6 text-center text-sm text-slate-600 shadow-sm">
+          <p>{loadError ? loadFailure : emptyMessage}</p>
           <button type="button" onClick={onNavigateHome} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2 font-semibold text-slate-700">
             Volver al inicio
           </button>
