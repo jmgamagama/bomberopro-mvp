@@ -160,7 +160,7 @@ export function pickDailyRecallSession(
   // quien lo falla todo veía siempre las mismas fichas y nunca entraba nada nuevo. En ese caso se
   // reserva una parte para fichas nuevas (si las hay). Fuera de ese caso, nada cambia.
   const stuckNew =
-    !options.finalStretch && tiers.failed.length >= total && tiers.new.length > 0
+    total > 1 && !options.finalStretch && tiers.failed.length >= total && tiers.new.length > 0
       ? Math.min(tiers.new.length, Math.max(1, Math.round(total * STUCK_NEW_SHARE)))
       : 0;
   // Vencidas y fallidas: si no caben todas, el tema prioritario se queda con ≈60 % (como las nuevas).
