@@ -3,7 +3,7 @@ import { CalendarCheck, ListChecks, Play } from 'lucide-react';
 import { resumenSesionHoy, textoSesionHoy, type SesionHoyResumen } from '../utils/sesionHoy';
 import { loadRecallPoolForPlan } from '../data/recallCards';
 import { loadSrs } from '../utils/recallSrs';
-import { planHoyDelDispositivo } from '../utils/planHoy';
+import { planDesdeInicio } from '../utils/planHoy';
 import { frasePlan, type PlanDiario } from '../utils/planDiario';
 import { textoRacha } from '../utils/racha';
 
@@ -34,7 +34,7 @@ export default function SesionHoyCard({ onOpen, preguntasPendientes = 0, onOpenP
     if (planProp !== undefined || r.hechaHoy) return;
     let alive = true;
     loadRecallPoolForPlan().then(
-      (pool) => alive && setPlan(planHoyDelDispositivo(pool, { size: r.tamanoSesion, srs: loadSrs(), preguntasPendientes })),
+      (pool) => alive && setPlan(planDesdeInicio(pool, r.tamanoSesion, loadSrs(), preguntasPendientes)),
       () => undefined,
     );
     return () => { alive = false; };
@@ -44,7 +44,7 @@ export default function SesionHoyCard({ onOpen, preguntasPendientes = 0, onOpenP
   const texto = frase ? `${frase.charAt(0).toUpperCase()}${frase.slice(1)}` : t.frase;
   const racha = !r.hechaHoy && r.racha > 0 ? ` Llevas ${textoRacha(r.racha)}: haz la de hoy para que siga.` : '';
   const conFichas = !r.hechaHoy && (plan ? plan.cards.length > 0 : true);
-  const boton = r.hechaHoy ? t.boton : plan ? 'Empezar mi plan de hoy' : t.boton;
+  const boton = r.hechaHoy ? t.boton : plan && 'retomar' in plan && plan.retomar ? 'Retomar mi plan de hoy' : plan ? 'Empezar mi plan de hoy' : t.boton;
   return (
     <section aria-labelledby="sesion-hoy-title" id="sesion-hoy" className="mb-4 space-y-3 rounded-2xl border-2 border-[#1E3A5F] bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-start gap-3">
