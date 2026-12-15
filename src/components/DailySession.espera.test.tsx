@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../test/setup';
 import DailySession from './DailySession';
@@ -48,4 +48,49 @@ it('un fallo de carga en acceso directo no se confunde con un descanso', async (
   render(<DailySession {...props} autoStart />);
   await screen.findByText(/No se han podido cargar las fichas/);
   expect(screen.queryByText(/vuelven mañana/)).toBeNull();
+});
+
+it('retoma solo lo pendiente del invitado y descarta la cola al terminar', async () => {
+  const other = { ...card, id: 'otra', prompt: 'Otra ficticia' };
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, other]);
+  const grade = () => {
+    fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+    fireEvent.click(document.querySelector('#btn-grade-2')!);
+  };
+  const initial = render(<DailySession {...props} autoStart />);
+  const first = (await screen.findByText(/ficticia/i)).textContent;
+  grade();
+  initial.unmount();
+  setLocalDataOwner('prueba');
+  const separate = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 2');
+  separate.unmount();
+  setLocalDataOwner(null);
+  const resumed = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 1');
+  expect(screen.getByText(/ficticia/i).textContent).not.toBe(first);
+  grade();
+  resumed.unmount();
+  render(<DailySession {...props} />);
+  await screen.findByRole('button', { name: /Empezar sesión de recuerdo/ });
+  await screen.findByText('2', { selector: '#daily-session-count' });
+});
+
+it('descarta fichas retiradas y no arrastra la selección al día siguiente', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 15, 12));
+  const pool = [card, { ...card, id: 'otra', prompt: 'Otra ficticia' }];
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue(pool);
+  const initial = render(<DailySession {...props} autoStart />);
+  const first = (await screen.findByText(/ficticia/i)).textContent;
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  initial.unmount();
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValueOnce(pool.filter(c => c.prompt === first));
+  const reduced = render(<DailySession {...props} autoStart />);
+  await screen.findByText(first!);
+  reduced.unmount();
+  vi.setSystemTime(new Date(2026, 11, 16, 12));
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 2');
 });
