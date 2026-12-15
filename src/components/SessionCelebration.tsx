@@ -101,8 +101,10 @@ export default function SessionCelebration({ titulo, mensaje, stats, streak, dem
 }
 
 /** Fin de la sesión de entrenamiento (pantalla «Entrenar» de App). */
-export function TrainCelebration({ answered, correct, total, isDemoMode, loggedIn, onSignup, onHome }: {
+export function TrainCelebration({ answered, correct, total, isDemoMode, loggedIn, onSignup, onHome, returnLabel = 'Volver al inicio' }: {
   answered: number; correct: number; total: number; isDemoMode: boolean; loggedIn: boolean; onSignup: () => void; onHome: () => void;
+  /** El repaso de errores vuelve a su lista para mostrar solo los que sigan pendientes. */
+  returnLabel?: string;
 }) {
   const streak = useStudyStreak(loggedIn && !isDemoMode, answered);
   const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
@@ -118,7 +120,7 @@ export function TrainCelebration({ answered, correct, total, isDemoMode, loggedI
       streak={streak}
       demo={isDemoMode && !loggedIn}
       onSignup={onSignup}
-      primary={{ label: 'Volver al inicio', onClick: onHome }}
+      primary={{ label: returnLabel, onClick: onHome }}
     />
   );
 }
