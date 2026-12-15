@@ -101,3 +101,47 @@ it('descarta fichas retiradas y no arrastra la selección al día siguiente', as
   render(<DailySession {...props} autoStart />);
   await screen.findByText('Recuerdo · 1 / 2');
 });
+
+it('reinicia el desglose si todas las fichas pendientes han sido retiradas', async () => {
+  const other = { ...card, id: 'otra', prompt: 'Otra ficticia' };
+  const replacement = { ...card, id: 'nueva', prompt: 'Nueva ficticia' };
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, other]);
+  const initial = render(<DailySession {...props} autoStart />);
+  await screen.findByText(/ficticia/i);
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  initial.unmount();
+
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValueOnce([replacement]);
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 1');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-0')!);
+  await screen.findByText('Has repasado 1 fichas de recuerdo.');
+  expect(document.querySelector('#daily-session-grades')).toHaveTextContent('No la sabías: 1');
+  expect(document.querySelector('#daily-session-grades')).toHaveTextContent('La sabías: 0');
+});
+
+it('reinicia el desglose si cambia la duración antes de empezar', async () => {
+  const other = { ...card, id: 'otra', prompt: 'Otra ficticia' };
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, other]);
+  const initial = render(<DailySession {...props} autoStart />);
+  await screen.findByText(/ficticia/i);
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  initial.unmount();
+
+  const resumed = render(<DailySession {...props} />);
+  await screen.findByRole('button', { name: /Retomar sesión de recuerdo/ });
+  fireEvent.click(screen.getByRole('radio', { name: '10 min' }));
+  fireEvent.click(screen.getByRole('button', { name: /Empezar sesión de recuerdo/ }));
+  await screen.findByText('Recuerdo · 1 / 2');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-0')!);
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-0')!);
+  await screen.findByText('Has repasado 2 fichas de recuerdo.');
+  expect(document.querySelector('#daily-session-grades')).toHaveTextContent('No la sabías: 2');
+  expect(document.querySelector('#daily-session-grades')).toHaveTextContent('La sabías: 0');
+  resumed.unmount();
+});
