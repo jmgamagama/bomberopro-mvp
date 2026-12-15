@@ -48,25 +48,41 @@ export function planHoyDelDispositivo(
 export const pendingKey = 'dailyRecallPending_v1';
 export const cardKey = (card: RecallCard) => JSON.stringify([card.deckId, card.id]);
 
-export function restorePending(raw: string | null, pool: readonly RecallCard[], context: string, limit: number, srs: SrsStore, day: number) {
-  if (!raw) return [];
+export type PendingGrades = [number, number, number];
+export interface PendingRecallState {
+  cards: RecallCard[];
+  grades: PendingGrades;
+  total: number;
+}
+
+export function restorePendingState(raw: string | null, pool: readonly RecallCard[], context: string, limit: number, srs: SrsStore, day: number): PendingRecallState | null {
+  if (!raw) return null;
   try {
     const saved = JSON.parse(raw);
-    if (saved?.context !== context || !Array.isArray(saved.keys) || saved.keys.length > limit) return [];
+    if (saved?.context !== context || !Array.isArray(saved.keys) || saved.keys.length > limit) return null;
+    const validGrades = Array.isArray(saved.grades) && saved.grades.length === 3 &&
+      saved.grades.every((n: unknown) => Number.isInteger(n) && (n as number) >= 0);
+    const grades: PendingGrades = validGrades ? saved.grades : [0, 0, 0];
+    const completed = grades[0] + grades[1] + grades[2];
+    if (completed + saved.keys.length > limit) return null;
     const available = new Map(pool.map(card => [cardKey(card), card]));
-    const remaining: RecallCard[] = [];
+    const cards: RecallCard[] = [];
     for (const key of saved.keys) {
       const card = available.get(key);
       if (!card?.deckId) continue;
       available.delete(key);
       const state = getCardSrs(srs, card.deckId, card.id);
       if (state?.lastGrade === GRADE_AGAIN && state.due === day + 1) continue;
-      remaining.push(card);
+      cards.push(card);
     }
-    return remaining;
+    return { cards, grades, total: completed + cards.length };
   } catch {
-    return [];
+    return null;
   }
+}
+
+export function restorePending(raw: string | null, pool: readonly RecallCard[], context: string, limit: number, srs: SrsStore, day: number) {
+  return restorePendingState(raw, pool, context, limit, srs, day)?.cards ?? [];
 }
 
 export function pendingContext(day: number, plan: ReturnType<typeof getPlan>, topic: string | null, minutes: number | null, examDate: string | null) {
