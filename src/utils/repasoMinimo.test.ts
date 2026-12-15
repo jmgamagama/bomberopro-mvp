@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { pickDailyRecallSession } from './dailySession';
 import { localDayNumber } from './localDate';
 import { learningState } from './recallLearning';
-import { GRADE_AGAIN, GRADE_GOOD, GRADE_HARD, scheduleReview } from './recallSrs';
+import { GRADE_AGAIN, GRADE_GOOD, GRADE_HARD, isMastered, scheduleReview } from './recallSrs';
 
 it('una única plaza conserva la fallida vencida y respeta el día de espera', () => {
   const date = new Date(2026, 11, 15, 12);
@@ -21,4 +21,18 @@ it('dos respuestas dudosas dejan la ficha en progreso sin modificar el intervalo
   expect(learningState(second)).toBe('EN_PROGRESO');
   expect(second.interval).toBe(2);
   expect(learningState(scheduleReview(second, GRADE_GOOD, second.due))).toBe('CONSOLIDADO');
+});
+
+it('una duda en una ficha madura retira el dominio sin reiniciar su calendario', () => {
+  const first = scheduleReview(undefined, GRADE_GOOD, 100);
+  const second = scheduleReview(first, GRADE_GOOD, first.due);
+  const mature = scheduleReview(second, GRADE_GOOD, second.due);
+  expect(isMastered(mature)).toBe(true);
+  for (const day of [mature.due - 1, mature.due]) {
+    const hard = scheduleReview(mature, GRADE_HARD, day);
+    expect(learningState(hard)).toBe('EN_PROGRESO');
+    expect(isMastered(hard)).toBe(false);
+    expect(hard.interval >= mature.interval).toBe(true);
+    expect(isMastered(scheduleReview(hard, GRADE_GOOD, hard.due))).toBe(true);
+  }
 });
