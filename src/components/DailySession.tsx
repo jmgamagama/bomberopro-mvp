@@ -1,3 +1,4 @@
+import { getLocalDataOwner, readOwned, writeOwned } from '../utils/localOwner';
 import GuestSignupPrompt from './GuestSignupPrompt';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AvisoGuardadoFichas from './AvisoGuardadoFichas';
@@ -61,6 +62,30 @@ interface DailySessionProps {
 
 type Phase = 'intro' | 'study' | 'done' | 'stats';
 
+const pendingKey = 'dailyRecallPending_v1';
+const cardKey = (card: RecallCard) => JSON.stringify([card.deckId, card.id]);
+
+function restorePending(raw: string | null, pool: RecallCard[], context: string, limit: number, srs: SrsStore, day: number) {
+  if (!raw) return [];
+  try {
+    const saved = JSON.parse(raw);
+    if (saved?.context !== context || !Array.isArray(saved.keys) || saved.keys.length > limit) return [];
+    const available = new Map(pool.map(card => [cardKey(card), card]));
+    const remaining: RecallCard[] = [];
+    for (const key of saved.keys) {
+      const card = available.get(key);
+      if (!card?.deckId) continue;
+      available.delete(key);
+      const state = getCardSrs(srs, card.deckId, card.id);
+      if (state?.lastGrade === GRADE_AGAIN && state.due === day + 1) continue;
+      remaining.push(card);
+    }
+    return remaining;
+  } catch {
+    return [];
+  }
+}
+
 export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoStart = false, firstRecall = false, onOpenPlanes, demo = true, onGuestSignup, onTryExam }: DailySessionProps) {
   const plan = getPlan();
   const planesOn = limitesPorPlanActivos();
@@ -119,16 +144,25 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const preferredTopicRaw = preferredDeckId ? getVisibleTopic(preferredDeckId) : undefined;
   const preferredTopic = preferredTopicRaw && canAccessTopic(preferredTopicRaw, plan) ? preferredTopicRaw : undefined;
   const effectivePreferred = preferredTopic?.id ?? null;
+  // Mantener estable la cola durante el estudio, incluso al cruzar medianoche.
+  const [opening] = useState(() => ({
+    day: localDayNumber(), owner: getLocalDataOwner(), raw: firstRecall ? null : readOwned(pendingKey),
+  }));
+  const context = JSON.stringify([opening.day, plan, effectivePreferred, minutes, examDate]);
+  const pending = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
+    ? restorePending(opening.raw, pool, context, sessionSize, srsSnapshot, opening.day)
+    : [], [context, firstRecall, opening, pool, sessionSize, srsSnapshot]);
   // Misma selección que «Tu plan de hoy» del Inicio (src/utils/planHoy.ts): prioridades de mañana,
   // tema con más fallos recientes si no se eligió uno, y el reparto de pickDailyRecallSession.
   const session = useMemo(
     () => {
       if (!pool) return [];
       if (firstRecall) return pool.slice(0, 5);
+      if (pending.length) return pending;
       return planHoyDelDispositivo(pool, { size: sessionSize, srs: srsSnapshot, preferredDeckId: effectivePreferred }).cards;
     },
     // finalStretch se lee dentro; se mantiene como dependencia para recalcular si cambia la fecha.
-    [effectivePreferred, finalStretch, firstRecall, pool, sessionSize, srsSnapshot],
+    [pending, effectivePreferred, finalStretch, firstRecall, pool, sessionSize, srsSnapshot],
   );
   const mix = useMemo(() => summarizeSession(session, srsSnapshot), [session, srsSnapshot]);
   const loading = pool === null;
@@ -185,6 +219,15 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         setFailedGrade(grade);
         setSaveErrorMessage(err.message);
         return;
+      }
+      if (!firstRecall && opening.owner === getLocalDataOwner()) {
+        const keys = session.slice(index + 1).map(cardKey);
+        try {
+          writeOwned(pendingKey, keys.length ? JSON.stringify({ context, keys }) : null);
+        } catch {
+          // La nota ya se guardó. No repetirla si falla la escritura auxiliar.
+          try { writeOwned(pendingKey, null); } catch { /* almacenamiento inaccesible */ }
+        }
       }
       setLiveSrs(loadSrs());
     }
@@ -349,7 +392,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             className="mx-auto flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-8 py-4 font-bold text-white shadow-md transition hover:bg-indigo-700 disabled:bg-slate-300 sm:w-auto"
           >
             <Play className="h-5 w-5 fill-current" aria-hidden="true" />
-            Empezar sesión de recuerdo
+            {pending.length ? 'Retomar sesión de recuerdo' : 'Empezar sesión de recuerdo'}
           </button>
 
           <button
@@ -531,3 +574,4 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     </div>
   );
 }
+
