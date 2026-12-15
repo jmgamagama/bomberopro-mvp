@@ -75,6 +75,10 @@ export function restorePendingState(raw: string | null, pool: readonly RecallCar
       if (state?.lastGrade === GRADE_AGAIN && state.due === day + 1) continue;
       cards.push(card);
     }
+    // Si todas las pendientes han desaparecido o ya no son elegibles, el
+    // checkpoint deja de representar una sesión reanudable. La nueva tanda
+    // debe empezar también con un desglose nuevo.
+    if (cards.length === 0) return null;
     return { cards, grades, total: completed + cards.length };
   } catch {
     return null;
