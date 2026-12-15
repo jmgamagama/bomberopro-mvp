@@ -1173,7 +1173,8 @@ export default function App() {
             isDemoMode={isDemoMode}
             loggedIn={!!session?.user?.id}
             onSignup={handleDemoSignup}
-            onHome={() => handleNavigate('dashboard')}
+            onHome={() => handleNavigate(trainingFromFixedPool.current ? 'errors' : 'dashboard')}
+            returnLabel={trainingFromFixedPool.current ? 'Ver errores pendientes' : undefined}
           />
         )}
 
