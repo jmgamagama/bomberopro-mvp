@@ -1,0 +1,70 @@
+name: Separation by source rights, student route (browser)
+
+# PR #338: comprueba en el cliente compilado, a 360x740 y sin servidor ni Supabase, que el alumno ve las fichas
+# esperadas (incluidas las candidatas nuevas) y ninguna retenida por derechos ni ningún supuesto pendiente,
+# tampoco en los archivos del precaché del service worker. No es aceptación contra staging ni producción.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/separacion-derechos.yml'
+      - 'e2e/separacion-derechos-360.cjs'
+      - 'scripts/centinelas-derechos-338.ts'
+      - 'scripts/excluir-mazos-pendientes.ts'
+      - 'scripts/auditar-bundle-pendiente*.ts'
+      - 'src/data/**'
+      - 'src/components/Recall*.tsx'
+      - 'src/components/SupuestosPracticos.tsx'
+      - 'vite.config.ts'
+      - 'pwa.config.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:9
+      VITE_SUPABASE_ANON_KEY: fictional
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install isolated browser runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/separacion-derechos" --no-audit --no-fund playwright@1.62.1
+          node "$RUNNER_TEMP/separacion-derechos/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/separacion-derechos/node_modules" >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Gate on pending content in dist
+        run: npm run auditar:bundle-pendiente
+      - name: Expected student view (written outside the repository)
+        run: npx vite-node scripts/centinelas-derechos-338.ts "$RUNNER_TEMP/centinelas-338.json"
+      - name: Student route on the compiled client
+        shell: bash
+        run: |
+          mkdir -p browser-evidence
+          git rev-parse HEAD | tee browser-evidence/checkout.txt
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4325 --strictPort > browser-evidence/preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:4325/ > /dev/null; then ready=true; break; fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then cat browser-evidence/preview.log; exit 1; fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then cat browser-evidence/preview.log; exit 1; fi
+          SENTINELAS="$RUNNER_TEMP/centinelas-338.json" OUT=browser-evidence node e2e/separacion-derechos-360.cjs 2>&1 | tee browser-evidence/acceptance.log
+      - name: Preserve fictional browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: separacion-derechos-${{ github.run_id }}
+          path: browser-evidence/
+          if-no-files-found: ignore
+          retention-days: 7

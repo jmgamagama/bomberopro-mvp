@@ -8,7 +8,7 @@ acreditados por escrito, sin borrar ni mover ningún fichero de fichas ni de `da
   `src/data/derechosFuentes338.ts` (inventario generado: **solo ids**, ningún texto de ficha).
 - Efecto: `recallCardReview.ts` trata las fichas retenidas igual que las «fuera del epígrafe» (el alumno no las ve; el
   propietario y el admin de revisión, sí). `scripts/excluir-mazos-pendientes.ts` las quita del bundle de producción y
-  `npm run auditar:bundle-pendiente` comprueba que no aparecen en `dist/`.
+  `npm run auditar:bundle-pendiente` comprueba que no aparecen en `dist/`. Lo mismo para los supuestos pendientes (sección «Qué viaja en el artefacto»).
 - Para activar una familia cuando haya permiso: cambiar su `estado` a `'aceptado'` en `ESTADO_DERECHOS` y guardar el
   documento del permiso en `docs/legal/`. Los tests expresan las cifras como «total del cotejo − retenidas», así que
   vuelven solos al total. Para los supuestos: `PROCEDENCIA_SUPUESTOS[id] = 'acreditada'`.
@@ -127,10 +127,42 @@ cambiar main por la puerta de atrás. Si José quiere aplicar el mismo criterio 
   esos casos. `docs/PERMISOS_FUENTES.md` (18/10/2026) dice que son «originales» y que el material del CEP y del CPEI se
   usó solo como mapa de tipos de caso; el lote 2 se redactó a partir de la **lista de tipos de ejercicio** del material
   privado de un usuario (`docs/SUPUESTOS_PRACTICOS.md`).
-- **Decisión por defecto**: fuera de la vista del alumno (`PROCEDENCIA_SUPUESTOS`, todo «pendiente»). Siguen
-  «revisados» (cotejo) y los ve el build de revisión. Para publicarlos: que José (o quien designe) los revise y se anote.
+- **Decisión por defecto**: fuera de la vista del alumno **y fuera del artefacto de producción** (`PROCEDENCIA_SUPUESTOS`,
+  todo «pendiente»; ver «Qué viaja en el artefacto»). Siguen «revisados» (cotejo) y los ve el build de revisión. Para publicarlos: que José (o quien designe) los revise y se anote.
 - Mismo matiz de derechos: el caso del T21 se apoya en el manual DGT-APRAT y el del T32 en la Guía EPI y la NTP 787
   (INSST).
+
+## Qué viaja en el artefacto de producción (15/12/2026, respuesta a la revisión de Codex del 14/12)
+
+Antes del 15/12 los supuestos solo estaban **ocultos en la interfaz**: `loadSupuestos()` importaba el módulo completo y
+esos chunks iban en `dist/` y en el precaché de la PWA (el auditor nuevo lo reproduce: con el commit `7295752`
+detecta los 10 supuestos). Ahora la build los **quita**:
+
+| Contenido | Cómo se excluye de la build | Dónde se decide (reversible) |
+|---|---|---|
+| 556 fichas retenidas (INSST, CEIS, DGT) | `scripts/excluir-mazos-pendientes.ts`: sustituye el módulo del mazo por uno sin esas fichas (mazos enteros retenidos, vacíos) | `ESTADO_DERECHOS` en `derechosFuentes.ts` |
+| 10 supuestos (65 preguntas) | el mismo plugin recorre el árbol sintáctico de `supuestosData.ts`, `supuestosLote2.ts` y del índice de `supuestosRegistry.ts` y quita cada supuesto no revisado o con procedencia pendiente; los chunks quedan en ~75 bytes | `PROCEDENCIA_SUPUESTOS` en `derechosFuentes.ts` |
+
+- Los archivos de datos **no se tocan**: el plugin transforma el texto en memoria durante `vite build`. `vite dev`, Vitest y
+  la build de revisión interna (`VITE_INCLUDE_PENDING_DECKS=true`) siguen viendo todo.
+- Quedan en el bundle, sin texto de ficha: los ids retenidos (`derechosFuentes338.ts`, ~35 KB) y los ids de los supuestos en
+  `PROCEDENCIA_SUPUESTOS`. Los títulos de los supuestos ya **no** viajan (se quitan del índice).
+- **Gate** (`npm run auditar:bundle-pendiente`, ya en el CI de `quality-gate.yml` tras `npm run build`): falla si en cualquier
+  archivo de texto de `dist/` (JS, HTML, JSON, CSS, mapas, `sw.js`, manifiesto) aparece (a) una ficha pendiente o retenida
+  completa (id + concepto + respuesta) o (b) cualquier texto distintivo (≥ 30 caracteres: título, enunciado del caso y de cada
+  pregunta, explicación, pasos) de un supuesto pendiente, tal cual o escapado como cadena JSON. Las opciones de respuesta
+  cortas no cuentan porque pueden coincidir con fichas publicadas de la misma fuente. Además lee la lista de precaché de
+  `sw.js` y exige que cada archivo listado exista en `dist/` y por tanto haya sido revisado.
+- **Guarda de despliegue**: `scripts/check-deploy-env.mjs` (parte de `build:deploy`, el comando de Vercel) aborta si
+  `VITE_INCLUDE_PENDING_DECKS=true` llega con `VERCEL_ENV=production`. Esa bandera sigue siendo válida solo en un entorno
+  aislado de revisión; si se usa en un Preview, ese Preview queda tan expuesto como su protección de Vercel.
+- **E2E de la ruta del alumno** (`e2e/separacion-derechos-360.cjs`, workflow `separacion-derechos.yml`): build + `vite preview`
+  + Playwright a 360×740, sin servidor ni Supabase (todo lo externo se aborta). Recorre los 62 mazos visibles con
+  «Siguiente» y compara con la regla del alumno: 3.450 fichas, de ellas las 564 candidatas nuevas; ninguna de las 556
+  retenidas en pantalla; el menú no ofrece «Casos prácticos» y `#supuestos` no muestra nada; ningún texto retenido ni de
+  supuestos en los ~300 archivos descargados, incluidos los 136 del precaché.
+- Límites: acredita el cliente compilado local, **no** la disponibilidad real con servidor/sesión, ni los derechos, ni la
+  revisión humana de los supuestos o del T17. Los datos siguen en el repositorio público y en su historial.
 
 ## T17 (primeros auxilios, NTP 469/1997, 524/1999, 546/2000 y 568/2000): contraste con criterio vigente
 

@@ -25,6 +25,13 @@ export function validateDeploymentEnv(env, context = {}) {
     }
   }
 
+  // Una build con VITE_INCLUDE_PENDING_DECKS=true lleva fichas pendientes, fichas retenidas por derechos y supuestos sin
+  // acreditar (scripts/excluir-mazos-pendientes.ts): solo es válida en un entorno aislado de revisión, nunca en producción.
+  const incluyePendientes = String(env.VITE_INCLUDE_PENDING_DECKS ?? context.VITE_INCLUDE_PENDING_DECKS ?? '').toLowerCase() === 'true';
+  if (incluyePendientes && context.VERCEL_ENV === 'production') {
+    throw new Error('Despliegue detenido: VITE_INCLUDE_PENDING_DECKS=true incluiría material pendiente o retenido por derechos en producción.');
+  }
+
   let role;
   try { role = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role; } catch { /* Puede ser una clave publicable, no JWT. */ }
   if (key.startsWith('sb_secret_') || role === 'service_role') {

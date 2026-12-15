@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RECALL_DECKS } from '../src/data/recallRegistry';
-import { deckModulesFromRegistry, partialDeckModules, partialStubFor, pendingDeckModules, stubFor } from './excluir-mazos-pendientes';
+import { deckModulesFromRegistry, dropSupuestosFrom, partialDeckModules, partialStubFor, pendingDeckModules, stubFor, supuestosDelIndice, supuestosNoDistribuibles } from './excluir-mazos-pendientes';
+import { SUPUESTOS } from '../src/data/supuestos/supuestosData';
+import { SUPUESTOS_INDEX } from '../src/data/supuestos/supuestosRegistry';
 import { REVIEWED_CARDS_IN_PENDING_DECKS } from '../src/data/recallCardReview';
 
 const registry = readFileSync(new URL('../src/data/recallRegistry.ts', import.meta.url), 'utf8');
@@ -45,5 +47,41 @@ describe('excluir mazos pendientes del build', () => {
       expect(partial.has(m), m).toBe(false);
     }
     expect([...pending]).toEqual(['tema25Lote02Recall']);
+  });
+
+  describe('supuestos prácticos sin procedencia acreditada (PR #338, revisión de Codex del 14/12)', () => {
+    const supuestosRegistry = readFileSync(new URL('../src/data/supuestos/supuestosRegistry.ts', import.meta.url), 'utf8');
+    const dataSrc = readFileSync(new URL('../src/data/supuestos/supuestosData.ts', import.meta.url), 'utf8');
+    const lote2Src = readFileSync(new URL('../src/data/supuestos/supuestosLote2.ts', import.meta.url), 'utf8');
+
+    it('lee del índice los mismos 10 supuestos y los marca todos como no distribuibles', () => {
+      expect(supuestosDelIndice(supuestosRegistry).sort()).toEqual(SUPUESTOS_INDEX.map((s) => s.id).sort());
+      expect(supuestosNoDistribuibles(supuestosRegistry).size).toBe(10);
+    });
+    it('quita de los módulos de datos todos los supuestos pendientes y deja un módulo válido', () => {
+      const fuera = supuestosNoDistribuibles(supuestosRegistry);
+      for (const src of [dataSrc, lote2Src]) {
+        const { code, removed } = dropSupuestosFrom(src, fuera);
+        expect(removed.length).toBeGreaterThan(0);
+        for (const id of removed) expect(code).not.toContain(id);
+        // Ningún enunciado de caso ni de pregunta de un supuesto pendiente queda en el código.
+        for (const s of SUPUESTOS) { expect(code).not.toContain(s.enunciado); for (const p of s.preguntas) expect(code).not.toContain(p.enunciado); }
+        expect(code).toMatch(/export const SUPUESTOS(_LOTE[12])?\b/);
+      }
+      expect(dropSupuestosFrom(dataSrc, fuera).removed.length + dropSupuestosFrom(lote2Src, fuera).removed.length).toBe(10);
+    });
+    it('quita también las entradas del índice (títulos) y deja el índice como un array vacío válido', () => {
+      const { code, removed } = dropSupuestosFrom(supuestosRegistry, supuestosNoDistribuibles(supuestosRegistry));
+      expect(removed.length).toBe(10);
+      for (const s of SUPUESTOS_INDEX) expect(code).not.toContain(s.titulo);
+      expect(code).toMatch(/const RAW_INDEX[^=]*= \[\s*\];/);
+    });
+    it('es reversible: sin supuestos que quitar el código no cambia, y solo se quitan los indicados', () => {
+      expect(dropSupuestosFrom(dataSrc, new Set())).toEqual({ code: dataSrc, removed: [] });
+      const uno = dropSupuestosFrom(dataSrc, new Set(['supuesto-t33-agua-01']));
+      expect(uno.removed).toEqual(['supuesto-t33-agua-01']);
+      expect(uno.code).toContain('supuesto-t21-ve-01');
+      expect(uno.code).not.toContain('supuesto-t33-agua-01');
+    });
   });
 });

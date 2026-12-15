@@ -6,8 +6,10 @@
  * Un test comprueba que el índice coincide con el contenido.
  *
  * Revisión: cada supuesto se trata como un mazo más (`getDeckRevision(id)`), así que es
- * 'pendiente' mientras no figure en REVIEWED_DECKS y el alumno no lo ve. Es un filtro de
- * interfaz: el chunk con el contenido sigue en el build (docs/REVISION_MAZOS.md).
+ * 'pendiente' mientras no figure en REVIEWED_DECKS y el alumno no lo ve. Además del filtro de interfaz, la
+ * build de producción QUITA del artefacto los supuestos no revisados o con procedencia pendiente
+ * (derechosFuentes.ts): scripts/excluir-mazos-pendientes.ts los saca de supuestosData / supuestosLote2 y de este
+ * índice, y `npm run auditar:bundle-pendiente` falla si su texto reaparece en dist (precaché incluido).
  */
 import { getDeckRevision, type RecallRevision } from '../recallReview';
 import { canSeePendingDecks } from '../../utils/revisionAccess';
