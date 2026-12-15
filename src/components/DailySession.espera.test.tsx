@@ -75,6 +75,8 @@ it('retoma solo lo pendiente del invitado y descarta la cola al terminar', async
   await screen.findByText('Recuerdo · 1 / 1');
   expect(screen.getByText(/ficticia/i).textContent).not.toBe(first);
   grade();
+  await screen.findByText('Has repasado 2 fichas de recuerdo.');
+  expect(document.querySelector('#daily-session-grades')).toHaveTextContent('La sabías: 2');
   resumed.unmount();
   render(<DailySession {...props} />);
   await screen.findByRole('button', { name: /Empezar sesión de recuerdo/ });
