@@ -10,6 +10,8 @@ import { GRADE_AGAIN, recordRecallGrade } from '../utils/recallSrs';
 import { pendingKey } from '../utils/planHoy';
 import { readOwned } from '../utils/localOwner';
 import { loadReviewLog } from '../utils/recallReviewLog';
+import { marcarPrioridadDias } from '../utils/planDiario';
+import { localDayNumber } from '../utils/localDate';
 
 vi.mock('../data/recallCards', async (importOriginal) => ({
   ...await importOriginal<typeof import('../data/recallCards')>(),
@@ -117,6 +119,38 @@ it('descarta una nota tardía si cambia el propietario antes del desmontaje', as
   view.unmount();
   expect({ ...localStorage }).toEqual(antes);
   expect(salir).toHaveBeenCalledOnce();
+});
+
+it('consumir la prioridad no repite la primera ficha ni desplaza la fallada vencida', async () => {
+  const failed = { ...card, id: 'fallada', prompt: 'Fallo vencido' };
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, failed]);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  recordRecallGrade(failed.deckId, failed.id, GRADE_AGAIN, yesterday);
+  marcarPrioridadDias([{ deckId: card.deckId, id: card.id, day: localDayNumber() }]);
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText(card.prompt);
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(failed.prompt);
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  expect(loadReviewLog().slice(-2).map(e => e.cardId)).toEqual([card.id, failed.id]);
+});
+
+it('al revelar tras medianoche no sustituye la pregunta por una recién vencida', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 16, 23, 59));
+  const failed = { ...card, id: 'fallada', prompt: 'Vence mañana' };
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, failed]);
+  recordRecallGrade(failed.deckId, failed.id, GRADE_AGAIN);
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText(card.prompt);
+  vi.setSystemTime(new Date(2026, 11, 17, 0, 1));
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(card.prompt);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  expect(loadReviewLog().at(-1)).toMatchObject({ cardId: card.id, day: localDayNumber() });
 });
 
 it('retoma solo lo pendiente del invitado y descarta la cola al terminar', async () => {

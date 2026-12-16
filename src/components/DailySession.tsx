@@ -127,7 +127,6 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const pendingState = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
     ? restorePendingState(opening.raw, pool, context, sessionSize, srsSnapshot, opening.day)
     : null, [context, firstRecall, opening, pool, sessionSize, srsSnapshot]);
-  const pending = pendingState?.cards ?? [];
   const [grades, setGrades] = useState<[number, number, number]>([0, 0, 0]);
   useEffect(() => {
     setGrades(pendingState?.grades ?? [0, 0, 0]);
@@ -138,11 +137,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     () => {
       if (!pool) return [];
       if (firstRecall) return pool.slice(0, 5);
-      if (pending.length) return pending;
+      if (pendingState) return pendingState.cards;
       return planHoyDelDispositivo(pool, { size: sessionSize, srs: srsSnapshot, preferredDeckId: effectivePreferred }).cards;
     },
-    // finalStretch se lee dentro; se mantiene como dependencia para recalcular si cambia la fecha.
-    [pending, effectivePreferred, finalStretch, firstRecall, pool, sessionSize, srsSnapshot],
+    // Solo una elección explícita en la portada debe recalcular la tanda. Un array
+    // vacío nuevo en cada render la reordenaba al consumir prioridades o cambiar de día.
+    [pendingState, effectivePreferred, examDate, firstRecall, pool, sessionSize, srsSnapshot],
   );
   const mix = useMemo(() => summarizeSession(session, srsSnapshot), [session, srsSnapshot]);
   const loading = pool === null;
@@ -394,7 +394,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             className="mx-auto flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-8 py-4 font-bold text-white shadow-md transition hover:bg-indigo-700 disabled:bg-slate-300 sm:w-auto"
           >
             <Play className="h-5 w-5 fill-current" aria-hidden="true" />
-            {pending.length ? 'Retomar sesión de recuerdo' : 'Empezar sesión de recuerdo'}
+            {pendingState ? 'Retomar sesión de recuerdo' : 'Empezar sesión de recuerdo'}
           </button>
 
           <button
