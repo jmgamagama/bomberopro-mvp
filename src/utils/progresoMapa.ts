@@ -2,7 +2,7 @@
  * «Tu progreso» (01/11/2026): mapa de temas y evolución semanal con datos reales del dispositivo.
  *
  * - % dominado de un tema = fichas visibles con CardSrs madura (isMastered: intervalo ≥ 7 días y
- *   última nota distinta de «No la sabía») / fichas visibles del tema.
+ *   última nota «La sabía») / fichas visibles del tema.
  * - Aciertos de test por tema: respuestas guardadas en este dispositivo (mira_attempts_v1) de
  *   preguntas con tema conocido. Se muestran aparte, NO se mezclan con el % de fichas.
  * - Evolución semanal (semanas de lunes a domingo): fichas repasadas y % recordadas (registro local

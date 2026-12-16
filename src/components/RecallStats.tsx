@@ -118,7 +118,7 @@ export default function RecallStats({ onBack, onOpenPlanes, date }: RecallStatsP
 
   const tiles = [
     { label: 'Fichas vistas', value: `${all.seen}`, detail: `de ${RECALL_TOTAL_CARDS}` },
-    { label: 'Dominadas', value: `${all.mastered}`, detail: 'repaso ≥ 7 días' },
+    { label: 'Dominadas', value: `${all.mastered}`, detail: 'La sabía · intervalo ≥ 7 días' },
     { label: 'Para repasar hoy', value: `${all.dueToday}`, detail: 'vencidas y fallidas' },
     { label: 'Acierto', value: all.accuracy === null ? '—' : `${all.accuracy} %`, detail: `${all.correct + all.wrong} repasos` },
     { label: 'Racha', value: `${rachaViva(streak)}`, detail: unidadRacha(rachaViva(streak)) },
@@ -158,8 +158,7 @@ export default function RecallStats({ onBack, onOpenPlanes, date }: RecallStatsP
           <strong>{delayedText(delayed[1])}</strong> ({delayed[1].reviews} repasos)
         </p>
         <p className="text-[11px] text-slate-500">
-          Solo cuentan los repasos hechos días después del anterior; repetir una ficha el mismo día no suma. «Consolidada»: la
-          recordaste en dos días distintos seguidos.
+          El recuerdo diferido solo cuenta repasos en días distintos. Una ficha se considera consolidada tras dos o más recuerdos espaciados sin fallos y con «La sabía» como última valoración.
         </p>
       </div>
 
@@ -185,7 +184,7 @@ export default function RecallStats({ onBack, onOpenPlanes, date }: RecallStatsP
         ))}
       </div>
       <p className="text-[11px] text-slate-500">
-        Barra: vistas (claro) y dominadas (verde). «Dominada»: la recordaste en repasos espaciados hasta un intervalo de 7 días o más.
+        Barra: vistas (claro) y dominadas (verde). «Dominada»: la última valoración fue «La sabía» y el intervalo de repaso es de 7 días o más.
       </p>
       <LocalDataPanel onDeleted={refresh} />
     </section>
