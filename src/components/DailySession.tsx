@@ -192,7 +192,10 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
   const [unsavedPosition, setUnsavedPosition] = useState<string | null>(null);
   const savePosition = (value: string | null) => {
-    if (opening.owner !== getLocalDataOwner()) return;
+    if (opening.owner !== getLocalDataOwner()) {
+      onNavigateHome();
+      return;
+    }
     try {
       writeOwned(pendingKey, value);
       if (value !== null && readOwned(pendingKey) !== value) throw new Error('Posición no guardada');

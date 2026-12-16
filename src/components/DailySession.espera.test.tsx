@@ -76,6 +76,35 @@ it('un fallo de carga en acceso directo no se confunde con un descanso', async (
   expect(screen.queryByText(/vuelven mañana/)).toBeNull();
 });
 
+it.each([
+  ['mira_recall_srs_v1', 'Reintentar guardado', 0],
+  [pendingKey, 'Reintentar guardar la posición', 1],
+] as const)('al cambiar de perfil, sale sin escribir al reintentar %s', async (base, boton, guardadas) => {
+  setLocalDataOwner('perfil-a');
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra' }]);
+  const salir = vi.fn();
+  const view = render(<DailySession {...props} autoStart onNavigateHome={salir} />);
+  fireEvent.click(await screen.findByRole('button', { name: /Mostrar respuesta/ }));
+  const original = Storage.prototype.setItem;
+  const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (key.startsWith(base)) throw new DOMException('Lleno', 'QuotaExceededError');
+    original.call(this, key, value);
+  });
+  try {
+    fireEvent.click(screen.getByRole('button', { name: /^Dudosa/ }));
+  } finally {
+    spy.mockRestore();
+  }
+  const retry = await screen.findByRole('button', { name: boton });
+  expect(loadReviewLog()).toHaveLength(guardadas);
+  setLocalDataOwner('perfil-b');
+  const antes = { ...localStorage };
+  fireEvent.click(retry);
+  view.unmount();
+  expect({ ...localStorage }).toEqual(antes);
+  expect(salir).toHaveBeenCalledOnce();
+});
+
 it('descarta una nota tardía si cambia el propietario antes del desmontaje', async () => {
   setLocalDataOwner('perfil-a');
   const salir = vi.fn();
