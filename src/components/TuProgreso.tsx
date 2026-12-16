@@ -117,7 +117,8 @@ export default function TuProgreso({ onNavigateHome, onOpenTopic, date }: {
         <h3 id="como-title" className="text-sm font-bold text-slate-900">Cómo se calcula</h3>
         <p>Una ficha está dominada cuando la última valoración fue «La sabía» y el intervalo de repaso es de {MASTERED_INTERVAL_DAYS} días o más. Si marcas «Dudosa», deja de contar como dominada aunque conserve un intervalo largo. Para recuperarlo, marca «La sabía» cuando toque el repaso o después. El porcentaje se calcula sobre las fichas visibles de cada tema.</p>
         <p>Los aciertos de test son tus respuestas guardadas en este dispositivo a preguntas de ese tema; se muestran aparte y no cambian el %.</p>
-        <p>«Recordadas» son los repasos con «Dudosa» o «La sabía». «Dominadas» es cuántas lo estaban al cierre de cada semana, según tu registro de repasos{evo.sinHistorialCompleto > 0 ? `; ${miles(evo.sinHistorialCompleto)} fichas con repasos anteriores al registro no entran en esa columna` : ''}.</p>
+        <p>«Recordadas» son los repasos con «Dudosa» o «La sabía». «Dominadas» es cuántas lo estaban al cierre de cada semana, según tu registro de repasos.</p>
+        {evo.sinHistorialCompleto > 0 && <p>Fichas excluidas de «Dominadas» por historial incompleto: {miles(evo.sinHistorialCompleto)}.</p>}
         <p>No se muestra una nota estimada del examen: estos datos no permiten calcularla con honestidad.</p>
         <p>Todo sale de este dispositivo; no se envía nada.</p>
       </section>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GRADE_AGAIN,
   GRADE_GOOD,
@@ -21,7 +21,7 @@ import {
 } from './recallSrs';
 import { localDayNumber } from './localDate';
 import { evolucionSemanal } from './progresoMapa';
-import { loadReviewLog } from './recallReviewLog';
+import { loadReviewLog, reviewLogStorageKey } from './recallReviewLog';
 
 const D = 20000; // día local de referencia
 
@@ -90,6 +90,28 @@ describe('algoritmo de repaso espaciado (SM-2, 3 notas)', () => {
 
 describe('persistencia en localStorage (mira_recall_srs_v1)', () => {
   beforeEach(() => window.localStorage.clear());
+
+  it('no atribuye dominio semanal si se pierde una duda al guardar el registro', () => {
+    const day = (offset: number) => new Date(2026, 10, 2 + offset, 12);
+    for (const n of [0, 1, 4]) recordRecallGrade('d', 'a', GRADE_GOOD, day(n));
+    const realSet = Storage.prototype.setItem;
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === reviewLogStorageKey()) throw new DOMException('lleno', 'QuotaExceededError');
+      realSet.call(this, key, value);
+    });
+    try {
+      recordRecallGrade('d', 'a', GRADE_HARD, day(5));
+    } finally {
+      write.mockRestore();
+    }
+    for (const n of [5, 6]) {
+      if (n === 6) recordRecallGrade('d', 'a', GRADE_GOOD, day(n));
+      expect(isMastered(loadSrs().d.a)).toBe(false);
+      const evo = evolucionSemanal(loadReviewLog(), [], loadSrs(), day(n), 1);
+      expect(evo.semanas[0]).toMatchObject({ repasos: n - 2, dominadasAlCierre: 0 });
+      expect(evo.sinHistorialCompleto).toBe(1);
+    }
+  });
 
   it('reconstruye el dominio según la versión del reintento y conserva la nota literal', () => {
     const day = (offset: number) => new Date(2026, 10, 2 + offset, 12);

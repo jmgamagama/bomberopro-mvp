@@ -22,6 +22,7 @@ describe('TuProgreso', () => {
     const mapa = render(<TuProgreso onNavigateHome={vi.fn()} onOpenTopic={vi.fn()} />);
     expect(document.querySelector('[data-tema="tema1"]')).toHaveTextContent('0 dominadas');
     expect(document.querySelector('#progreso-como')).toHaveTextContent('última valoración fue «La sabía»');
+    expect(document.querySelector('#progreso-como')).toHaveTextContent('historial incompleto: 2');
     mapa.unmount();
     const stats = render(<RecallStats onBack={vi.fn()} />);
     expect(document.querySelector('[data-estado="CONSOLIDADO"]')).toHaveTextContent('Consolidadas 1');

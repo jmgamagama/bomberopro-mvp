@@ -9,7 +9,7 @@
  *   de repasos), respuestas de test y % de aciertos, y fichas dominadas al cierre de cada semana.
  *   Las dominadas se reconstruyen reproduciendo el registro con scheduleReview (misma función, sin
  *   cambios), solo para fichas cuyo historial completo está en el registro (primer repaso con
- *   hueco -1); las demás no se cuentan en la serie y se dice cuántas son.
+ *   hueco -1 y recuento compatible con el estado guardado). Se indica cuántas quedan fuera.
  * No hay «nota estimada»: no hay base honesta para convertir esto en una nota del examen.
  * Solo lectura: no escribe nada ni toca Supabase.
  */
@@ -128,6 +128,10 @@ export function evolucionSemanal(
   for (const [k, entries] of porFicha) {
     const ordered = [...entries].sort((a, b) => a.day - b.day);
     if (ordered[0].gap !== -1) continue;
+    // El estado se escribe antes que el registro. Si falta una nota, incluso
+    // entre dos escrituras correctas, la reproducción puede inventar dominio.
+    const saved = srs[ordered[0].deckId]?.[ordered[0].cardId];
+    if (saved && saved.correct + saved.wrong !== ordered.length) continue;
     completas.add(k);
     let s: CardSrs | undefined;
     const estados: { day: number; s: CardSrs }[] = [];
