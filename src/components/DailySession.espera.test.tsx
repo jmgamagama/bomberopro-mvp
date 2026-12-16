@@ -76,6 +76,20 @@ it('un fallo de carga en acceso directo no se confunde con un descanso', async (
   expect(screen.queryByText(/vuelven mañana/)).toBeNull();
 });
 
+it('descarta una nota tardía si cambia el propietario antes del desmontaje', async () => {
+  setLocalDataOwner('perfil-a');
+  const salir = vi.fn();
+  const view = render(<DailySession {...props} onNavigateHome={salir} autoStart />);
+  await screen.findByText(card.prompt);
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  setLocalDataOwner('perfil-b');
+  const antes = { ...localStorage };
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  view.unmount();
+  expect({ ...localStorage }).toEqual(antes);
+  expect(salir).toHaveBeenCalledOnce();
+});
+
 it('retoma solo lo pendiente del invitado y descarta la cola al terminar', async () => {
   const other = { ...card, id: 'otra', prompt: 'Otra ficticia' };
   vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, other]);

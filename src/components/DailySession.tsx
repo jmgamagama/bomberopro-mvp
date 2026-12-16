@@ -204,6 +204,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     }
   };
   const handleGrade = (grade: RecallGrade) => {
+    // El propietario puede cambiar antes de que React desmonte la sesión anterior.
+    // También cubre el reintento de una nota que no se pudo guardar.
+    if (opening.owner !== getLocalDataOwner()) {
+      onNavigateHome();
+      return;
+    }
     if (current?.deckId) {
       try {
         recordRecallGrade(current.deckId, current.id, grade, new Date(), measuredElapsedMs(shownAt.current));
