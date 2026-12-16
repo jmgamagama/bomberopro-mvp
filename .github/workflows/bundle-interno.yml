@@ -32,3 +32,7 @@ jobs:
         run: npm run build
       - name: Buscar frases e ids internos en dist/
         run: npm run auditar:bundle-interno
+      - name: Verificar también modo test con mapas y fixtures solicitados
+        run: |
+          NODE_ENV=development VITE_INTERNAL_DECKS_TEST_FIXTURE=true npm run build -- --mode test --sourcemap
+          npm run auditar:bundle-interno

@@ -32,8 +32,8 @@ anexo I del BOP 135/2026).
 
 Vitest mantiene los datos locales históricos para pruebas unitarias no relacionadas con seguridad.
 Las pruebas específicas de esta separación fijan `VITE_INTERNAL_DECKS_TEST_FIXTURE=false`. Ese
-fixture exige a la vez `!import.meta.env.PROD` y `import.meta.env.MODE === 'test'`; un build mantiene
-`PROD=true` incluso con `--mode test`, por lo que no puede habilitarlo.
+fixture queda desactivado por vite.config.ts al compilar, incluso con NODE_ENV=development y
+--mode test. Los mapas se generan sin incluir los archivos fuente originales.
 
 ## Cómo carga el cliente
 
