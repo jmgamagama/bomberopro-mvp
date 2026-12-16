@@ -9,11 +9,27 @@ import { saveDailyStreak } from './dailySession';
 import { localDayNumber } from './localDate';
 import { getDailySessionSize, getPlan } from './plan';
 import { resetLocalDataOwnerForTests, setLocalDataOwner } from './localOwner';
+import * as registry from '../data/recallRegistry';
 
 const NOW = new Date(2026, 10, 1, 9, 0); // 1/11/2026, hora local
 const TODAY = localDayNumber(NOW);
 const st = (due: number, lastGrade: 0 | 1 | 2 = 2): CardSrs => ({ interval: 1, ease: 2.5, due, reps: 1, correct: 1, wrong: 0, lastGrade, lastReview: due - 1 });
 const sinRacha = { lastCompletedDate: null, streakCount: 0 };
+
+it('tras actualizar, el invitado solo arrastra al plan las fichas públicas disponibles', async () => {
+  const cards = await loadRecallDeckCards('tema39');
+  const publica = cards.find(c => c.id.startsWith('CPEI-T39-MOV-'))!;
+  const interna = cards.find(c => !c.id.startsWith('CPEI-T39-MOV-'))!;
+  const store = { tema39: { [publica.id]: st(TODAY), [interna.id]: st(TODAY) } };
+  const spy = vi.spyOn(registry, 'isServerServedDeck').mockReturnValue(true);
+  try {
+    expect(resumenSesionHoy(NOW, store, sinRacha, 5)).toMatchObject({ vistas: 1, hoy: 1, manana: 1 });
+    setLocalDataOwner('cuenta-ficticia');
+    expect(resumenSesionHoy(NOW, store, sinRacha, 5)).toMatchObject({ vistas: 2, hoy: 2, manana: 2 });
+  } finally {
+    spy.mockRestore();
+  }
+});
 
 beforeEach(() => {
   window.localStorage.clear();
