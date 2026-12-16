@@ -43,6 +43,7 @@ export interface CardSrs {
   correct: number;
   /** Veces que no la recordó. */
   wrong: number;
+  /** Valoración efectiva para el aprendizaje. El registro conserva la respuesta literal. */
   lastGrade: RecallGrade;
   /** Día local del último repaso. */
   lastReview: number;
@@ -187,7 +188,11 @@ export function scheduleReview(prev: CardSrs | undefined, grade: RecallGrade, to
   }
 
   next.correct += 1;
-  if (early) return next; // demasiado pronto: no hay evidencia espaciada nueva
+  if (early) {
+    // Resolver una duda exige recordar la ficha cuando toque el repaso.
+    if (base.lastGrade === GRADE_HARD && grade === GRADE_GOOD) next.lastGrade = GRADE_HARD;
+    return next;
+  }
 
   let interval: number;
   if (grade === GRADE_HARD) {

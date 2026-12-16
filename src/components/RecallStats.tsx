@@ -158,7 +158,7 @@ export default function RecallStats({ onBack, onOpenPlanes, date }: RecallStatsP
           <strong>{delayedText(delayed[1])}</strong> ({delayed[1].reviews} repasos)
         </p>
         <p className="text-[11px] text-slate-500">
-          El recuerdo diferido solo cuenta repasos en días distintos. Una ficha se considera consolidada tras dos o más recuerdos espaciados sin fallos y con «La sabía» como última valoración.
+          El recuerdo diferido solo cuenta repasos en días distintos. Una ficha se considera consolidada tras dos o más recuerdos espaciados sin fallos y con «La sabía» como última valoración. Tras marcar «Dudosa», un acierto adelantado cuenta en el historial, pero no recupera la consolidación ni el dominio.
         </p>
       </div>
 

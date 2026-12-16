@@ -34,6 +34,13 @@ it('una duda en una ficha madura retira el dominio sin reiniciar su calendario',
     expect(learningState(hard)).toBe('EN_PROGRESO');
     expect(isMastered(hard)).toBe(false);
     expect(hard.interval >= mature.interval).toBe(true);
+    const immediate = scheduleReview(hard, GRADE_GOOD, day);
+    expect(immediate).toMatchObject({ correct: hard.correct + 1, due: hard.due, reps: hard.reps });
+    expect(isMastered(immediate)).toBe(false);
+    expect(learningState(immediate)).toBe('EN_PROGRESO');
+    const early = scheduleReview(immediate, GRADE_GOOD, hard.due - 1);
+    expect(isMastered(early)).toBe(false);
+    expect(isMastered(scheduleReview(early, GRADE_GOOD, hard.due))).toBe(true);
     expect(isMastered(scheduleReview(hard, GRADE_GOOD, hard.due))).toBe(true);
   }
 });
