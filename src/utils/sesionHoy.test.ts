@@ -10,6 +10,7 @@ import { localDayNumber } from './localDate';
 import { getDailySessionSize, getPlan } from './plan';
 import { resetLocalDataOwnerForTests, setLocalDataOwner } from './localOwner';
 import * as registry from '../data/recallRegistry';
+import { progresoDisponible } from './sesionHoy';
 
 const NOW = new Date(2026, 10, 1, 9, 0); // 1/11/2026, hora local
 const TODAY = localDayNumber(NOW);
@@ -24,7 +25,10 @@ it('tras actualizar, el invitado solo arrastra al plan las fichas públicas disp
   const spy = vi.spyOn(registry, 'isServerServedDeck').mockReturnValue(true);
   try {
     expect(resumenSesionHoy(NOW, store, sinRacha, 5)).toMatchObject({ vistas: 1, hoy: 1, manana: 1 });
+    expect(Object.keys(progresoDisponible(store).tema39)).toEqual([publica.id]);
+    expect(Object.keys(store.tema39)).toHaveLength(2);
     setLocalDataOwner('cuenta-ficticia');
+    expect(progresoDisponible(store)).toEqual(store);
     expect(resumenSesionHoy(NOW, store, sinRacha, 5)).toMatchObject({ vistas: 2, hoy: 2, manana: 2 });
   } finally {
     spy.mockRestore();

@@ -3,7 +3,8 @@ import { ArrowLeft, Map as MapIcon, TrendingUp } from 'lucide-react';
 import { getVisibleTopics, isCardVisible } from '../data/recallRegistry';
 import { INITIAL_QUESTIONS } from '../data/initialData';
 import { getAttempts } from '../utils/db';
-import { loadSrs, MASTERED_INTERVAL_DAYS } from '../utils/recallSrs';
+import { MASTERED_INTERVAL_DAYS } from '../utils/recallSrs';
+import { progresoDisponible } from '../utils/sesionHoy';
 import { loadReviewLog } from '../utils/recallReviewLog';
 import { useAbrirMaterial } from './abrirMaterial';
 import { materialDeTema } from '../data/materialTemas';
@@ -27,7 +28,7 @@ export default function TuProgreso({ onNavigateHome, onOpenTopic, date }: {
 }) {
   const abrirMaterial = useAbrirMaterial();
   const { temas, evo } = useMemo(() => {
-    const srs = loadSrs();
+    const srs = progresoDisponible();
     const at = intentos();
     return {
       temas: mapaTemas(getVisibleTopics(), srs, at, INITIAL_QUESTIONS, isCardVisible),

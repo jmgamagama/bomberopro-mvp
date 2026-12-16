@@ -47,6 +47,17 @@ function disponible(deckId: string, cardId: string): boolean {
   return deckId === 'tema39' && cardId.startsWith('CPEI-T39-MOV-');
 }
 
+/** Vista de lectura para el progreso actual. Nunca se persiste el subconjunto. */
+export function progresoDisponible(store: SrsStore = loadSrs()): SrsStore {
+  if (getLocalDataOwner() !== DEMO_OWNER) return store;
+  const vista = { ...store };
+  for (const id of INTERNAL_DECK_IDS) {
+    if (!store[id] || !isServerServedDeck(id)) continue;
+    vista[id] = Object.fromEntries(Object.entries(store[id]).filter(([card]) => disponible(id, card)));
+  }
+  return vista;
+}
+
 export function resumenSesionHoy(
   now: Date = new Date(),
   store: SrsStore = loadSrs(),
