@@ -133,6 +133,8 @@ export function evolucionSemanal(
     const estados: { day: number; s: CardSrs }[] = [];
     for (const e of ordered) {
       s = scheduleReview(s, e.grade, e.day);
+      // En v1 incluso un acierto adelantado sustituía la última duda en el estado guardado.
+      if (e.planner === 'sm2-3notas-v1') s.lastGrade = e.grade;
       estados.push({ day: e.day, s });
     }
     for (const sem of out) {

@@ -19,7 +19,7 @@ import { ownedKey, readOwned, writeOwned } from './localOwner';
 export const REVIEW_LOG_STORAGE_KEY = 'mira_recall_registro_v1';
 export const reviewLogStorageKey = (): string => ownedKey(REVIEW_LOG_STORAGE_KEY);
 /** Versión del planificador actual (variante SM-2 de 3 notas de ./recallSrs). */
-export const PLANNER_VERSION = 'sm2-3notas-v1';
+export const PLANNER_VERSION = 'sm2-3notas-v2';
 export const MAX_LOG_ENTRIES = 5000;
 
 export interface ReviewLogEntry {
