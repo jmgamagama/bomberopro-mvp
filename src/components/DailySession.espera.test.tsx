@@ -7,6 +7,9 @@ import DailySession from './DailySession';
 import { loadRecallPoolForPlan } from '../data/recallCards';
 import { resetLocalDataOwnerForTests, setLocalDataOwner } from '../utils/localOwner';
 import { GRADE_AGAIN, recordRecallGrade } from '../utils/recallSrs';
+import { pendingKey } from '../utils/planHoy';
+import { readOwned } from '../utils/localOwner';
+import { loadReviewLog } from '../utils/recallReviewLog';
 
 vi.mock('../data/recallCards', async (importOriginal) => ({
   ...await importOriginal<typeof import('../data/recallCards')>(),
@@ -26,6 +29,28 @@ afterEach(() => {
   vi.resetAllMocks();
   resetLocalDataOwnerForTests();
   localStorage.clear();
+});
+
+it('reintenta la posición sin volver a calificar la ficha', async () => {
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra' }]);
+  const view = render(<DailySession {...props} autoStart />);
+  fireEvent.click(await screen.findByRole('button', { name: /Mostrar respuesta/ }));
+  const original = Storage.prototype.setItem;
+  const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (key.startsWith(pendingKey)) throw new DOMException('Lleno', 'QuotaExceededError');
+    original.call(this, key, value);
+  });
+  try {
+    fireEvent.click(screen.getByRole('button', { name: /^Dudosa/ }));
+    expect(await screen.findByText(/Tu respuesta se guardó/)).toBeInTheDocument();
+  } finally {
+    spy.mockRestore();
+  }
+  fireEvent.click(screen.getByRole('button', { name: /Reintentar guardar la posición/ }));
+  expect(screen.queryByText(/Tu respuesta se guardó/)).toBeNull();
+  expect(JSON.parse(readOwned(pendingKey)!).keys).toHaveLength(1);
+  expect(loadReviewLog()).toHaveLength(1);
+  view.unmount();
 });
 
 it('explica la espera en la portada y en el acceso directo y recupera la ficha mañana', async () => {

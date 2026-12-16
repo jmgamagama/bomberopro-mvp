@@ -190,6 +190,19 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // Si el guardado local falla, la ficha se queda y se puede reintentar (recordRecallGrade lanza RecallSaveError).
   const [failedGrade, setFailedGrade] = useState<RecallGrade | null>(null);
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
+  const [unsavedPosition, setUnsavedPosition] = useState<string | null>(null);
+  const savePosition = (value: string | null) => {
+    if (opening.owner !== getLocalDataOwner()) return;
+    try {
+      writeOwned(pendingKey, value);
+      if (value !== null && readOwned(pendingKey) !== value) throw new Error('Posición no guardada');
+      setUnsavedPosition(null);
+    } catch {
+      // La nota ya se guardó. Evitar que se restaure la posición anterior.
+      try { writeOwned(pendingKey, null); } catch { /* almacenamiento inaccesible */ }
+      setUnsavedPosition(value);
+    }
+  };
   const handleGrade = (grade: RecallGrade) => {
     if (current?.deckId) {
       try {
@@ -203,16 +216,11 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       }
       if (!firstRecall && opening.owner === getLocalDataOwner()) {
         const keys = session.slice(index + 1).map(cardKey);
-        const nextGrades: [number, number, number] = [...grades];
+        const nextGrades: [number, number, number] = [grades[0], grades[1], grades[2]];
         nextGrades[grade] += 1;
-        try {
-          writeOwned(pendingKey, keys.length ? JSON.stringify({
-            context, keys, grades: nextGrades, total: pendingState?.total ?? session.length,
-          }) : null);
-        } catch {
-          // La nota ya se guardó. No repetirla si falla la escritura auxiliar.
-          try { writeOwned(pendingKey, null); } catch { /* almacenamiento inaccesible */ }
-        }
+        savePosition(keys.length ? JSON.stringify({
+          context, keys, grades: nextGrades, total: pendingState?.total ?? session.length,
+        }) : null);
       }
       setLiveSrs(loadSrs());
     }
@@ -430,6 +438,14 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             </button>
           </div>
 
+          {unsavedPosition && (
+            <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              <p>Tu respuesta se guardó. Si sales ahora, podrías perder el punto de la sesión. Libera espacio y vuelve a intentarlo.</p>
+              <button type="button" className="min-h-11 font-bold" onClick={() => savePosition(unsavedPosition)}>
+                Reintentar guardar la posición
+              </button>
+            </div>
+          )}
           <div className="space-y-3">
             <h2 className="text-lg font-bold text-slate-800 sm:text-xl">{current.prompt}</h2>
             <p className="break-words text-xs text-slate-500">
