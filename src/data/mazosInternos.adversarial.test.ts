@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * QA adversarial de la bandera VITE_INTERNAL_DECKS_FROM_SERVER (issue #333, tras #329).
+ * QA adversarial de los mazos internos servidos desde el servidor (issue #333, tras #329).
  * La RPC get_recall_deck_cards se simula con los mismos errores que la migración 38 (42501
  * not_authenticated / plan_required): nunca se llama a Supabase real. Informe:
  * docs/QA_BANDERA_MAZOS_INTERNOS_2026-11-20.md.
@@ -31,9 +31,9 @@ function instalarServidor() {
   });
 }
 
-async function app(env: { internal?: boolean } = { internal: true }) {
+async function app() {
   vi.resetModules();
-  vi.stubEnv('VITE_INTERNAL_DECKS_FROM_SERVER', env.internal ? 'true' : '');
+  vi.stubEnv('VITE_INTERNAL_DECKS_TEST_FIXTURE', 'false');
   vi.stubEnv('VITE_PRO_DECKS_FROM_SERVER', '');
   const owner = await import('../utils/localOwner');
   const registry = await import('./recallRegistry');
@@ -205,7 +205,7 @@ describe('Sesión diaria y simulacro con T38-40 fuera del bundle', () => {
 
   it('simulacro de muestra (invitado): 9 preguntas sin T38-40 y el reparto 30 % no lanza', async () => {
     vi.resetModules();
-    vi.stubEnv('VITE_INTERNAL_DECKS_FROM_SERVER', 'true');
+    vi.stubEnv('VITE_INTERNAL_DECKS_TEST_FIXTURE', 'false');
     const { INITIAL_QUESTIONS } = await import('./initialData');
     const { arrangeBlueprint, isLocalTopic } = await import('../utils/examBlueprint');
     expect(INITIAL_QUESTIONS).toHaveLength(9);

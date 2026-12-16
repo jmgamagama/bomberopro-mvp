@@ -2,12 +2,15 @@
  * Pasos ordenados extraídos fielmente de fichas de procedimiento (temas 38 y 40).
  * Solo recall / ordenación; sin opciones inventadas de examen.
  *
- * Todo es material interno del CPEI (ITF y PT03): con VITE_INTERNAL_DECKS_FROM_SERVER (o la bandera
- * Pro) la lista queda vacía en el build y estos textos no viajan en el bundle; «Ordena los pasos»
- * muestra su aviso de «sin fichas». Ver docs/MAZOS_INTERNOS_SERVIDOR.md.
+ * Todo es material interno del CPEI (ITF y PT03): la lista queda vacía en el build público y estos
+ * textos no viajan en el bundle; «Ordena los pasos» muestra su aviso de «sin fichas». Vitest conserva
+ * fixtures para las pruebas históricas no relacionadas con seguridad. Ver docs/MAZOS_INTERNOS_SERVIDOR.md.
  */
-const INTERNAL_FROM_SERVER =
-  import.meta.env.VITE_PRO_DECKS_FROM_SERVER === 'true' || import.meta.env.VITE_INTERNAL_DECKS_FROM_SERVER === 'true';
+const INTERNAL_FROM_SERVER = !(
+  !import.meta.env.PROD &&
+  import.meta.env.MODE === 'test' &&
+  import.meta.env.VITE_INTERNAL_DECKS_TEST_FIXTURE !== 'false'
+);
 
 export interface ProcedimientoPasos {
   id: string;

@@ -35,12 +35,16 @@ const PRO_DECKS_FROM_SERVER = import.meta.env.VITE_PRO_DECKS_FROM_SERVER === 'tr
 
 /**
  * Material interno del CPEI (no publicado en boletín): T38 (ITF), la parte SOS del T39 y T40 (PT01, PT03).
- * Con VITE_INTERNAL_DECKS_FROM_SERVER=true (o con la bandera Pro, que la implica) esas fichas NO entran
- * en el bundle: Vite sustituye la bandera por una constante y Rollup elimina sus `import()`. Las 107
- * fichas públicas del T39 (protocolo del BOP 224/2025) siguen en el cliente. Desactivada por defecto.
- * Activación y carga de `recall_cards`: docs/MAZOS_INTERNOS_SERVIDOR.md.
+ * Esas fichas NO entran en el bundle público: Rollup elimina sus `import()`. Las 107 fichas públicas
+ * del T39 (protocolo del BOP 224/2025) siguen en el cliente. Solo Vitest puede habilitar los fixtures
+ * históricos para pruebas no relacionadas con seguridad; ningún build puede hacerlo. La autorización
+ * real se decide en la RPC y en el plan del servidor. Carga: docs/MAZOS_INTERNOS_SERVIDOR.md.
  */
-const INTERNAL_DECKS_FROM_SERVER = PRO_DECKS_FROM_SERVER || import.meta.env.VITE_INTERNAL_DECKS_FROM_SERVER === 'true';
+const USE_INTERNAL_TEST_FIXTURES =
+  !import.meta.env.PROD &&
+  import.meta.env.MODE === 'test' &&
+  import.meta.env.VITE_INTERNAL_DECKS_TEST_FIXTURE !== 'false';
+const INTERNAL_DECKS_FROM_SERVER = !USE_INTERNAL_TEST_FIXTURES;
 
 /** Mazos cuyo contenido (todo o en parte) es material interno; ver INTERNAL_DECKS_FROM_SERVER. */
 export const INTERNAL_DECK_IDS: readonly string[] = ['tema38', 'tema39', 'tema40'];
@@ -83,7 +87,7 @@ function isPlanRequired(err: unknown): boolean {
   return !!err && typeof err === 'object' && /plan_required/.test(String((err as { message?: unknown }).message ?? ''));
 }
 
-/** T39 con la bandera de mazos internos: parte pública del bundle + parte SOS del servidor (o de la caché). */
+/** T39: parte pública del bundle + parte SOS del servidor (o de la caché). */
 async function loadPartialInternalDeck(
   deckId: string,
   loadPublic: () => Promise<readonly RecallSourceCard[]>,

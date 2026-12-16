@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Material interno del CPEI (T38, SOS del T39, T40) servido desde el servidor tras una bandera.
- * - Bandera apagada: todo como antes (fichas en el bundle, sin llamadas a la RPC).
- * - VITE_INTERNAL_DECKS_FROM_SERVER=true: T38 y T40 salen de get_recall_deck_cards; el T39 une sus
+ * Material interno del CPEI (T38, SOS del T39, T40) servido siempre desde el servidor.
+ * - T38 y T40 salen de get_recall_deck_cards; el T39 une sus
  *   107 fichas públicas (bundle) con las 42 SOS del servidor; copia offline por cuenta.
  * - VITE_PRO_DECKS_FROM_SERVER=true: el mazo gratis (tema1) sigue cargando en local.
  * La RPC se simula: nunca se llama a Supabase real.
@@ -32,9 +31,9 @@ function serverDown() {
   rpc.mockImplementation(async () => ({ data: null, error: { message: 'Failed to fetch' } }));
 }
 
-async function freshRegistry(env: { internal?: boolean; pro?: boolean }) {
+async function freshRegistry(env: { pro?: boolean } = {}) {
   vi.resetModules();
-  vi.stubEnv('VITE_INTERNAL_DECKS_FROM_SERVER', env.internal ? 'true' : '');
+  vi.stubEnv('VITE_INTERNAL_DECKS_TEST_FIXTURE', 'false');
   vi.stubEnv('VITE_PRO_DECKS_FROM_SERVER', env.pro ? 'true' : '');
   const owner = await import('../utils/localOwner');
   const registry = await import('./recallRegistry');
@@ -59,21 +58,21 @@ describe('T39 repartido en parte pública y parte SOS', () => {
   });
 });
 
-describe('bandera apagada (comportamiento actual)', () => {
-  it('T38, T39 y T40 se cargan del bundle sin llamar al servidor', async () => {
+describe('protección predeterminada del material interno', () => {
+  it('sin variables de despliegue T38/T40 no están en el bundle y T39 conserva solo la parte pública si el servidor falla', async () => {
+    serverDown();
     const r = await freshRegistry({});
-    expect(['tema38', 'tema39', 'tema40'].map((d) => r.isDeckBundled(d))).toEqual([true, true, true]);
-    expect(await r.loadRawRecallDeckCards('tema38')).toHaveLength(198);
-    expect(await r.loadRawRecallDeckCards('tema39')).toHaveLength(149);
-    expect(await r.loadRawRecallDeckCards('tema40')).toHaveLength(213);
-    expect(rpc).not.toHaveBeenCalled();
+    expect(['tema38', 'tema39', 'tema40'].map((d) => r.isDeckBundled(d))).toEqual([false, true, false]);
+    await expect(r.loadRawRecallDeckCards('tema38')).rejects.toBeTruthy();
+    expect(await r.loadRawRecallDeckCards('tema39')).toHaveLength(107);
+    await expect(r.loadRawRecallDeckCards('tema40')).rejects.toBeTruthy();
   });
 });
 
-describe('VITE_INTERNAL_DECKS_FROM_SERVER=true', () => {
+describe('material interno servido desde el servidor', () => {
   it('T38 y T40 llegan del servidor; un mazo público (tema5) sigue en local', async () => {
     serverOk();
-    const r = await freshRegistry({ internal: true });
+    const r = await freshRegistry();
     expect(r.isDeckBundled('tema38')).toBe(false);
     expect(r.isDeckBundled('tema40')).toBe(false);
     expect(r.isDeckBundled('tema5')).toBe(true);
@@ -88,7 +87,7 @@ describe('VITE_INTERNAL_DECKS_FROM_SERVER=true', () => {
 
   it('T39 une las 107 públicas del bundle con las 42 SOS del servidor, en el orden original', async () => {
     serverOk();
-    const r = await freshRegistry({ internal: true });
+    const r = await freshRegistry();
     const cards = await r.loadRawRecallDeckCards('tema39');
     expect(cards.map((c) => c.id)).toEqual(TEMA39_RECALL_CARDS.map((c) => c.id));
     expect(rpc).toHaveBeenCalledTimes(1);
@@ -97,7 +96,7 @@ describe('VITE_INTERNAL_DECKS_FROM_SERVER=true', () => {
 
   it('T39 sin servidor ni copia: el alumno estudia las 107 públicas y se reintenta al volver la red', async () => {
     serverDown();
-    const r = await freshRegistry({ internal: true });
+    const r = await freshRegistry();
     const parcial = await r.loadRawRecallDeckCards('tema39');
     expect(parcial).toHaveLength(107);
     expect(parcial.every((c) => c.id.startsWith('CPEI-T39-MOV-'))).toBe(true);
@@ -107,30 +106,30 @@ describe('VITE_INTERNAL_DECKS_FROM_SERVER=true', () => {
 
   it('sin red usa la copia descargada por la MISMA cuenta; otra cuenta no la ve', async () => {
     serverOk();
-    let r = await freshRegistry({ internal: true });
+    let r = await freshRegistry();
     r.owner.setLocalDataOwner('alumno-a');
     expect(await r.loadRawRecallDeckCards('tema40')).toHaveLength(213);
 
     serverDown();
-    r = await freshRegistry({ internal: true });
+    r = await freshRegistry();
     r.owner.setLocalDataOwner('alumno-a');
     expect(await r.loadRawRecallDeckCards('tema40')).toHaveLength(213);
 
-    r = await freshRegistry({ internal: true });
+    r = await freshRegistry();
     r.owner.setLocalDataOwner('alumno-b');
     await expect(r.loadRawRecallDeckCards('tema40')).rejects.toBeTruthy();
   });
 
   it('sin sesión (demo) no se guarda copia del material interno', async () => {
     serverOk();
-    const r = await freshRegistry({ internal: true });
+    const r = await freshRegistry();
     await r.loadRawRecallDeckCards('tema40');
     expect(Object.keys(localStorage).filter((k) => k.startsWith('mira_mazo_servidor_v1'))).toEqual([]);
   });
 
   it('la muestra de invitado y «Ordena los pasos» no llevan material interno', async () => {
     vi.resetModules();
-    vi.stubEnv('VITE_INTERNAL_DECKS_FROM_SERVER', 'true');
+    vi.stubEnv('VITE_INTERNAL_DECKS_TEST_FIXTURE', 'false');
     const { INITIAL_QUESTIONS, INITIAL_MICROCONCEPTS } = await import('./initialData');
     const { PROCEDIMIENTO_PASOS } = await import('./procedimientoPasos');
     const interno = /^(Q-)?CPEI-T(38|40)-|^(Q-)?CPEI-T39-(SOP|SPE)-/;
@@ -163,7 +162,7 @@ describe('VITE_PRO_DECKS_FROM_SERVER=true', () => {
   });
 });
 
-describe('el bundle no puede llevar el material interno con la bandera', () => {
+describe('el bundle no puede llevar el material interno', () => {
   const src = readFileSync(resolve(__dirname, 'recallRegistry.ts'), 'utf8');
   it.each([
     ['tema38Recall'],
