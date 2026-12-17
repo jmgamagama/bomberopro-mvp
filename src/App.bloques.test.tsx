@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Con muchos temas, los selectores se agrupan por bloque del temario (parte común / específica).
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import './test/setup';
@@ -60,6 +60,8 @@ describe('selectores de tema agrupados por bloque', () => {
     await user.click(document.querySelector<HTMLButtonElement>('#nav-btn-mas')!);
     await user.click(document.querySelector<HTMLButtonElement>('#mas-sesion_diaria')!);
     const select = await screen.findByLabelText('Tema prioritario');
+    await waitFor(() => expect(select).toBeEnabled());
+    expect(select.querySelector('option[value="tema16"]')).toBeEnabled();
     const group = select.querySelector('optgroup[label="Parte específica"]')!;
     expect([...group.querySelectorAll('option')].map((o) => o.value)).toEqual(ESPECIFICA.map((t) => t.id));
     if (COMUN.length > 0) {
