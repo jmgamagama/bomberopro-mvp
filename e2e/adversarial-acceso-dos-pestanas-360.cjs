@@ -464,6 +464,65 @@ async function varianteStorage(browser) {
   }
 }
 
+// #339. La segunda pestaña comparte el almacenamiento, nunca el consentimiento.
+async function traspasoInvitado(browser, caso) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route =>
+      new URL(route.request().url()).origin === new URL(BASE).origin
+        ? route.continue() : route.abort());
+    const auth = installAuthRoutes(ctx, { hangEmails: [] });
+    await auth.ready;
+    const origen = await ctx.newPage();
+    const otra = await ctx.newPage();
+    await Promise.all([prepararPagina(origen), prepararPagina(otra)]);
+    await origen.addInitScript(() => {
+      localStorage.setItem('mira_demo_attempts_v2', '[{"id":339}]');
+    });
+    await abrirLogin(origen);
+    await abrirLogin(otra);
+    const pedir = origen.locator('#btn-login-pasar-progreso');
+    const aviso = origen.locator('#login-progreso-se-pasa');
+    await pedir.click();
+    await aviso.waitFor();
+    await otra.locator('#btn-login-pasar-progreso').waitFor();
+    const correo = origen.getByLabel(/correo electrónico/i);
+    if (caso === 'revocar') {
+      await otra.locator('#btn-login-seguir-invitado').click();
+      await pedir.waitFor();
+    } else {
+      // Una dirección ajena al mapa de usuarios sintéticos fuerza un 400.
+      const fallo = origen.waitForResponse(r => r.url().startsWith(AUTH + '/auth/v1/token') &&
+        r.request().method() === 'POST' && r.status() === 400);
+      await enviarLogin(origen, 'fallo@example.test');
+      await fallo;
+      await origen.getByRole('alert').first().waitFor();
+      await aviso.waitFor();
+      await correo.fill(B.email);
+      await pedir.waitFor();
+      if (caso === 'renovar') {
+        await pedir.click();
+        await aviso.waitFor();
+      }
+    }
+    await enviarLogin(origen, B.email);
+    await correo.waitFor({ state: 'detached' });
+    const sesion = await sesionPersistida(origen);
+    check(caso + ': acceso efectivo con B', sesion.id === B.id);
+    const estado = await otra.evaluate(id => ({
+      original: localStorage.getItem('mira_demo_attempts_v2'),
+      copia: localStorage.getItem('mira_attempts_v1:' + id),
+      marca: localStorage.getItem('bomberopro:guest-migrated-to:v1:' + id),
+    }), B.id);
+    check(caso + ': conserva original', estado.original === '[{"id":339}]');
+    check(caso + ': copia solo con autorización renovada', caso === 'renovar'
+      ? estado.copia === estado.original && !!estado.marca
+      : !JSON.parse(estado.copia || '[]').some(x => x.id === 339) && estado.marca === null);
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   console.log(`BASE=${BASE} head=#298 ${new Date().toISOString()}`);
   const browser = await chromium.launch();
@@ -472,6 +531,7 @@ async function varianteStorage(browser) {
     await varianteInversa(browser);
     await varianteRecargaAntes(browser);
     await varianteStorage(browser);
+    for (const caso of ['revocar', 'cambiar', 'renovar']) await traspasoInvitado(browser, caso);
   } finally {
     await browser.close();
   }
