@@ -594,7 +594,8 @@ async function retomarComoAlumno(browser) {
     const abrir = async p => {
       await p.locator('#mobile-tab-mas').click();
       await p.locator('#mas-sesion_diaria').click();
-      await p.locator('#daily-session-count').waitFor();
+      // El contador también se muestra a cero mientras se carga el mazo.
+      await p.locator('#btn-start-daily-session:enabled').waitFor();
     };
     const responder = async (p, nota) => {
       await p.locator('#btn-reveal-recall').click();
