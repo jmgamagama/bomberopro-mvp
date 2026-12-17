@@ -18,15 +18,23 @@ export const LEGACY_MIGRATED_SUFFIX = 'migrado_a';
 
 let owner: string | null = null;
 let resolved = false;
+let ownerRevision = 0;
+
+/** Distingue A → salir → A de una renovación sin cambio de cuenta. */
+export function getLocalOwnerRevision(): number {
+  return ownerRevision;
+}
 
 /** App.tsx lo llama junto a setProgressOwner al resolverse o cambiar la sesión. */
 export function setLocalDataOwner(userId: string | null): void {
+  if (owner !== userId) ownerRevision++;
   owner = userId;
   resolved = true;
 }
 
 /** Solo para tests: vuelve al estado inicial (propietario sin resolver). */
 export function resetLocalDataOwnerForTests(): void {
+  ownerRevision++;
   owner = null;
   resolved = false;
 }
