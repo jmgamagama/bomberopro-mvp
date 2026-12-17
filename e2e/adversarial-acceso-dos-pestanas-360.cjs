@@ -687,6 +687,76 @@ async function retomarComoAlumno(browser) {
   }
 }
 
+// #339. Del simulacro de muestra al repaso de un fallo, sin datos de cuenta.
+async function delFalloAlRepaso(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route =>
+      new URL(route.request().url()).origin === new URL(BASE).origin
+        ? route.continue() : route.abort());
+    await installAuthRoutes(ctx, { hangEmails: [] }).ready;
+    const p = await ctx.newPage();
+    await p.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    await p.goto(BASE + '/');
+    await p.locator('#btn-exit-demo').waitFor();
+    await p.getByRole('navigation', { name: 'Navegación móvil' }).getByRole('button', { name: 'Simulacro' }).click();
+    await p.getByRole('button', { name: /comenzar simulacro/i }).click();
+    const total = Number((await p.getByText(/^Pregunta 1 de \d+$/).innerText()).split(' ').pop());
+    if (!Number.isInteger(total) || total < 1 || total > 55) throw Error('Tamaño de muestra inesperado');
+    for (let i = 1; i <= total; i++) {
+      await p.getByText('Pregunta ' + i + ' de ' + total, { exact: true }).waitFor();
+      // Elegir un distractor público del art. 1.1 independientemente del barajado.
+      const distractor = p.locator('[id^="mock-option-"]').filter({ hasText: /Estado social y liberal/i });
+      await (await distractor.count() ? distractor : p.locator('#mock-option-0')).click();
+      await p.getByRole('button', { name: /confianza media/i }).click();
+      await p.getByRole('button', { name: i === total ? /finalizar examen/i : /^siguiente/i }).click();
+    }
+    await p.getByRole('heading', { name: 'Simulacro terminado' }).waitFor();
+    const fallo = p.locator('#mock-fallos ol > li').filter({ hasText: /Estado social y liberal/i }).first();
+    const fichas = fallo.locator('[data-fallo-fichas]');
+    const marcar = fichas.getByRole('button', { name: 'Repasar estas fichas' });
+    await marcar.waitFor();
+    const fuente = await fichas.locator('a').first().getAttribute('href');
+    check('simulacro: corrección con referencia al art. 1 CE',
+      (await fallo.innerText()).includes('Correcta:') &&
+      fuente === 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a1');
+    const estado = () => p.evaluate(() => ({
+      respuestas: JSON.parse(localStorage.getItem('mira_demo_attempts_v2') || '[]').length,
+      prioridad: JSON.parse(localStorage.getItem('mira_plan_prioridad_v1:demo') || '{}'),
+      srs: JSON.parse(localStorage.getItem('mira_recall_srs_v1:demo') || '{"d":{}}').d,
+    }));
+    await marcar.click();
+    const antes = await estado();
+    const claves = Object.keys(antes.prioridad);
+    check('simulacro: guarda todas las respuestas y prioriza sin calificar fichas',
+      antes.respuestas === total && claves.length > 0 && !Object.keys(antes.srs).length, String(total));
+    const manana = await p.evaluate(() => {
+      const d = new Date();
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12).getTime();
+    });
+    await p.clock.setFixedTime(new Date(manana));
+    await p.reload();
+    await p.locator('#mobile-tab-mas').click();
+    await p.locator('#mas-sesion_diaria').click();
+    await p.locator('#btn-start-daily-session').click();
+    await p.locator('#btn-reveal-recall').click();
+    await p.locator('#btn-grade-0').click();
+    const despues = await estado();
+    const notas = Object.entries(despues.srs).flatMap(([deck, cards]) =>
+      Object.entries(cards).map(([id, v]) => ({ key: deck + '|' + id, v })));
+    check('simulacro: primera ficha D+1 corresponde al fallo y queda para el día siguiente',
+      notas.length === 1 && claves.includes(notas[0].key) && notas[0].v[6] === 0 &&
+      notas[0].v[7] === antes.prioridad[notas[0].key] && notas[0].v[2] === notas[0].v[7] + 1);
+    check('simulacro: consume solo esa prioridad y conserva las respuestas',
+      despues.respuestas === total && claves.filter(k => !(k in despues.prioridad)).length === 1 &&
+      !(notas[0]?.key in despues.prioridad));
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   console.log(`BASE=${BASE} head=#298 ${new Date().toISOString()}`);
   const browser = await chromium.launch();
@@ -697,6 +767,7 @@ async function retomarComoAlumno(browser) {
     await varianteStorage(browser);
     for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
     await retomarComoAlumno(browser);
+    await delFalloAlRepaso(browser);
   } finally {
     await browser.close();
   }
