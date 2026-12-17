@@ -94,6 +94,13 @@ describe('material interno servido desde el servidor', () => {
     expect(rpc).toHaveBeenCalledWith('get_recall_deck_cards', { p_deck_id: 'tema39' });
   });
 
+  it('T39 conserva las públicas ante un objeto en vez de una lista', async () => {
+    rpc.mockResolvedValue({ data: { data: null }, error: null });
+    const r = await freshRegistry();
+    r.owner.setLocalDataOwner(null);
+    expect(await r.loadRawRecallDeckCards('tema39')).toEqual(TEMA39_PUBLICO_RECALL_CARDS);
+  });
+
   it('T39 sin servidor ni copia: el alumno estudia las 107 públicas y se reintenta al volver la red', async () => {
     serverDown();
     const r = await freshRegistry();

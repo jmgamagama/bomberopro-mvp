@@ -68,7 +68,13 @@ export async function loadServerDeckCards(deckId: string): Promise<readonly Reca
     if (!supabase) throw new Error('Sin conexión con el servidor: los mazos Pro no están disponibles sin conexión.');
     const { data, error } = await supabase.rpc('get_recall_deck_cards', { p_deck_id: deckId });
     if (error) throw error;
-    const cards = (data ?? []) as RecallSourceCard[];
+    // Validar antes de guardar o combinar con la parte pública de T39.
+    if (!Array.isArray(data) || data.some(card => !card || typeof card.id !== 'string'
+      || typeof card.concepto !== 'string' || typeof card.respuesta !== 'string'
+      || typeof card.fuente !== 'string' || !Number.isFinite(card.orden))) {
+      throw new Error('Respuesta de fichas no válida');
+    }
+    const cards = data as RecallSourceCard[];
     saveServerDeckCache(deckId, cards);
     return cards;
   } catch (err) {
