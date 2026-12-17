@@ -9,11 +9,12 @@ import { canAccessTopic, getVisibleTopic } from '../data/recallRegistry';
 import { INITIAL_QUESTIONS } from '../data/initialData';
 import { getAttempts } from './db';
 import { getPreferredDeckId } from './studyPreferences';
-import { cardsForMinutes, getDailyMinutes, getExamDate, isFinalStretch, MIN_SECONDS_PER_CARD } from './studyPlan';
+import { cardsForMinutes, estimateSecondsPerCard, getDailyMinutes, getExamDate, isFinalStretch, MIN_SECONDS_PER_CARD } from './studyPlan';
+import { loadReviewLog } from './recallReviewLog';
 import { getDailySessionSize, getPlan } from './plan';
 import { limitesPorPlanActivos } from '../config/features';
 import { GRADE_AGAIN, getCardSrs, type SrsStore } from './recallSrs';
-import { construirPlanDiario, fallosRecientesPorTema, loadPrioridad, type PlanDiario } from './planDiario';
+import { construirPlanDiario, fallosRecientesPorTema, loadPrioridad, minutosPlan, type PlanDiario } from './planDiario';
 
 /** Tema prioritario elegido por el alumno, si su plan lo incluye (igual que DailySession). */
 export function temaPreferidoValido(id: string | null = getPreferredDeckId()): string | null {
@@ -114,5 +115,10 @@ export function planDesdeInicio(pool: readonly RecallCard[], size: number, srs: 
   const plan = planHoyDelDispositivo(pending.length ? pending : pool, {
     size: pending.length || size, srs, preguntasPendientes, preferredDeckId, date,
   });
+  // El ritmo actual estima el tiempo restante sin redimensionar la tanda guardada.
+  if (minutes !== null) {
+    const pace = estimateSecondsPerCard(loadReviewLog());
+    plan.minutos = minutosPlan(pending.length || plan.cards.length, plan.preguntas, pace.secondsPerCard);
+  }
   return pending.length ? { ...plan, cards: pending, temaPorFallos: null, retomar: true } : plan;
 }

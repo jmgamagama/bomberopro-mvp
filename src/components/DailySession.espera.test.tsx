@@ -175,6 +175,9 @@ it('al aprender el ritmo durante una tanda conserva el orden y el desglose al re
   const pool = Array.from({ length: 20 }, (_, i) => ({ ...card, id: 'id' + i, prompt: 'Pregunta ' + i }));
   vi.mocked(loadRecallPoolForPlan).mockResolvedValue(pool);
   expect(tamanoSesionHoy()).toBe(15);
+  const start = render(<SesionHoyCard onOpen={vi.fn()} />);
+  expect.soft(await screen.findByText(/^15 fichas /)).toHaveTextContent('unos 10 min.');
+  start.unmount();
   const view = render(<DailySession {...props} autoStart />);
   await screen.findByText('Recuerdo · 1 / 15');
   vi.setSystemTime(new Date(2026, 11, 17, 12, 1, 40));
@@ -186,6 +189,9 @@ it('al aprender el ritmo durante una tanda conserva el orden y el desglose al re
   const home = render(<SesionHoyCard onOpen={vi.fn()} />);
   await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
   expect(document.querySelector('#sesion-hoy-texto')).toHaveTextContent(/^14 fichas \(14 nuevas\)/);
+  expect.soft(document.querySelector('#sesion-hoy-texto')).toHaveTextContent('unos 23 min.');
+  home.rerender(<SesionHoyCard onOpen={vi.fn()} preguntasPendientes={12} />);
+  await screen.findByText(/14 fichas .*10 preguntas, unos 33 min\./);
   home.unmount();
   render(<DailySession {...props} />);
   fireEvent.click(await screen.findByRole('button', { name: /Retomar sesión de recuerdo/ }));
