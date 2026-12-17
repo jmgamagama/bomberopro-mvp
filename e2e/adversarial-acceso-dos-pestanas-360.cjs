@@ -486,6 +486,7 @@ async function traspasoInvitado(browser, caso) {
     if (caso === 'cuota') {
       await origen.evaluate(id => {
         const set = Storage.prototype.setItem;
+        window.restaurarEscritura = () => { Storage.prototype.setItem = set; };
         let primera = true;
         Storage.prototype.setItem = function (key, value) {
           if (key === 'bomberopro:guest-signup-intent:v1' && primera) {
@@ -544,6 +545,34 @@ async function traspasoInvitado(browser, caso) {
     check(caso + ': copia solo con autorización renovada', caso === 'renovar'
       ? estado.copia === estado.original && !!estado.marca
       : !JSON.parse(estado.copia || '[]').some(x => x.id === 339) && estado.marca === null);
+    if (caso === 'cuota') {
+      // Repetir las instrucciones del aviso sin volver a sembrar el progreso.
+      await origen.evaluate(() => window.restaurarEscritura());
+      await origen.getByRole('button', { name: 'Salir (cerrar sesión)' }).click();
+      await pedir.waitFor();
+      check('reintento: sesión anterior cerrada', (await sesionPersistida(origen)).id === null);
+      await correo.fill(B.email);
+      await pedir.click();
+      await aviso.waitFor();
+      await enviarLogin(origen, B.email);
+      await correo.waitFor({ state: 'detached' });
+      check('reintento: entra de nuevo en B', (await sesionPersistida(origen)).id === B.id);
+      // Página limpia, sin addInitScript ni simulación de cuota.
+      const nueva = await ctx.newPage();
+      await nueva.goto(BASE + '/');
+      await nueva.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
+      const guardado = await nueva.evaluate(({ a, b }) => ({
+        original: localStorage.getItem('mira_demo_attempts_v2'),
+        copia: localStorage.getItem('mira_attempts_v1:' + b),
+        ajena: localStorage.getItem('mira_attempts_v1:' + a),
+        solicitud: localStorage.getItem('bomberopro:guest-signup-intent:v1'),
+        marca: localStorage.getItem('bomberopro:guest-migrated-to:v1:' + b),
+      }), { a: A.id, b: B.id });
+      check('reintento: una sola respuesta en B y original intacto',
+        guardado.original === estado.original && guardado.copia === estado.original);
+      check('reintento: sin copia en A y petición consumida',
+        guardado.ajena === null && guardado.solicitud === null && !!guardado.marca);
+    }
   } finally {
     await ctx.close();
   }
