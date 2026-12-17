@@ -25,11 +25,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify combined tree of 333 and 339 before building
         run: |
-          git fetch --no-tags --depth=1 origin 0c3f86048452080f632165a7aa1c83ab5ee98c57 4baebb033be1efae90d5c4bf3be05eaf796635ab 4f32bbe0e1e0729ab0ef898c3f412aa00d3cae1d
+          git fetch --no-tags --depth=1 origin 0c3f86048452080f632165a7aa1c83ab5ee98c57 4baebb033be1efae90d5c4bf3be05eaf796635ab dd8c1767846fd52ddd235200729f76be2c037bdd
           git restore --source=0c3f86048452080f632165a7aa1c83ab5ee98c57 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
-          git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 4f32bbe0e1e0729ab0ef898c3f412aa00d3cae1d | git apply --index
+          git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab dd8c1767846fd52ddd235200729f76be2c037bdd | git apply --3way --index
           git write-tree
-          test "$(git write-tree)" = "b4f77a9bf29dbb86e9cdab6f51358d8beb09b731"
+          test "$(git write-tree)" = "f8238c58e0f9a99323874a98a5e5801841e24ec8"
           git diff --exit-code
       - uses: actions/setup-node@v4
         with:
@@ -71,6 +71,7 @@ jobs:
             exit 1
           fi
           node e2e/adversarial-acceso-dos-pestanas-360.cjs 2>&1 | tee browser-evidence/acceptance.log
+          node e2e/adversarial-mazos-internos-360.cjs 2>&1 | tee browser-evidence/decks.log
       - name: Preserve synthetic acceptance logs
         if: always()
         uses: actions/upload-artifact@v4
