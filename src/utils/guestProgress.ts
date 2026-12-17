@@ -25,16 +25,47 @@ function store(): Storage | null {
   try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
 }
 
+// La marca compartida permite revocar desde otra pestaña. Solo quien la
+// creó conoce el destino, en memoria y hasta que se cierre o recargue.
+let requestId: string | null = null;
+let destination = '';
+
 export function markGuestSignupIntent(): void {
-  store()?.setItem(INTENT_KEY, new Date().toISOString());
+  destination = '';
+  requestId = null;
+  try {
+    const id = crypto.randomUUID();
+    store()?.setItem(INTENT_KEY, id);
+    requestId = id;
+  } catch { /* sin almacenamiento no se autoriza el traspaso */ }
 }
 
 export function hasGuestSignupIntent(): boolean {
-  return store()?.getItem(INTENT_KEY) != null;
+  try { return requestId !== null && store()?.getItem(INTENT_KEY) === requestId; }
+  catch { return false; }
+}
+
+export function setGuestTransferDestination(email: string): void {
+  destination = hasGuestSignupIntent() ? email.trim().toLowerCase() : '';
+}
+
+export function transferGuestProgressForSession(userId: string, email?: string): boolean {
+  if (!hasGuestSignupIntent()) return false;
+  if (!destination || destination !== email?.trim().toLowerCase()) {
+    requestId = null;
+    destination = '';
+    return false;
+  }
+  // El evento de alta corresponde a la sesión coincidente, incluso si
+  // la cuenta ya tenía todos los datos y no hubo claves que copiar.
+  migrateGuestProgress(userId);
+  return true;
 }
 
 /** Volver a estudiar sin cuenta revoca solo la solicitud, nunca los datos. */
 export function cancelGuestSignupIntent(knownIntent: boolean): boolean {
+  destination = '';
+  requestId = null;
   try {
     const s = store();
     if (!s) return !knownIntent;
@@ -75,7 +106,9 @@ export function migrateGuestProgress(userId: string): string[] {
   if (!s || !userId) return [];
   const copied = new Map<string, string>();
   try {
-    if (!s.getItem(INTENT_KEY)) return [];
+    if (!hasGuestSignupIntent()) return [];
+    requestId = null;
+    destination = '';
     // Consumir antes de escribir. Una falta de espacio no debe dejar la
     // solicitud disponible para la siguiente cuenta del dispositivo.
     s.removeItem(INTENT_KEY);

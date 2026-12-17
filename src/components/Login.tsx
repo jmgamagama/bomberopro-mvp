@@ -7,7 +7,7 @@ import {
   leerEnlaceInvitacion, mensajeErrorAcceso, mensajeErrorEnlace, mensajeErrorRecuperacion, SIN_CONEXION, SIN_RESPUESTA, SinRespuesta, conTiempoLimite,
   type MensajeAcceso, type ModoAcceso,
 } from '../lib/mensajesAcceso';
-import { cancelGuestSignupIntent, describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
+import { setGuestTransferDestination, cancelGuestSignupIntent, describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
 import { Lock, Loader2, ScrollText, Timer, Brain, ArrowRight, BookOpen, Eye, EyeOff, MailCheck, Save } from 'lucide-react';
 import BrandMark from './BrandMark';
 
@@ -89,6 +89,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (enVuelo.current) return;
+    if (pasarProgreso) setGuestTransferDestination(correo());
     enVuelo.current = true;
     setLoading(true);
     setMessage(null);
@@ -146,6 +147,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
       return;
     }
     if (enVuelo.current) return;
+    if (pasarProgreso) setGuestTransferDestination(correo());
     enVuelo.current = true;
     setLoading(true);
     setMessage(null);
@@ -197,6 +199,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
 
   const handleResend = async () => {
     if (enVuelo.current) return;
+    if (pasarProgreso) setGuestTransferDestination(correo());
     enVuelo.current = true;
     setLoading(true);
     try {
@@ -305,13 +308,13 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
             </p>
             {pasarProgreso ? (
               <p id="login-progreso-se-pasa" role="status" className="text-sm font-semibold text-slate-800">
-                Al entrar o activar tu cuenta en este dispositivo, lo pasamos a tu cuenta sin borrar nada de lo que ya tenga.
+                Al entrar o activar tu cuenta en este dispositivo, lo pasamos a tu cuenta sin borrar nada de lo que ya tenga. Mantén esta pestaña abierta sin recargar hasta completar el acceso.
               </p>
             ) : (
               <button
                 type="button"
                 id="btn-login-pasar-progreso"
-                onClick={() => { markGuestSignupIntent(); setPasarProgreso(true); }}
+                onClick={() => { markGuestSignupIntent(); setPasarProgreso(hasGuestSignupIntent()); }}
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100"
               >
                 <Save className="h-4 w-4" aria-hidden="true" /> Pasarlo a mi cuenta al entrar

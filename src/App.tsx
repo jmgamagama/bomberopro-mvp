@@ -66,7 +66,7 @@ import SesionHoyCard from './components/SesionHoyCard';
 import { AbrirMaterialContext, type AbrirMaterial } from './components/abrirMaterial';
 import type { DestinoMaterial } from './utils/materialEnContexto';
 import { comprobarRecordatorio } from './lib/recordatorio';
-import { clearPreferLogin, hasGuestSignupIntent, markGuestSignupIntent, markPreferLogin, migrateGuestProgress, prefersLogin } from './utils/guestProgress';
+import { clearPreferLogin, markGuestSignupIntent, markPreferLogin, transferGuestProgressForSession, prefersLogin } from './utils/guestProgress';
 import { precargarTemas } from './lib/temasCache';
 import Skeleton from './components/Skeleton';
 import AppShell from './components/AppShell';
@@ -264,9 +264,7 @@ export default function App() {
       // useLayoutEffect posterior llega tarde si el árbol se remonta con la cuenta nueva.
       if (nextId) {
         markPreferLogin();
-        const wasGuest = hasGuestSignupIntent();
-        migrateGuestProgress(nextId);
-        if (wasGuest) trackFunnel('signup_complete');
+        if (transferGuestProgressForSession(nextId, nextSession?.user?.email)) trackFunnel('signup_complete');
       }
       setLocalDataOwner(nextId);
       setSession(nextSession);
@@ -313,9 +311,7 @@ export default function App() {
     // Embudo: el invitado que pidió crear cuenta conserva su progreso (fichas, racha, simulacro).
     if (userId) {
       markPreferLogin();
-      const wasGuest = hasGuestSignupIntent();
-      migrateGuestProgress(userId);
-      if (wasGuest) trackFunnel('signup_complete');
+      if (transferGuestProgressForSession(userId, session?.user?.email)) trackFunnel('signup_complete');
     }
     const request = ++questionsRequest.current;
     trainingRequest.current += 1;

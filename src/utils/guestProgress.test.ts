@@ -7,6 +7,30 @@ import { clearPreferLogin, guestKeyPlan, hasGuestSignupIntent, markGuestSignupIn
 describe('progreso de invitado → cuenta', () => {
   beforeEach(() => window.localStorage.clear());
 
+  it('volver a invitado en otra pestaña invalida incluso una respuesta tardía del mismo correo', async () => {
+    vi.resetModules();
+    const origen = await import('./guestProgress');
+    localStorage.setItem(SRS_STORAGE_KEY + ':demo', 'repaso');
+    origen.markGuestSignupIntent();
+    origen.setGuestTransferDestination('a@example.test');
+    vi.resetModules();
+    const otra = await import('./guestProgress');
+    expect(otra.cancelGuestSignupIntent(false)).toBe(true);
+    expect(origen.transferGuestProgressForSession('a', 'a@example.test')).toBe(false);
+    expect(localStorage.getItem(SRS_STORAGE_KEY + ':a')).toBeNull();
+    expect(localStorage.getItem(SRS_STORAGE_KEY + ':demo')).toBe('repaso');
+  });
+
+  it('una segunda pestaña no consume la solicitud compartiendo localStorage', async () => {
+    localStorage.setItem(SRS_STORAGE_KEY + ':demo', 'repaso');
+    markGuestSignupIntent();
+    vi.resetModules();
+    const otra = await import('./guestProgress');
+    expect.soft(otra.hasGuestSignupIntent()).toBe(false);
+    expect.soft(otra.migrateGuestProgress('b')).toEqual([]);
+    expect(migrateGuestProgress('a')).toContain(SRS_STORAGE_KEY + ':a');
+  });
+
   it('si se llena el dispositivo al copiar la tanda, otra cuenta no hereda el intento', () => {
     localStorage.setItem(SRS_STORAGE_KEY + ':demo', 'repaso');
     localStorage.setItem(DAILY_PENDING_KEY + ':demo', 'posición');
