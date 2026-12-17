@@ -578,6 +578,64 @@ async function traspasoInvitado(browser, caso) {
   }
 }
 
+// #339. Generar la posición desde la interfaz, sin inyectar fichas ni notas.
+async function retomarComoAlumno(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route =>
+      new URL(route.request().url()).origin === new URL(BASE).origin
+        ? route.continue() : route.abort());
+    await installAuthRoutes(ctx, { hangEmails: [] }).ready;
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    await page.goto(BASE + '/');
+    const abrir = async p => {
+      await p.locator('#mobile-tab-mas').click();
+      await p.locator('#mas-sesion_diaria').click();
+      await p.locator('#daily-session-count').waitFor();
+    };
+    const responder = async (p, nota) => {
+      await p.locator('#btn-reveal-recall').click();
+      await p.locator('#btn-grade-' + nota).click();
+    };
+    await page.locator('#btn-exit-demo').waitFor();
+    await abrir(page);
+    await page.locator('#btn-start-daily-session').click();
+    await responder(page, 1);
+    await page.locator('#btn-reveal-recall').waitFor();
+    const siguiente = await page.locator('#daily-session-root h2').innerText();
+    const posicion = await page.evaluate(() => localStorage.getItem('dailyRecallPending_v1:demo'));
+    const { total } = JSON.parse(posicion);
+    if (!Number.isInteger(total) || total < 2 || total > 100) throw Error('Tamaño inesperado de tanda');
+    await page.locator('#btn-exit-demo').click();
+    await page.locator('#btn-login-pasar-progreso').click();
+    await enviarLogin(page, B.email);
+    await page.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
+    const alumno = await ctx.newPage();
+    await alumno.goto(BASE + '/');
+    await abrir(alumno);
+    const iniciar = alumno.locator('#btn-start-daily-session');
+    check('tanda: ofrece retomar en B', (await iniciar.innerText()).includes('Retomar'));
+    await iniciar.click();
+    await alumno.locator('#btn-reveal-recall').waitFor();
+    check('tanda: misma segunda ficha', siguiente === await alumno.locator('#daily-session-root h2').innerText());
+    for (let i = 1; i < total; i++) await responder(alumno, 2);
+    const resumen = await alumno.locator('#daily-session-grades').innerText();
+    check('tanda: conserva la dudosa inicial y suma las demás una vez',
+      resumen.trim() === 'La sabías: ' + (total - 1) + ' · Dudosas: 1 · No la sabías: 0', String(total));
+    await alumno.reload();
+    await alumno.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
+    const pendientes = await alumno.evaluate(ids => ids.map(id =>
+      localStorage.getItem('dailyRecallPending_v1:' + id)), ['demo', A.id, B.id]);
+    check('tanda: cierre persistente en B, A aislada e invitado intacto',
+      pendientes[0] === posicion && pendientes[1] === null && pendientes[2] === null);
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   console.log(`BASE=${BASE} head=#298 ${new Date().toISOString()}`);
   const browser = await chromium.launch();
@@ -587,6 +645,7 @@ async function traspasoInvitado(browser, caso) {
     await varianteRecargaAntes(browser);
     await varianteStorage(browser);
     for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
+    await retomarComoAlumno(browser);
   } finally {
     await browser.close();
   }
