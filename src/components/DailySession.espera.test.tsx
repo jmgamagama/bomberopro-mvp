@@ -7,11 +7,13 @@ import DailySession from './DailySession';
 import { loadRecallPoolForPlan } from '../data/recallCards';
 import { resetLocalDataOwnerForTests, setLocalDataOwner } from '../utils/localOwner';
 import { GRADE_AGAIN, recordRecallGrade } from '../utils/recallSrs';
-import { pendingKey } from '../utils/planHoy';
+import { pendingKey, pendingLimit } from '../utils/planHoy';
 import { readOwned } from '../utils/localOwner';
 import { loadReviewLog } from '../utils/recallReviewLog';
 import { marcarPrioridadDias } from '../utils/planDiario';
 import { localDayNumber } from '../utils/localDate';
+import { setDailyMinutes } from '../utils/studyPlan';
+import { tamanoSesionHoy } from '../utils/sesionHoy';
 
 vi.mock('../data/recallCards', async (importOriginal) => ({
   ...await importOriginal<typeof import('../data/recallCards')>(),
@@ -151,6 +153,45 @@ it('al revelar tras medianoche no sustituye la pregunta por una recién vencida'
   expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(card.prompt);
   fireEvent.click(document.querySelector('#btn-grade-2')!);
   expect(loadReviewLog().at(-1)).toMatchObject({ cardId: card.id, day: localDayNumber() });
+});
+
+it('retomar por minutos respeta los topes de tiempo y del plan', () => {
+  vi.stubEnv('VITE_PLAN_POR_USUARIO', 'true');
+  try {
+    expect(pendingLimit(6, 10, 'free')).toBe(10);
+    expect(pendingLimit(6, 10, 'pro')).toBe(60);
+    expect(pendingLimit(15, 30, 'pro')).toBe(90);
+    expect(pendingLimit(30, null, 'pro')).toBe(30);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('al aprender el ritmo durante una tanda conserva el orden y el desglose al retomar', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 17, 12));
+  setDailyMinutes(10);
+  for (let i = 0; i < 9; i++) recordRecallGrade('tema1', 'previa' + i, 2, new Date(), 100000);
+  const pool = Array.from({ length: 20 }, (_, i) => ({ ...card, id: 'id' + i, prompt: 'Pregunta ' + i }));
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue(pool);
+  expect(tamanoSesionHoy()).toBe(15);
+  const view = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 15');
+  vi.setSystemTime(new Date(2026, 11, 17, 12, 1, 40));
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  const next = screen.getByRole('heading', { level: 2 }).textContent;
+  view.unmount();
+  expect(tamanoSesionHoy()).toBe(6);
+  const home = render(<SesionHoyCard onOpen={vi.fn()} />);
+  await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
+  expect(document.querySelector('#sesion-hoy-texto')).toHaveTextContent(/^14 fichas \(14 nuevas\)/);
+  home.unmount();
+  render(<DailySession {...props} />);
+  fireEvent.click(await screen.findByRole('button', { name: /Retomar sesión de recuerdo/ }));
+  await screen.findByText('Recuerdo · 1 / 14');
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(next);
+  expect(loadReviewLog()).toHaveLength(10);
 });
 
 it('retoma solo lo pendiente del invitado y descarta la cola al terminar', async () => {

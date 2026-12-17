@@ -32,7 +32,7 @@ import { loadReviewLog, measuredElapsedMs } from '../utils/recallReviewLog';
 import ExamDateField from './ExamDateField';
 import DailyMinutesField from './DailyMinutesField';
 import FuenteOficial from './FuenteOficial';
-import { cardKey, pendingKey, pendingContext, planHoyDelDispositivo, restorePendingState } from '../utils/planHoy';
+import { cardKey, pendingKey, pendingContext, pendingLimit, planHoyDelDispositivo, restorePendingState } from '../utils/planHoy';
 import { resumenSesionHoy } from '../utils/sesionHoy';
 import { rachaViva, unidadRacha } from '../utils/racha';
 import RecordatorioDiario from './RecordatorioDiario';
@@ -124,9 +124,10 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     day: localDayNumber(), owner: getLocalDataOwner(), raw: firstRecall ? null : readOwned(pendingKey),
   }));
   const context = pendingContext(opening.day, plan, effectivePreferred, minutes, examDate);
+  const resumeLimit = pendingLimit(sessionSize, minutes, plan);
   const pendingState = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
-    ? restorePendingState(opening.raw, pool, context, sessionSize, srsSnapshot, opening.day)
-    : null, [context, firstRecall, opening, pool, sessionSize, srsSnapshot]);
+    ? restorePendingState(opening.raw, pool, context, resumeLimit, srsSnapshot, opening.day)
+    : null, [context, firstRecall, opening, pool, resumeLimit, srsSnapshot]);
   const [grades, setGrades] = useState<[number, number, number]>([0, 0, 0]);
   useEffect(() => {
     setGrades(pendingState?.grades ?? [0, 0, 0]);
@@ -267,7 +268,9 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
           <div className="space-y-2">
             <h2 className="text-2xl font-black tracking-tight text-slate-800">Sesión diaria</h2>
             <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-500">
-              Hasta {sessionSize} fichas de repaso de todos los temas disponibles. Sin opciones de examen: intenta recordar y revela la respuesta.
+              {pendingState
+                ? 'Retoma la tanda donde la dejaste. La estimación de tiempo y fichas se aplica a las tandas nuevas.'
+                : `Hasta ${sessionSize} fichas de repaso de todos los temas disponibles. Sin opciones de examen: intenta recordar y revela la respuesta.`}
             </p>
             {planesOn && plan === 'free' && (
               <p className="mx-auto max-w-md rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" id="daily-session-plan">

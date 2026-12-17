@@ -9,8 +9,9 @@ import { canAccessTopic, getVisibleTopic } from '../data/recallRegistry';
 import { INITIAL_QUESTIONS } from '../data/initialData';
 import { getAttempts } from './db';
 import { getPreferredDeckId } from './studyPreferences';
-import { getDailyMinutes, getExamDate, isFinalStretch } from './studyPlan';
-import { getPlan } from './plan';
+import { cardsForMinutes, getDailyMinutes, getExamDate, isFinalStretch, MIN_SECONDS_PER_CARD } from './studyPlan';
+import { getDailySessionSize, getPlan } from './plan';
+import { limitesPorPlanActivos } from '../config/features';
 import { GRADE_AGAIN, getCardSrs, type SrsStore } from './recallSrs';
 import { construirPlanDiario, fallosRecientesPorTema, loadPrioridad, type PlanDiario } from './planDiario';
 
@@ -93,15 +94,25 @@ export function pendingContext(day: number, plan: ReturnType<typeof getPlan>, to
   return JSON.stringify([day, plan, topic, minutes, examDate]);
 }
 
+// La mediana puede cambiar con cada nota. Para retomar, validar contra el
+// máximo posible de los minutos elegidos y mantener el límite del plan.
+export function pendingLimit(size: number, minutes: number | null, plan: ReturnType<typeof getPlan>) {
+  if (minutes === null) return size;
+  const max = cardsForMinutes(minutes, MIN_SECONDS_PER_CARD);
+  return limitesPorPlanActivos() && plan === 'free' ? Math.min(max, getDailySessionSize(plan)) : max;
+}
+
 /** Inicio muestra únicamente la tanda que se abrirá, sin rellenarla con fichas ya valoradas. */
 export function planDesdeInicio(pool: readonly RecallCard[], size: number, srs: SrsStore, preguntasPendientes: number) {
   const date = new Date();
   const day = localDayNumber(date);
   const preferredDeckId = temaPreferidoValido();
-  const context = pendingContext(day, getPlan(), preferredDeckId, getDailyMinutes(), getExamDate());
-  const pending = restorePending(readOwned(pendingKey), pool, context, size, srs, day);
+  const minutes = getDailyMinutes();
+  const tier = getPlan();
+  const context = pendingContext(day, tier, preferredDeckId, minutes, getExamDate());
+  const pending = restorePending(readOwned(pendingKey), pool, context, pendingLimit(size, minutes, tier), srs, day);
   const plan = planHoyDelDispositivo(pending.length ? pending : pool, {
-    size, srs, preguntasPendientes, preferredDeckId, date,
+    size: pending.length || size, srs, preguntasPendientes, preferredDeckId, date,
   });
   return pending.length ? { ...plan, cards: pending, temaPorFallos: null, retomar: true } : plan;
 }
