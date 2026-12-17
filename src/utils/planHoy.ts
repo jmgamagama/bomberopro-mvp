@@ -35,11 +35,12 @@ export function planHoyDelDispositivo(
   o: { size: number; srs: SrsStore; preferredDeckId?: string | null; preguntasPendientes?: number; date?: Date },
 ): PlanDiario {
   const date = o.date ?? new Date();
+  const preferred = o.preferredDeckId === undefined ? temaPreferidoValido() : o.preferredDeckId;
   return construirPlanDiario(pool, {
     size: o.size,
     srs: o.srs,
     date,
-    preferredDeckId: o.preferredDeckId === undefined ? temaPreferidoValido() : o.preferredDeckId,
+    preferredDeckId: preferred && pool.some(card => (card.topicId ?? card.deckId) === preferred) ? preferred : null,
     finalStretch: isFinalStretch(getExamDate()),
     fallos: fallosRecientesPorTema(pool, o.srs, intentosSeguros(), INITIAL_QUESTIONS, date),
     prioridad: loadPrioridad(),

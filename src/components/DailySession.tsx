@@ -117,13 +117,16 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
 
   // Un tema prioritario que el plan no incluye se ignora (reparto equilibrado).
   const preferredTopicRaw = preferredDeckId ? getVisibleTopic(preferredDeckId) : undefined;
-  const preferredTopic = preferredTopicRaw && canAccessTopic(preferredTopicRaw, plan) ? preferredTopicRaw : undefined;
+  const allowedTopic = preferredTopicRaw && canAccessTopic(preferredTopicRaw, plan) ? preferredTopicRaw : undefined;
+  const loadedTopics = useMemo(() => pool && new Set(pool.map(card => card.topicId ?? card.deckId)), [pool]);
+  const preferredTopic = allowedTopic && loadedTopics?.has(allowedTopic.id) ? allowedTopic : undefined;
   const effectivePreferred = preferredTopic?.id ?? null;
   // Mantener estable la cola durante el estudio, incluso al cruzar medianoche.
   const [opening] = useState(() => ({
     day: localDayNumber(), owner: getLocalDataOwner(), raw: firstRecall ? null : readOwned(pendingKey),
   }));
-  const context = pendingContext(opening.day, plan, effectivePreferred, minutes, examDate);
+  // La disponibilidad de red no cambia la preferencia que identifica la tanda guardada.
+  const context = pendingContext(opening.day, plan, allowedTopic?.id ?? null, minutes, examDate);
   const resumeLimit = pendingLimit(sessionSize, minutes, plan);
   const pendingState = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
     ? restorePendingState(opening.raw, pool, context, resumeLimit, srsSnapshot, opening.day)
@@ -291,6 +294,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
               </label>
               <select
                 id="daily-session-preferred"
+                disabled={loading}
                 value={effectivePreferred ?? 'todos'}
                 onChange={(e) => changePreferredDeck(e.target.value)}
                 className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800"
@@ -300,18 +304,24 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
                   <optgroup key={b.id} label={b.label}>
                     {b.topics.map((topic) => {
                       const isLocked = !canAccessTopic(topic, plan);
+                      const unavailable = loadedTopics !== null && !loadedTopics.has(topic.id);
                       const lotes = topic.decks.length > 1 ? ` (${topic.decks.length} lotes)` : '';
                       return (
-                        <option key={topic.id} value={topic.id} disabled={isLocked}>
+                        <option key={topic.id} value={topic.id} disabled={isLocked || unavailable}>
                           {topic.shortLabel} · {topic.name}
                           {lotes}
-                          {isLocked ? ' (Pro)' : ''}
+                          {isLocked ? ' (Pro)' : unavailable ? ' (sin fichas disponibles)' : ''}
                         </option>
                       );
                     })}
                   </optgroup>
                 ))}
               </select>
+              {allowedTopic && !preferredTopic && !loading && !loadError && (
+                <p className="mt-1 text-xs text-slate-500">
+                  El tema {allowedTopic.tema} no tiene fichas disponibles en esta sesión. Guardamos tu preferencia para cuando vuelva a estar disponible.
+                </p>
+              )}
               {preferredTopic && (
                 <p className="mt-1 text-xs text-slate-500">
                   La sesión prioriza el tema {preferredTopic.tema}

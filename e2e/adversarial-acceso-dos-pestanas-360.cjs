@@ -740,6 +740,12 @@ async function delFalloAlRepaso(browser) {
     await p.reload();
     await p.locator('#mobile-tab-mas').click();
     await p.locator('#mas-sesion_diaria').click();
+    if (process.env.QA_PUBLIC_DECKS === '1') {
+      await p.locator('#btn-start-daily-session:enabled').waitFor();
+      const option = id => p.locator('#daily-session-preferred option[value="' + id + '"]');
+      check('prioridad: T38 y T40 sin fichas quedan desactivados, T39 público disponible',
+        await option('tema38').isDisabled() && await option('tema40').isDisabled() && await option('tema39').isEnabled());
+    }
     await p.locator('#btn-start-daily-session').click();
     await p.locator('#btn-reveal-recall').click();
     await p.locator('#btn-grade-0').click();

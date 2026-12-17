@@ -7,12 +7,14 @@ import DailySession from './DailySession';
 import { loadRecallPoolForPlan } from '../data/recallCards';
 import { resetLocalDataOwnerForTests, setLocalDataOwner } from '../utils/localOwner';
 import { GRADE_AGAIN, recordRecallGrade } from '../utils/recallSrs';
-import { pendingKey, pendingLimit } from '../utils/planHoy';
+import { pendingKey, pendingLimit, planDesdeInicio } from '../utils/planHoy';
+import { loadSrs } from '../utils/recallSrs';
 import { readOwned } from '../utils/localOwner';
 import { loadReviewLog } from '../utils/recallReviewLog';
 import { marcarPrioridadDias } from '../utils/planDiario';
 import { localDayNumber } from '../utils/localDate';
 import { setDailyMinutes } from '../utils/studyPlan';
+import { getPreferredDeckId, setPreferredDeckId } from '../utils/studyPreferences';
 import { tamanoSesionHoy } from '../utils/sesionHoy';
 import { buildLocalDataExport, deleteLocalStudyData } from '../utils/localData';
 import { markGuestSignupIntent, migrateGuestProgress } from '../utils/guestProgress';
@@ -36,6 +38,33 @@ afterEach(() => {
   vi.resetAllMocks();
   resetLocalDataOwnerForTests();
   localStorage.clear();
+});
+
+it('Inicio recupera la prioridad por fallos si no se cargó el tema elegido', () => {
+  setPreferredDeckId('tema38');
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  recordRecallGrade(card.deckId, card.id, GRADE_AGAIN, yesterday);
+  const plan = planDesdeInicio([{ ...card, topicId: 'tema1' }], 1, loadSrs(), 0);
+  expect(plan.temaPorFallos).toBe('tema1');
+  expect(plan.cards[0].id).toBe(card.id);
+});
+
+it('solo ofrece temas cargados y conserva la preferencia si vuelve el mazo', async () => {
+  setPreferredDeckId('tema38');
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([{ ...card, topicId: 'tema1' }]);
+  const first = render(<DailySession {...props} />);
+  const selector = screen.getByLabelText('Tema prioritario') as HTMLSelectElement;
+  await screen.findByText(/El tema 38 no tiene fichas disponibles/);
+  expect(selector.querySelector('option[value="tema38"]')).toBeDisabled();
+  expect(selector.value).toBe('todos');
+  expect(screen.queryByText(/La sesión prioriza el tema 38/)).toBeNull();
+  expect(getPreferredDeckId()).toBe('tema38');
+  first.unmount();
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([{ ...card, topicId: 'tema38', deckId: 'tema38' }]);
+  render(<DailySession {...props} />);
+  await screen.findByText(/La sesión prioriza el tema 38/);
+  expect(screen.getByLabelText('Tema prioritario')).toHaveValue('tema38');
 });
 
 async function interrumpirTanda() {
