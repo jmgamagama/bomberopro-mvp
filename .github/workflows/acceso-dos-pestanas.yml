@@ -1,25 +1,8 @@
 name: Access browser acceptance
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/acceso-dos-pestanas.yml'
-      - 'e2e/adversarial-acceso-dos-pestanas-360.cjs'
-      - 'src/components/Login*'
-      - 'src/lib/authSessionGuard*'
-      - 'src/lib/supabase.ts'
-      - 'package.json'
-      - 'package-lock.json'
   push:
-    branches: [main, 'codex/fix-repaso-dudosas-y-sesion-minima']
-    paths:
-      - '.github/workflows/acceso-dos-pestanas.yml'
-      - 'e2e/adversarial-acceso-dos-pestanas-360.cjs'
-      - 'src/components/Login*'
-      - 'src/lib/authSessionGuard*'
-      - 'src/lib/supabase.ts'
-      - 'package.json'
-      - 'package-lock.json'
+    branches: ['codex/qa-333-339-0c3f860']
 
 permissions:
   contents: read
@@ -40,6 +23,14 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      - name: Verify combined tree of 333 and 339 before building
+        run: |
+          git fetch --no-tags --depth=1 origin 0c3f86048452080f632165a7aa1c83ab5ee98c57 4baebb033be1efae90d5c4bf3be05eaf796635ab 4f32bbe0e1e0729ab0ef898c3f412aa00d3cae1d
+          git restore --source=0c3f86048452080f632165a7aa1c83ab5ee98c57 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
+          git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 4f32bbe0e1e0729ab0ef898c3f412aa00d3cae1d | git apply --index
+          git write-tree
+          test "$(git write-tree)" = "b4f77a9bf29dbb86e9cdab6f51358d8beb09b731"
+          git diff --exit-code
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -53,6 +44,8 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/access-browser/node_modules" >> "$GITHUB_ENV"
       - name: Build with synthetic backend
         run: npm run build
+      - run: npm run auditar:bundle-interno
+      - run: npm run auditar:bundle-pendiente
       - name: Run versioned browser acceptance
         shell: bash
         run: |
