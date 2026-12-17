@@ -1,9 +1,38 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DAILY_PENDING_KEY } from './localOwner';
+import { SRS_STORAGE_KEY } from './recallSrs';
 import { clearPreferLogin, guestKeyPlan, hasGuestSignupIntent, markGuestSignupIntent, markPreferLogin, migrateGuestProgress, prefersLogin } from './guestProgress';
 
 describe('progreso de invitado → cuenta', () => {
   beforeEach(() => window.localStorage.clear());
+
+  it('si se llena el dispositivo al copiar la tanda, otra cuenta no hereda el intento', () => {
+    localStorage.setItem(SRS_STORAGE_KEY + ':demo', 'repaso');
+    localStorage.setItem(DAILY_PENDING_KEY + ':demo', 'posición');
+    localStorage.setItem('mira_tema_preferido_v1:demo', 'tema1');
+    localStorage.setItem('mira_tema_preferido_v1:a', 'tema2');
+    markGuestSignupIntent();
+    const set = Storage.prototype.setItem;
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === DAILY_PENDING_KEY + ':a') throw new DOMException('lleno', 'QuotaExceededError');
+      set.call(this, key, value);
+    });
+    try {
+      migrateGuestProgress('a');
+      expect(spy).toHaveBeenCalledWith(DAILY_PENDING_KEY + ':a', 'posición');
+    } finally {
+      spy.mockRestore();
+    }
+    expect.soft(migrateGuestProgress('b')).toEqual([]);
+    expect.soft(localStorage.getItem(DAILY_PENDING_KEY + ':b')).toBeNull();
+    expect.soft(localStorage.getItem(SRS_STORAGE_KEY + ':a')).toBeNull();
+    expect(localStorage.getItem('mira_tema_preferido_v1:a')).toBe('tema2');
+    expect(localStorage.getItem(DAILY_PENDING_KEY + ':demo')).toBe('posición');
+    markGuestSignupIntent();
+    expect(migrateGuestProgress('a')).toContain(DAILY_PENDING_KEY + ':a');
+    expect(localStorage.getItem(SRS_STORAGE_KEY + ':a')).toBe('repaso');
+  });
 
   it('sin intención explícita no copia nada (equipo compartido)', () => {
     localStorage.setItem('mira_recall_srs_v1:demo', '{"v":1}');

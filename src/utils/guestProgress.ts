@@ -55,26 +55,35 @@ export function guestKeyPlan(userId: string, s: Storage | null = store()): Array
 
 /**
  * Copia el progreso de invitado a la cuenta si hubo intención de registrarse. Devuelve las claves
- * copiadas. Idempotente: una segunda llamada no copia nada.
+ * copiadas. Si falla, el invitado puede volver a solicitar la copia desde el acceso.
  */
 export function migrateGuestProgress(userId: string): string[] {
   const s = store();
-  if (!s || !userId || !hasGuestSignupIntent()) return [];
-  const copied: string[] = [];
+  if (!s || !userId) return [];
+  const copied = new Map<string, string>();
   try {
+    if (!s.getItem(INTENT_KEY)) return [];
+    // Consumir antes de escribir. Una falta de espacio no debe dejar la
+    // solicitud disponible para la siguiente cuenta del dispositivo.
+    s.removeItem(INTENT_KEY);
     for (const [from, to] of guestKeyPlan(userId, s)) {
       if (s.getItem(to) !== null) continue;
       const v = s.getItem(from);
       if (v === null) continue;
       s.setItem(to, v);
-      copied.push(to);
+      copied.set(to, v);
     }
-    s.setItem(DONE_PREFIX + userId, new Date().toISOString());
-    s.removeItem(INTENT_KEY);
   } catch {
-    /* almacenamiento lleno: se reintenta en el próximo inicio de sesión */
+    // No dejar SRS sin posición ni borrar cambios posteriores de otra pestaña.
+    for (const [key, value] of copied) {
+      try {
+        if (s.getItem(key) === value) s.removeItem(key);
+      } catch { /* el almacenamiento ya no está disponible */ }
+    }
+    return [];
   }
-  return copied;
+  try { s.setItem(DONE_PREFIX + userId, new Date().toISOString()); } catch { /* marca informativa */ }
+  return [...copied.keys()];
 }
 
 export interface GuestProgressSummary {
