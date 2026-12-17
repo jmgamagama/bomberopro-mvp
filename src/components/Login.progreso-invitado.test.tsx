@@ -51,6 +51,29 @@ describe('Login · progreso de invitado', () => {
     expect(screen.getByRole('button', { name: /prueba 15 preguntas/i })).toBeInTheDocument();
   });
 
+  it('avisa si no se puede cancelar y permite reintentar sin borrar el progreso', async () => {
+    guardarProgresoInvitado();
+    markGuestSignupIntent();
+    const continuar = vi.fn();
+    const user = userEvent.setup();
+    render(<Login onContinueGuest={continuar} />);
+    const boton = screen.getByRole('button', { name: /Seguir sin cuenta con mi progreso/ });
+    const spy = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('bloqueado', 'SecurityError');
+    });
+    try {
+      await user.click(boton);
+      expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cancelar');
+      expect(continuar).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+    await user.click(boton);
+    expect(continuar).toHaveBeenCalledOnce();
+    expect(hasGuestSignupIntent()).toBe(false);
+    expect(localStorage.getItem('mira_demo_attempts_v2')).toBeTruthy();
+  });
+
   it('sin intención previa, pasar el progreso exige pulsar un botón (equipo compartido)', async () => {
     guardarProgresoInvitado();
     render(<Login onStartDemo={() => {}} onContinueGuest={() => {}} />);

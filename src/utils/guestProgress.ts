@@ -33,6 +33,19 @@ export function hasGuestSignupIntent(): boolean {
   return store()?.getItem(INTENT_KEY) != null;
 }
 
+/** Volver a estudiar sin cuenta revoca solo la solicitud, nunca los datos. */
+export function cancelGuestSignupIntent(knownIntent: boolean): boolean {
+  try {
+    const s = store();
+    if (!s) return !knownIntent;
+    if (s.getItem(INTENT_KEY) === null) return true;
+    s.removeItem(INTENT_KEY);
+    return s.getItem(INTENT_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
 /** Claves de progreso de invitado presentes → clave destino para `userId`. */
 export function guestKeyPlan(userId: string, s: Storage | null = store()): Array<[string, string]> {
   if (!s) return [];

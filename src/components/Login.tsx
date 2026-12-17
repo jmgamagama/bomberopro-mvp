@@ -7,7 +7,7 @@ import {
   leerEnlaceInvitacion, mensajeErrorAcceso, mensajeErrorEnlace, mensajeErrorRecuperacion, SIN_CONEXION, SIN_RESPUESTA, SinRespuesta, conTiempoLimite,
   type MensajeAcceso, type ModoAcceso,
 } from '../lib/mensajesAcceso';
-import { describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
+import { cancelGuestSignupIntent, describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
 import { Lock, Loader2, ScrollText, Timer, Brain, ArrowRight, BookOpen, Eye, EyeOff, MailCheck, Save } from 'lucide-react';
 import BrandMark from './BrandMark';
 
@@ -45,6 +45,16 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
   // Pasar ese progreso a la cuenta exige un gesto explícito (equipos compartidos): viene marcado si
   // el alumno pulsó «… y guardar mi progreso»; si no, puede pedirlo aquí.
   const [pasarProgreso, setPasarProgreso] = useState(() => hasGuestSignupIntent());
+  const [cancelError, setCancelError] = useState(false);
+  const volverSinCuenta = (continuar: () => void) => {
+    if (!cancelGuestSignupIntent(pasarProgreso)) {
+      setCancelError(true);
+      return;
+    }
+    setCancelError(false);
+    setPasarProgreso(false);
+    continuar();
+  };
   const [enlace] = useState(() => leerEnlaceInvitacion(typeof window === 'undefined' ? '' : window.location.search));
   const [email, setEmail] = useState(enlace.email);
   const [password, setPassword] = useState('');
@@ -282,6 +292,11 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
       </header>
 
       <main className="max-w-md mx-auto px-5 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        {cancelError && (
+          <p role="alert" className="mb-3 text-sm font-semibold text-red-800">
+            No se pudo cancelar el traspaso. Comprueba el almacenamiento del navegador y vuelve a intentarlo antes de entrar con otra cuenta.
+          </p>
+        )}
         {onContinueGuest && hayProgresoInvitado && (
           <section aria-labelledby="titulo-progreso-invitado" id="login-progreso-invitado" className="mb-5 space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50 p-4">
             <h3 id="titulo-progreso-invitado" className="text-base font-bold text-slate-900">Tu progreso sin cuenta</h3>
@@ -305,7 +320,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
             <button
               type="button"
               id="btn-login-seguir-invitado"
-              onClick={onContinueGuest}
+              onClick={() => volverSinCuenta(onContinueGuest)}
               className="min-h-11 w-full text-sm font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-800"
             >
               Seguir sin cuenta con mi progreso
@@ -317,7 +332,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
             <button
               type="button"
               id="btn-login-demo"
-              onClick={onStartDemo}
+              onClick={() => volverSinCuenta(onStartDemo)}
               className="w-full min-h-12 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-base font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 cursor-pointer"
             >
               <BookOpen className="w-5 h-5" aria-hidden="true" />

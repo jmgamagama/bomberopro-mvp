@@ -19,6 +19,7 @@ vi.mock('./lib/supabase', () => ({
 }));
 
 import App from './App';
+import { hasGuestSignupIntent, migrateGuestProgress } from './utils/guestProgress';
 
 describe('volver con progreso de invitado', () => {
   beforeEach(() => {
@@ -44,6 +45,23 @@ describe('volver con progreso de invitado', () => {
     // Eligió seguir sin cuenta: al volver otro día entra directo, sin pasar otra vez por la pantalla de acceso.
     expect(localStorage.getItem('bomberopro:prefer-login:v1')).toBeNull();
   });
+
+  it.each([/Seguir sin cuenta con mi progreso/i, /prueba 15 preguntas/i])(
+    'elegir %s revoca el traspaso antes de entrar con otra cuenta',
+    async (opcion) => {
+      const user = userEvent.setup();
+      const original = localStorage.getItem('mira_demo_attempts_v2');
+      render(<App />);
+      await user.click(await screen.findByRole('button', { name: /Pasarlo a mi cuenta al entrar/i }));
+      expect(hasGuestSignupIntent()).toBe(true);
+      await user.click(screen.getByRole('button', { name: opcion }));
+      await screen.findByRole('region', { name: /modo invitado/i });
+      expect.soft(hasGuestSignupIntent()).toBe(false);
+      expect.soft(migrateGuestProgress('otra')).toEqual([]);
+      expect(localStorage.getItem('mira_attempts_v1:otra')).toBeNull();
+      expect(localStorage.getItem('mira_demo_attempts_v2')).toBe(original);
+    },
+  );
 
   it('al volver tras «Seguir sin cuenta» entra directo al modo invitado, sin la pantalla de acceso', async () => {
     const user = userEvent.setup();
