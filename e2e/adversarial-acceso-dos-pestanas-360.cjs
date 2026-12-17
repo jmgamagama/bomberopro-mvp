@@ -483,6 +483,23 @@ async function traspasoInvitado(browser, caso) {
     await abrirLogin(otra);
     const pedir = origen.locator('#btn-login-pasar-progreso');
     const aviso = origen.locator('#login-progreso-se-pasa');
+    if (caso === 'cuota') {
+      await origen.evaluate(id => {
+        const set = Storage.prototype.setItem;
+        let primera = true;
+        Storage.prototype.setItem = function (key, value) {
+          if (key === 'bomberopro:guest-signup-intent:v1' && primera) {
+            primera = false;
+            throw new DOMException('lleno', 'QuotaExceededError');
+          }
+          if (key === 'mira_attempts_v1:' + id) throw new DOMException('lleno', 'QuotaExceededError');
+          return set.call(this, key, value);
+        };
+      }, B.id);
+      await pedir.click();
+      await origen.getByText(/No se pudo solicitar la copia/).waitFor();
+      check('cuota: no promete una copia sin solicitud', !(await aviso.isVisible()));
+    }
     await pedir.click();
     await aviso.waitFor();
     await otra.locator('#btn-login-pasar-progreso').waitFor();
@@ -492,7 +509,7 @@ async function traspasoInvitado(browser, caso) {
       await otra.locator('#btn-login-seguir-invitado').click();
       await pedir.waitFor();
       check('revocar: conserva el formulario original', await correo.inputValue() === B.email);
-    } else {
+    } else if (caso !== 'cuota') {
       // Una dirección ajena al mapa de usuarios sintéticos fuerza un 400.
       const fallo = origen.waitForResponse(r => r.url().startsWith(AUTH + '/auth/v1/token') &&
         r.request().method() === 'POST' && r.status() === 400);
@@ -509,6 +526,13 @@ async function traspasoInvitado(browser, caso) {
     }
     await enviarLogin(origen, B.email);
     await correo.waitFor({ state: 'detached' });
+    if (caso === 'cuota') {
+      const error = origen.getByText(/No se pudo completar la copia/);
+      await error.waitFor();
+      await origen.getByRole('alert').filter({ has: error }).getByRole('button', { name: 'Entendido' }).click();
+      await error.waitFor({ state: 'detached' });
+      check('cuota: avisa tras entrar y permite cerrar el aviso', !(await error.isVisible()));
+    }
     const sesion = await sesionPersistida(origen);
     check(caso + ': acceso efectivo con B', sesion.id === B.id);
     const estado = await otra.evaluate(id => ({
@@ -533,7 +557,7 @@ async function traspasoInvitado(browser, caso) {
     await varianteInversa(browser);
     await varianteRecargaAntes(browser);
     await varianteStorage(browser);
-    for (const caso of ['revocar', 'cambiar', 'renovar']) await traspasoInvitado(browser, caso);
+    for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
   } finally {
     await browser.close();
   }

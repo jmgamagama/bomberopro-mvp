@@ -46,6 +46,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
   // el alumno pulsó «… y guardar mi progreso»; si no, puede pedirlo aquí.
   const [pasarProgreso, setPasarProgreso] = useState(() => hasGuestSignupIntent());
   const [cancelError, setCancelError] = useState(false);
+  const [requestError, setRequestError] = useState(false);
   const volverSinCuenta = (continuar: () => void) => {
     if (!cancelGuestSignupIntent(pasarProgreso)) {
       setCancelError(true);
@@ -318,6 +319,11 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
         {onContinueGuest && hayProgresoInvitado && (
           <section aria-labelledby="titulo-progreso-invitado" id="login-progreso-invitado" className="mb-5 space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50 p-4">
             <h3 id="titulo-progreso-invitado" className="text-base font-bold text-slate-900">Tu progreso sin cuenta</h3>
+            {requestError && (
+              <p role="alert" className="text-sm font-semibold text-red-800">
+                No se pudo solicitar la copia. Comprueba el almacenamiento del navegador y vuelve a pulsar el botón antes de entrar.
+              </p>
+            )}
             <p className="text-sm text-slate-700">
               En este dispositivo tienes {describeGuestProgress(progresoInvitado)} sin cuenta.
             </p>
@@ -331,7 +337,9 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
                 id="btn-login-pasar-progreso"
                 onClick={() => {
                   markGuestSignupIntent();
-                  setPasarProgreso(setGuestTransferDestination(correo()));
+                  const requested = setGuestTransferDestination(correo());
+                  setRequestError(!requested);
+                  setPasarProgreso(requested);
                 }}
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100"
               >

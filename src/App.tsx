@@ -239,6 +239,7 @@ export default function App() {
     document.title = `${SCREEN_TITLES[currentScreen]} | BomberoPro`;
   }, [currentScreen]);
 
+  const [copyFailureOwner, setCopyFailureOwner] = useState<string | null>(null);
   // Initial load
   useEffect(() => {
     const states = getSafeMemoryStates();
@@ -255,6 +256,7 @@ export default function App() {
     const acceptSession = (nextSession: any) => {
       const nextId = nextSession?.user?.id ?? null;
       if (authUserId.current !== nextId) {
+        setCopyFailureOwner(null);
         authUserId.current = nextId;
         questionsRequest.current += 1;
         trainingRequest.current += 1;
@@ -264,7 +266,9 @@ export default function App() {
       // useLayoutEffect posterior llega tarde si el árbol se remonta con la cuenta nueva.
       if (nextId) {
         markPreferLogin();
-        if (transferGuestProgressForSession(nextId, nextSession?.user?.email)) trackFunnel('signup_complete');
+        if (transferGuestProgressForSession(nextId, nextSession?.user?.email, () => setCopyFailureOwner(nextId))) {
+          trackFunnel('signup_complete');
+        }
       }
       setLocalDataOwner(nextId);
       setSession(nextSession);
@@ -308,11 +312,7 @@ export default function App() {
   useLayoutEffect(() => {
     if (loadingAuth) return;
     const userId = session?.user?.id ?? null;
-    // Embudo: el invitado que pidió crear cuenta conserva su progreso (fichas, racha, simulacro).
-    if (userId) {
-      markPreferLogin();
-      if (transferGuestProgressForSession(userId, session?.user?.email)) trackFunnel('signup_complete');
-    }
+    // acceptSession ya resolvió la copia antes de mostrar la cuenta.
     const request = ++questionsRequest.current;
     trainingRequest.current += 1;
     setProgressOwner(userId);
@@ -940,6 +940,12 @@ export default function App() {
       <UpdateBanner />
       <SaveFailureBanner />
       <SaveStatus />
+      {copyFailureOwner && session?.user?.id === copyFailureOwner && !isDemoMode && (
+        <div role="alert" className="bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p>No se pudo completar la copia. Tu progreso de invitado sigue en este navegador. Comprueba el espacio disponible sin borrar los datos del sitio. Para reintentarlo, cierra sesión y pulsa «Pasarlo a mi cuenta al entrar».</p>
+          <button type="button" className="min-h-11 font-bold underline" onClick={() => setCopyFailureOwner(null)}>Entendido</button>
+        </div>
+      )}
       {session && !isDemoMode && showLegacyImport && (
         <div role="region" aria-label="Progreso antiguo" className="border-b border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-slate-800">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">

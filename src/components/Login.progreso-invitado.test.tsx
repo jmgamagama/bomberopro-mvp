@@ -107,6 +107,26 @@ describe('Login · progreso de invitado', () => {
     expect(screen.getByRole('button', { name: /prueba 15 preguntas/i })).toBeInTheDocument();
   });
 
+  it('avisa cuando no cabe la solicitud y permite repetirla', async () => {
+    guardarProgresoInvitado();
+    const user = userEvent.setup();
+    render(<Login onContinueGuest={() => {}} />);
+    const pedir = screen.getByRole('button', { name: /Pasarlo a mi cuenta/ });
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('lleno', 'QuotaExceededError');
+    });
+    try {
+      await user.click(pedir);
+      expect(screen.getByRole('alert')).toHaveTextContent(/No se pudo solicitar la copia/i);
+      expect(hasGuestSignupIntent()).toBe(false);
+      await user.click(pedir);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(hasGuestSignupIntent()).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('avisa si no se puede cancelar y permite reintentar sin borrar el progreso', async () => {
     guardarProgresoInvitado();
     markGuestSignupIntent();

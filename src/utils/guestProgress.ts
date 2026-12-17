@@ -62,7 +62,7 @@ export function setGuestTransferDestination(email: string): boolean {
   return true;
 }
 
-export function transferGuestProgressForSession(userId: string, email?: string): boolean {
+export function transferGuestProgressForSession(userId: string, email?: string, onFailure?: () => void): boolean {
   if (!hasGuestSignupIntent()) return false;
   if (!destination || destination !== email?.trim().toLowerCase()) {
     requestId = null;
@@ -71,7 +71,10 @@ export function transferGuestProgressForSession(userId: string, email?: string):
   }
   // El evento de alta corresponde a la sesión coincidente, incluso si
   // la cuenta ya tenía todos los datos y no hubo claves que copiar.
-  migrateGuestProgress(userId);
+  if (copyGuestProgress(userId) === null) {
+    onFailure?.();
+    return false;
+  }
   return true;
 }
 
@@ -115,8 +118,14 @@ export function guestKeyPlan(userId: string, s: Storage | null = store()): Array
  * copiadas. Si falla, el invitado puede volver a solicitar la copia desde el acceso.
  */
 export function migrateGuestProgress(userId: string): string[] {
+  return copyGuestProgress(userId) ?? [];
+}
+
+// Una cuenta que ya tenía todas sus claves no necesita escrituras.
+// Distinguir ese resultado válido ([]) de una copia interrumpida (null).
+function copyGuestProgress(userId: string): string[] | null {
   const s = store();
-  if (!s || !userId) return [];
+  if (!s || !userId) return null;
   const copied = new Map<string, string>();
   try {
     if (!hasGuestSignupIntent()) return [];
@@ -139,7 +148,7 @@ export function migrateGuestProgress(userId: string): string[] {
         if (s.getItem(key) === value) s.removeItem(key);
       } catch { /* el almacenamiento ya no está disponible */ }
     }
-    return [];
+    return null;
   }
   try { s.setItem(DONE_PREFIX + userId, new Date().toISOString()); } catch { /* marca informativa */ }
   return [...copied.keys()];

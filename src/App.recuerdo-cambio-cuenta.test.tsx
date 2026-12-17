@@ -100,6 +100,31 @@ describe('Recuerdo y sesión diaria: cambio directo A→B no filtra el estado de
     expect(JSON.stringify(localStorage)).not.toContain('a@example.test');
   });
 
+  it('si falta espacio, solo A ve el aviso de copia fallida y se mantiene el original', async () => {
+    getSession.mockResolvedValue({ data: { session: null } });
+    vi.mocked(supabase!.auth.signInWithPassword).mockImplementationOnce(() => new Promise(() => {}));
+    localStorage.setItem('bomberopro:prefer-login:v1', '1');
+    localStorage.setItem('mira_demo_attempts_v2', '[{"id":"demo"}]');
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Pasarlo a mi cuenta/ }));
+    const email = screen.getByLabelText(/correo electrónico/i);
+    fireEvent.change(email, { target: { value: 'a@example.test' } });
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'ficticia' } });
+    fireEvent.submit(email.closest('form')!);
+    const set = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === 'mira_attempts_v1:a') throw new DOMException('lleno', 'QuotaExceededError');
+      set.call(this, key, value);
+    });
+    await cambiar('SIGNED_IN', { user: { id: 'a', email: 'a@example.test' } });
+    expect(screen.getByText(/No se pudo completar la copia/i)).toBeVisible();
+    expect(localStorage.getItem('mira_demo_attempts_v2')).toBe('[{"id":"demo"}]');
+    expect(localStorage.getItem('mira_attempts_v1:a')).toBeNull();
+    await cambiar('SIGNED_IN', cuenta('b'));
+    expect(screen.queryByText(/No se pudo completar la copia/i)).toBeNull();
+    expect(localStorage.getItem('mira_attempts_v1:b')).toBeNull();
+  });
+
   it('en Recuerdo, B no ve el estado de las fichas de A', async () => {
     await sembrarProgresoDeA();
     render(<App />);
