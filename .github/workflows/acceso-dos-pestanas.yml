@@ -25,11 +25,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify combined tree of 333 and 339 before building
         run: |
-          git fetch --no-tags --depth=1 origin 228b87c87791296092884054f4de76d59f9ba52e 4baebb033be1efae90d5c4bf3be05eaf796635ab d9951a6bee81c16186b9d8163a6f86faa2e30d58
+          git fetch --no-tags --depth=1 origin 228b87c87791296092884054f4de76d59f9ba52e 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
           git restore --source=228b87c87791296092884054f4de76d59f9ba52e --staged --worktree .github/workflows/acceso-dos-pestanas.yml
-          git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab d9951a6bee81c16186b9d8163a6f86faa2e30d58 | git apply --3way --index
+          git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb | git apply --3way --index
           git write-tree
-          test "$(git write-tree)" = "79c50111b21b80d06066572e115025fb74bb1a97"
+          test "$(git write-tree)" = "11d0723e6d596a3346792e3dffc389ab2d2cf7f4"
           git diff --exit-code
       - uses: actions/setup-node@v4
         with:
@@ -37,6 +37,8 @@ jobs:
           cache: npm
       - name: Install app dependencies
         run: npm ci
+      - name: Check account changes during synthetic requests
+        run: npm test -- mazosInternos.adversarial serverDeckCache
       - name: Install pinned Playwright and Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/access-browser" --no-audit --no-fund playwright@1.62.1
