@@ -604,6 +604,8 @@ async function retomarComoAlumno(browser) {
     await page.locator('#btn-exit-demo').waitFor();
     await abrir(page);
     await page.locator('#btn-start-daily-session').click();
+    const pregunta = p => p.locator('#daily-session-root h2').innerText();
+    const dudosa = await pregunta(page);
     await responder(page, 1);
     await page.locator('#btn-reveal-recall').waitFor();
     const siguiente = await page.locator('#daily-session-root h2').innerText();
@@ -632,6 +634,54 @@ async function retomarComoAlumno(browser) {
       localStorage.getItem('dailyRecallPending_v1:' + id)), ['demo', A.id, B.id]);
     check('tanda: cierre persistente en B, A aislada e invitado intacto',
       pendientes[0] === posicion && pendientes[1] === null && pendientes[2] === null);
+
+    // Avanzar el calendario del navegador, sin modificar la cola ni sembrar notas.
+    // Identificar la ficha por su clave en el historial y por su enunciado en pantalla.
+    await page.close();
+    const historial = id => alumno.evaluate(owner => {
+      const { d } = JSON.parse(localStorage.getItem('mira_recall_srs_v1:' + owner));
+      return Object.entries(d).flatMap(([deck, cards]) =>
+        Object.entries(cards).map(([card, v]) => ({
+          key: JSON.stringify([deck, card]), interval: v[0], due: v[2], grade: v[6], day: v[7],
+        })));
+    }, id);
+    const [primera] = await historial('demo');
+    const inicio = await historial(B.id);
+    check('repaso: la dudosa vence al día siguiente en B', inicio.length === total &&
+      inicio.some(c => c.key === primera.key && c.grade === 1 && c.due === primera.day + 1));
+    const avanzar = async dias => {
+      const fecha = await alumno.evaluate(day => {
+        const d = new Date(day * 86400000);
+        return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12).getTime();
+      }, primera.day + dias);
+      await alumno.clock.setFixedTime(new Date(fecha));
+      await abrir(alumno);
+      await iniciar.click();
+    };
+    await avanzar(1);
+    let veces = 0;
+    for (let i = 0; i < total; i++) {
+      await alumno.locator('#btn-reveal-recall').waitFor();
+      const repetir = await pregunta(alumno) === dudosa;
+      if (repetir) veces++;
+      await responder(alumno, repetir ? 1 : 2);
+    }
+    await alumno.locator('#daily-session-grades').waitFor();
+    const segundo = await historial(B.id);
+    check('repaso: D+1 recupera las mismas fichas y la dudosa una vez', veces === 1 &&
+      segundo.length === total && segundo.every(c => c.day === primera.day + 1 && inicio.some(x => x.key === c.key)));
+    check('repaso: dos dudas vencen en D+3 y dos aciertos en D+4',
+      segundo.every(c => c.key === primera.key
+        ? c.grade === 1 && c.interval === 2 && c.due === primera.day + 3
+        : c.grade === 2 && c.interval === 3 && c.due === primera.day + 4));
+    await avanzar(3);
+    await alumno.locator('#btn-reveal-recall').waitFor();
+    check('repaso: D+3 muestra primero la dudosa antes de introducir nuevas', await pregunta(alumno) === dudosa);
+    await responder(alumno, 2);
+    const resuelta = (await historial(B.id)).find(c => c.key === primera.key);
+    check('repaso: acierto diferido alarga el intervalo solo en B', resuelta?.grade === 2 &&
+      resuelta.day === primera.day + 3 && resuelta.interval > 2 &&
+      JSON.stringify(await historial('demo')) === JSON.stringify([primera]));
   } finally {
     await ctx.close();
   }
