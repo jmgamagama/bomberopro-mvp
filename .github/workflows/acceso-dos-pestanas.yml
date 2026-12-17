@@ -11,7 +11,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
   push:
-    branches: [main, 'codex/fix-repaso-dudosas-y-sesion-minima']
+    branches: [main]
     paths:
       - '.github/workflows/acceso-dos-pestanas.yml'
       - 'e2e/adversarial-acceso-dos-pestanas-360.cjs'
