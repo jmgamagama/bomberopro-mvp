@@ -787,11 +787,14 @@ export default function App() {
   const autoGuestDone = useRef(false);
   const autoGuestPending = !loadingAuth && !session && (!!supabase || GUEST_SIN_BACKEND) && !isDemoMode && !prefersLogin() && !llegaPorInvitacion && !retornoAuthInicial && !autoGuestDone.current;
   useEffect(() => {
-    if (!autoGuestPending) return;
+    // Decidir una sola vez al terminar la carga. Si ya mostramos el acceso,
+    // otra pestaña que quite prefer-login no debe desmontar este formulario.
+    if (loadingAuth || autoGuestDone.current) return;
     autoGuestDone.current = true;
+    if (!autoGuestPending) return;
     trackFunnel('landing_view');
     handleStartDemo();
-  }, [autoGuestPending]);
+  }, [loadingAuth, autoGuestPending]);
 
   // Primer uso automático (invitado): bienvenida/inicio. Botón «Prueba 15 preguntas» del acceso: directo a las preguntas.
   const handleStartDemo = (directo = false) => {

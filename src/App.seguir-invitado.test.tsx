@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Conversión (01-nov-2026): el invitado que salió a la pantalla de acceso y vuelve con progreso
 // guardado puede seguir sin cuenta desde el inicio, sin que se le abra otra vez la demo de 15 preguntas.
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import './test/setup';
@@ -44,6 +44,21 @@ describe('volver con progreso de invitado', () => {
     expect(JSON.parse(localStorage.getItem('mira_demo_attempts_v2') ?? '[]')).toHaveLength(1);
     // Eligió seguir sin cuenta: al volver otro día entra directo, sin pasar otra vez por la pantalla de acceso.
     expect(localStorage.getItem('bomberopro:prefer-login:v1')).toBeNull();
+  });
+
+  it('seguir como invitado en otra pestaña revoca la copia sin interrumpir este acceso', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const correo = await screen.findByLabelText(/correo electrónico/i);
+    await user.type(correo, 'b@example.test');
+    await user.click(screen.getByRole('button', { name: /Pasarlo a mi cuenta/i }));
+    expect(hasGuestSignupIntent()).toBe(true);
+    localStorage.removeItem('bomberopro:guest-signup-intent:v1');
+    localStorage.removeItem('bomberopro:prefer-login:v1');
+    fireEvent(window, new StorageEvent('storage'));
+    expect(await screen.findByRole('button', { name: /Pasarlo a mi cuenta/i })).toBeVisible();
+    expect(screen.getByLabelText(/correo electrónico/i)).toHaveValue('b@example.test');
+    expect(hasGuestSignupIntent()).toBe(false);
   });
 
   it.each([/Seguir sin cuenta con mi progreso/i, /prueba 15 preguntas/i])(

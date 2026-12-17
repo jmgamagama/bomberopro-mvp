@@ -488,8 +488,10 @@ async function traspasoInvitado(browser, caso) {
     await otra.locator('#btn-login-pasar-progreso').waitFor();
     const correo = origen.getByLabel(/correo electrónico/i);
     if (caso === 'revocar') {
+      await correo.fill(B.email);
       await otra.locator('#btn-login-seguir-invitado').click();
       await pedir.waitFor();
+      check('revocar: conserva el formulario original', await correo.inputValue() === B.email);
     } else {
       // Una dirección ajena al mapa de usuarios sintéticos fuerza un 400.
       const fallo = origen.waitForResponse(r => r.url().startsWith(AUTH + '/auth/v1/token') &&
