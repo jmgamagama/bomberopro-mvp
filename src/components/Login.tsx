@@ -10,6 +10,7 @@ import {
 import { describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
 import { Lock, Loader2, ScrollText, Timer, Brain, ArrowRight, BookOpen, Eye, EyeOff, MailCheck, Save } from 'lucide-react';
 import BrandMark from './BrandMark';
+import { INITIAL_QUESTIONS } from '../data/initialData';
 
 interface LoginProps {
   onStartDemo?: () => void;
@@ -321,7 +322,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
               className="w-full min-h-12 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-base font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 cursor-pointer"
             >
               <BookOpen className="w-5 h-5" aria-hidden="true" />
-              <span>{abierto ? 'Empieza ya: prueba 15 preguntas sin registrarte' : '¿Aún sin invitación? Prueba 15 preguntas'}</span>
+              <span>{abierto ? `Empieza ya: prueba ${INITIAL_QUESTIONS.length} preguntas sin registrarte` : `¿Aún sin invitación? Prueba ${INITIAL_QUESTIONS.length} preguntas`}</span>
             </button>
             <p className="text-sm text-slate-600">
               Prueba preguntas reales del temario. Las fichas y el simulacro se guardan solo en este dispositivo hasta que crees una cuenta.

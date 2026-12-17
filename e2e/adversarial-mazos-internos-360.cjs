@@ -112,10 +112,10 @@ async function nuevaPagina(browser, estado, { sesion = false, base = BASE } = {}
     await page.screenshot({ path: `${OUT}/mazos-03-tras-cerrar-sesion.png` });
     const textoMuestra = await page.getByRole('button', { name: /Prueba \d+ preguntas/ }).innerText();
     log('ACCESO tras cerrar sesión:', textoMuestra.replace(/\s+/g, ' '));
-    // Hallazgo B5 (#333), pendiente: el texto está fijo en Login.tsx/App.tsx; con la bandera la muestra tiene 9.
-    log(/Prueba 9 preguntas/.test(textoMuestra) ? 'OK   acceso: promete 9 preguntas' : 'AVISO acceso: promete 15 preguntas y con la bandera la muestra tiene 9 (B5)');
+    check('B5: el acceso anuncia las 9 preguntas públicas', /prueba 9 preguntas/i.test(textoMuestra));
     await page.getByRole('button', { name: /Prueba \d+ preguntas/ }).click(); // invitado en la MISMA pestaña, sin recargar
     await page.getByRole('navigation', { name: 'Navegación móvil' }).waitFor({ timeout: 15000 });
+    check('B5: el entrenamiento confirma 9 preguntas', (await page.locator('#training-sample-notice').innerText()).includes('Muestra de 9 preguntas'));
     const tras = await abrirRecuerdo(page, 'tema38');
     check('tras cerrar sesión (misma pestaña): T38 ya no se muestra', tras.error && !tras.ficticio, JSON.stringify(tras));
     const tras39 = await abrirRecuerdo(page, 'tema39');

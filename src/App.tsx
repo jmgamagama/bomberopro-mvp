@@ -797,7 +797,7 @@ export default function App() {
     handleStartDemo();
   }, [autoGuestPending]);
 
-  // Primer uso automático (invitado): bienvenida/inicio. Botón «Prueba 15 preguntas» del acceso: directo a las preguntas.
+  // El invitado entra en la bienvenida salvo que elija la muestra desde el acceso.
   const handleStartDemo = (directo = false) => {
     resetDemoState();
     demoFirstAnswerTracked.current = false;
@@ -808,7 +808,7 @@ export default function App() {
       setCurrentScreen(hasCompletedOnboarding() ? 'dashboard' : 'onboarding');
       return;
     }
-    // La entrada promete «Prueba 15 preguntas»: la demo abre directamente esas preguntas.
+    // Abrir directamente el banco anunciado en el acceso.
     setDailyAutoStart(false);
     setCurrentScreen('train');
     void startTrainingSession(null, INITIAL_QUESTIONS);
@@ -1196,7 +1196,7 @@ export default function App() {
 
         {currentScreen === 'train' && !serverMode && sessionTotal === INITIAL_QUESTIONS.length && !sessionCompleted && (
           <aside role="note" id="training-sample-notice" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-            <p className="font-bold">Muestra de 15 preguntas, no el entrenamiento completo</p>
+            <p className="font-bold">Muestra de {sessionTotal} preguntas, no el entrenamiento completo</p>
             <p className="mt-1">
               Esta sesión usa un banco fijo de demostración. Al repetirla encontrarás las mismas preguntas,
               aunque cambie el orden. El entrenamiento con cuenta obtiene preguntas del servidor.
