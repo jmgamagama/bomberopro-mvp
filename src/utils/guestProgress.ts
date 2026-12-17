@@ -45,8 +45,21 @@ export function hasGuestSignupIntent(): boolean {
   catch { return false; }
 }
 
-export function setGuestTransferDestination(email: string): void {
-  destination = hasGuestSignupIntent() ? email.trim().toLowerCase() : '';
+/** Editar un destino ya elegido invalida la solicitud de esta pestaña.
+ * No retirar la marca compartida, que puede pertenecer a otra pestaña. */
+export function checkGuestTransferDestination(email: string): boolean {
+  if (!hasGuestSignupIntent() || (destination && destination !== email.trim().toLowerCase())) {
+    requestId = null;
+    destination = '';
+    return false;
+  }
+  return true;
+}
+
+export function setGuestTransferDestination(email: string): boolean {
+  if (!checkGuestTransferDestination(email)) return false;
+  destination = email.trim().toLowerCase();
+  return true;
 }
 
 export function transferGuestProgressForSession(userId: string, email?: string): boolean {

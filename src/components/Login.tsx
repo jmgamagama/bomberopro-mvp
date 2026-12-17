@@ -7,7 +7,7 @@ import {
   leerEnlaceInvitacion, mensajeErrorAcceso, mensajeErrorEnlace, mensajeErrorRecuperacion, SIN_CONEXION, SIN_RESPUESTA, SinRespuesta, conTiempoLimite,
   type MensajeAcceso, type ModoAcceso,
 } from '../lib/mensajesAcceso';
-import { setGuestTransferDestination, cancelGuestSignupIntent, describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
+import { checkGuestTransferDestination, setGuestTransferDestination, cancelGuestSignupIntent, describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
 import { Lock, Loader2, ScrollText, Timer, Brain, ArrowRight, BookOpen, Eye, EyeOff, MailCheck, Save } from 'lucide-react';
 import BrandMark from './BrandMark';
 
@@ -57,6 +57,18 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
   };
   const [enlace] = useState(() => leerEnlaceInvitacion(typeof window === 'undefined' ? '' : window.location.search));
   const [email, setEmail] = useState(enlace.email);
+  useEffect(() => {
+    if (!pasarProgreso) return;
+    const actualizar = () => setPasarProgreso(hasGuestSignupIntent());
+    window.addEventListener('storage', actualizar);
+    window.addEventListener('pageshow', actualizar);
+    window.addEventListener('focus', actualizar);
+    return () => {
+      window.removeEventListener('storage', actualizar);
+      window.removeEventListener('pageshow', actualizar);
+      window.removeEventListener('focus', actualizar);
+    };
+  }, [pasarProgreso]);
   const [password, setPassword] = useState('');
   const [verPassword, setVerPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -85,11 +97,14 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
 
   const focusEmail = () => emailInputRef.current?.focus();
   const correo = () => email.trim().toLowerCase();
+  const prepararTraspaso = () => {
+    if (pasarProgreso) setPasarProgreso(setGuestTransferDestination(correo()));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (enVuelo.current) return;
-    if (pasarProgreso) setGuestTransferDestination(correo());
+    prepararTraspaso();
     enVuelo.current = true;
     setLoading(true);
     setMessage(null);
@@ -147,7 +162,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
       return;
     }
     if (enVuelo.current) return;
-    if (pasarProgreso) setGuestTransferDestination(correo());
+    prepararTraspaso();
     enVuelo.current = true;
     setLoading(true);
     setMessage(null);
@@ -199,7 +214,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
 
   const handleResend = async () => {
     if (enVuelo.current) return;
-    if (pasarProgreso) setGuestTransferDestination(correo());
+    prepararTraspaso();
     enVuelo.current = true;
     setLoading(true);
     try {
@@ -314,7 +329,10 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
               <button
                 type="button"
                 id="btn-login-pasar-progreso"
-                onClick={() => { markGuestSignupIntent(); setPasarProgreso(hasGuestSignupIntent()); }}
+                onClick={() => {
+                  markGuestSignupIntent();
+                  setPasarProgreso(setGuestTransferDestination(correo()));
+                }}
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100"
               >
                 <Save className="h-4 w-4" aria-hidden="true" /> Pasarlo a mi cuenta al entrar
@@ -384,7 +402,10 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                if (pasarProgreso) setPasarProgreso(checkGuestTransferDestination(e.target.value));
+                setEmail(e.target.value);
+              }}
               placeholder="tu@email.com"
               autoComplete="email"
               autoCapitalize="none"
