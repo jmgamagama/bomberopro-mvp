@@ -13,6 +13,8 @@
  */
 
 export const DEMO_OWNER = 'demo';
+/** La posición de la tanda no comparte los prefijos generales de datos de estudio. */
+export const DAILY_PENDING_KEY = 'dailyRecallPending_v1';
 export const LEGACY_BACKUP_SUFFIX = 'respaldo_v0';
 export const LEGACY_MIGRATED_SUFFIX = 'migrado_a';
 

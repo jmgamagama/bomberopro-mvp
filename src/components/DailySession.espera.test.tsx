@@ -14,6 +14,9 @@ import { marcarPrioridadDias } from '../utils/planDiario';
 import { localDayNumber } from '../utils/localDate';
 import { setDailyMinutes } from '../utils/studyPlan';
 import { tamanoSesionHoy } from '../utils/sesionHoy';
+import { buildLocalDataExport, deleteLocalStudyData } from '../utils/localData';
+import { markGuestSignupIntent, migrateGuestProgress } from '../utils/guestProgress';
+import { SRS_STORAGE_KEY } from '../utils/recallSrs';
 
 vi.mock('../data/recallCards', async (importOriginal) => ({
   ...await importOriginal<typeof import('../data/recallCards')>(),
@@ -33,6 +36,55 @@ afterEach(() => {
   vi.resetAllMocks();
   resetLocalDataOwnerForTests();
   localStorage.clear();
+});
+
+async function interrumpirTanda() {
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra ficticia' }]);
+  const view = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 2');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-1')!);
+  const next = screen.getByRole('heading', { level: 2 }).textContent;
+  view.unmount();
+  expect(readOwned(pendingKey)).toBeTruthy();
+  return next;
+}
+
+it('exporta y borra la tanda solo del propietario actual', async () => {
+  await interrumpirTanda();
+  localStorage.setItem(pendingKey + ':otra', 'ajena');
+  const datos = buildLocalDataExport().datos;
+  expect.soft(datos[pendingKey + ':demo']).toMatchObject({ grades: [0, 1, 0] });
+  expect(datos[pendingKey + ':otra']).toBeUndefined();
+  deleteLocalStudyData();
+  expect(readOwned(pendingKey)).toBeNull();
+  expect(localStorage.getItem(pendingKey + ':otra')).toBe('ajena');
+});
+
+it('solo con intención explícita permite retomar la tanda copiada a una cuenta nueva', async () => {
+  const next = await interrumpirTanda();
+  expect(migrateGuestProgress('nueva')).toEqual([]);
+  expect(localStorage.getItem(pendingKey + ':nueva')).toBeNull();
+  markGuestSignupIntent();
+  expect(migrateGuestProgress('nueva')).toContain(pendingKey + ':nueva');
+  expect(readOwned(pendingKey)).toBeTruthy();
+  setLocalDataOwner('nueva');
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 1');
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(next);
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  expect(document.querySelector('#daily-session-grades')).toHaveTextContent('La sabías: 1 · Dudosas: 1');
+  expect(readOwned(pendingKey)).toBeNull();
+  expect(localStorage.getItem(pendingKey + ':demo')).toBeTruthy();
+});
+
+it('no mezcla la tanda con el repaso previo de otra cuenta', async () => {
+  await interrumpirTanda();
+  localStorage.setItem(SRS_STORAGE_KEY + ':existente', 'propio');
+  markGuestSignupIntent();
+  migrateGuestProgress('existente');
+  expect(localStorage.getItem(pendingKey + ':existente')).toBeNull();
 });
 
 it('reintenta la posición sin volver a calificar la ficha', async () => {

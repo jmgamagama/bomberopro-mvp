@@ -14,7 +14,7 @@
  *   concepto): borrarlas haría perder respuestas que el servidor todavía no tiene.
  * - Lo que ya está guardado en tu cuenta en el servidor, ni datos de otras cuentas del navegador.
  */
-import { DEMO_OWNER, getLocalDataOwner } from './localOwner';
+import { DAILY_PENDING_KEY, DEMO_OWNER, getLocalDataOwner, ownedKey } from './localOwner';
 
 const PREFIXES = ['mira_', 'bomberopro:'];
 const DEMO_KEYS = ['mira_demo_attempts_v2', 'mira_demo_memory_states_v2'];
@@ -46,8 +46,9 @@ export function ownedLocalKeys(): string[] {
   const owner = getLocalDataOwner();
   return allKeys(s).filter(
     (k) =>
-      PREFIXES.some((p) => k.startsWith(p)) &&
-      (k.endsWith(`:${owner}`) || (owner === DEMO_OWNER && DEMO_KEYS.includes(k))),
+      k === ownedKey(DAILY_PENDING_KEY) ||
+      (PREFIXES.some((p) => k.startsWith(p)) &&
+        (k.endsWith(`:${owner}`) || (owner === DEMO_OWNER && DEMO_KEYS.includes(k)))),
   );
 }
 

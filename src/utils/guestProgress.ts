@@ -8,6 +8,9 @@
  * navegador (intención explícita): así nadie hereda el progreso de otra persona en un equipo compartido.
  * Nunca se sobrescribe un dato que la cuenta ya tenga. El original de invitado se conserva.
  */
+import { DAILY_PENDING_KEY, DEMO_OWNER } from './localOwner';
+import { SRS_STORAGE_KEY } from './recallSrs';
+
 const INTENT_KEY = 'bomberopro:guest-signup-intent:v1';
 const DONE_PREFIX = 'bomberopro:guest-migrated-to:v1:';
 const PREFIXES = ['mira_', 'bomberopro:'];
@@ -39,6 +42,13 @@ export function guestKeyPlan(userId: string, s: Storage | null = store()): Array
     if (!k || SKIP.some((p) => k.startsWith(p))) continue;
     if (DEMO_MAP[k]) out.push([k, `${DEMO_MAP[k]}:${userId}`]);
     else if (PREFIXES.some((p) => k.startsWith(p)) && k.endsWith(':demo')) out.push([k, `${k.slice(0, -':demo'.length)}:${userId}`]);
+  }
+  // Copiar la posición al final, solo si también se traslada su repaso.
+  // Una cuenta con SRS propio no debe reanudar una tanda de otro historial.
+  const pending = `${DAILY_PENDING_KEY}:${DEMO_OWNER}`;
+  if (s.getItem(pending) !== null && s.getItem(`${SRS_STORAGE_KEY}:${DEMO_OWNER}`) !== null &&
+      s.getItem(`${SRS_STORAGE_KEY}:${userId}`) === null) {
+    out.push([pending, `${DAILY_PENDING_KEY}:${userId}`]);
   }
   return out;
 }

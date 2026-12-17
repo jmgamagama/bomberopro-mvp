@@ -1,4 +1,4 @@
-import { readOwned } from './localOwner';
+import { DAILY_PENDING_KEY, readOwned } from './localOwner';
 import { localDayNumber } from './localDate';
 /**
  * Plan de hoy con los datos del dispositivo: lo usan la tarjeta del Inicio y la sesión diaria,
@@ -47,7 +47,7 @@ export function planHoyDelDispositivo(
   });
 }
 
-export const pendingKey = 'dailyRecallPending_v1';
+export const pendingKey = DAILY_PENDING_KEY;
 export const cardKey = (card: RecallCard) => JSON.stringify([card.deckId, card.id]);
 
 export type PendingGrades = [number, number, number];
