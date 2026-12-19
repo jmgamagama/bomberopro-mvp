@@ -688,6 +688,55 @@ async function retomarComoAlumno(browser) {
 }
 
 // #339. Del simulacro de muestra al repaso de un fallo, sin datos de cuenta.
+async function bienvenidaSinTema(browser, width) {
+  const ctx = await browser.newContext({
+    ...opts, viewport: { width, height: 800 }, isMobile: width === 360, hasTouch: width === 360,
+  });
+  try {
+    let denied = 0;
+    await ctx.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin === new URL(BASE).origin) return route.continue();
+      if (url.origin !== AUTH) return route.abort();
+      if (url.pathname === '/rest/v1/concepts') {
+        denied++;
+        return route.fulfill({ status: 403, json: { message: 'fictional permission denied', code: '42501' } });
+      }
+      if (url.pathname === '/rest/v1/rpc/get_recall_deck_cards') {
+        return route.fulfill({ status: 403, json: { message: 'not_authenticated', code: '42501' } });
+      }
+      return route.fulfill({ json: [] });
+    });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', err => errors.push(err.message));
+    const label = 'bienvenida ' + width + ' px · ';
+    await p.goto(BASE + '/');
+    const intro = p.locator('#onboarding-valor[aria-busy="false"]');
+    await intro.waitFor();
+    check(label + 'titular neutro con catálogo denegado', denied > 0 && (await intro.innerText()).includes('Fichas por temas'));
+    await p.locator('#onboarding-opcion-tema38').click();
+    await p.locator('#btn-onboarding-empezar').click();
+    await p.getByText(/El tema 38 no tiene fichas disponibles/).waitFor();
+    check(label + 'avisa antes de estudiar otro tema',
+      await p.locator('#daily-session-preferred option[value="tema38"]').isDisabled() &&
+      !(await p.locator('#btn-reveal-recall').count()));
+    await p.locator('#daily-session-preferred').selectOption('tema39');
+    await p.locator('#btn-start-daily-session').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    check(label + 'preferencia guardada y fuente visible al comenzar',
+      await p.evaluate(() => localStorage.getItem('mira_tema_preferido_v1:demo') === 'tema39') &&
+      await p.locator('#daily-session-root p').filter({ hasText: /Fuente:\s*\S/ }).first().isVisible());
+    await p.locator('#btn-reveal-recall').click();
+    await p.locator('#btn-grade-2').click();
+    await p.getByText(/Recuerdo · 2 \/ /).waitFor();
+    check(label + 'segunda ficha sin errores ni desbordamiento', !errors.length &&
+      await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function delFalloAlRepaso(browser) {
   const ctx = await browser.newContext(opts);
   try {
@@ -774,6 +823,9 @@ async function delFalloAlRepaso(browser) {
     for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
     await retomarComoAlumno(browser);
     await delFalloAlRepaso(browser);
+    if (process.env.QA_PUBLIC_DECKS === '1') {
+      for (const width of [360, 1366]) await bienvenidaSinTema(browser, width);
+    }
   } finally {
     await browser.close();
   }
