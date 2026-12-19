@@ -75,7 +75,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     setMinutesState(getDailyMinutes());
   };
   const sessionSize = resolveDailySessionSize(planSessionSize, minutes, reviewLog, planesOn && plan === 'free');
-  const [phase, setPhase] = useState<Phase>(autoStart ? 'study' : 'intro');
+  const [requestedPhase, setPhase] = useState<Phase | 'auto'>(autoStart ? 'auto' : 'intro');
   const [preferredDeckId, setPreferred] = useState<string | null>(() => getPreferredDeckId());
   const [examDate, setExamDateState] = useState<string | null>(() => getExamDate());
   const changeExamDate = (value: string | null) => {
@@ -150,6 +150,9 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   );
   const mix = useMemo(() => summarizeSession(session, srsSnapshot), [session, srsSnapshot]);
   const loading = pool === null;
+  // Desde bienvenida, confirmar la alternativa antes de abrir una tanda de otros temas.
+  const needsChoice = !firstRecall && !pendingState && !loadError && !loading && allowedTopic && !preferredTopic;
+  const phase: Phase = requestedPhase === 'auto' ? (needsChoice ? 'intro' : 'study') : requestedPhase;
   const waitingUntilTomorrow = !loadError && !firstRecall && session.length === 0 &&
     pool !== null && pool.length > 0 && pool.every((card) => {
       const state = getCardSrs(srsSnapshot, card.deckId, card.id);
@@ -161,6 +164,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const loadFailure = 'No se han podido cargar las fichas. Comprueba la conexión y vuelve a intentarlo.';
 
   const changePreferredDeck = (id: string) => {
+    setPhase('intro');
     const next = id === 'todos' ? null : id;
     setPreferredDeckId(next);
     setPreferred(next);

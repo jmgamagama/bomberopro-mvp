@@ -50,6 +50,19 @@ it('Inicio recupera la prioridad por fallos si no se cargó el tema elegido', ()
   expect(plan.cards[0].id).toBe(card.id);
 });
 
+it('desde bienvenida permite elegir otro tema antes de empezar si falta el elegido', async () => {
+  setPreferredDeckId('tema38');
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText(/El tema 38 no tiene fichas disponibles/);
+  expect(screen.queryByText(card.prompt)).toBeNull();
+  expect(getPreferredDeckId()).toBe('tema38');
+  fireEvent.change(screen.getByLabelText('Tema prioritario'), { target: { value: 'tema1' } });
+  expect(getPreferredDeckId()).toBe('tema1');
+  expect(screen.queryByText(card.prompt)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Empezar sesión de recuerdo' }));
+  await screen.findByText(card.prompt);
+});
+
 it('solo ofrece temas cargados y conserva la preferencia si vuelve el mazo', async () => {
   setPreferredDeckId('tema38');
   vi.mocked(loadRecallPoolForPlan).mockResolvedValue([{ ...card, topicId: 'tema1' }]);
