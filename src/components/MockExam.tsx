@@ -38,6 +38,7 @@ interface MockExamProps {
       confidence: ConfidenceLevel;
       responseTime: number;
       answerChanges: number;
+      level: Question['level'] | number;
     }[],
     totalQuestions?: number
   ) => void;
@@ -332,7 +333,7 @@ export default function MockExam({
     setQuestions(prev => prev.map(q => (checks[q.id] ? withRevealedKey(q, checks[q.id]) : q)));
 
     // Evaluate results
-    const submissionResults = questions.map((q, index) => {
+    const submissionResults = questions.map((q: Question & { nivel?: number }, index) => {
       const ans = answers[q.id] || '';
       const correct = ans !== '' && Boolean(checks[q.id]?.correct);
       // If blank, confidence doesn't really matter, but default to 'media' if absent to avoid type errors
@@ -344,6 +345,8 @@ export default function MockExam({
       return {
         questionId: q.id,
         microconceptId: q.microconcept_id,
+        // El selector de simulacro devuelve nivel numérico y la muestra local usa level.
+        level: q.nivel ?? q.level,
         answered: ans !== '',
         answer: ans,
         correct,

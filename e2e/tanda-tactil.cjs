@@ -183,7 +183,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     const ids = completo ? Array.from({ length: 55 }, (_, i) => String(BigInt(id) + BigInt(i))) : [id, '9007199254740995'];
     const tema = i => i < 15 && completo ? 35 + i % 6 : 1 + i % 34;
     const preguntas = ids.map((qid, i) => ({
-      id: qid, microconcept_id: 'tema-' + tema(i), level: 'N1', type: 'test_literal',
+      id: qid, microconcept_id: 'tema-' + tema(i), nivel: i % 3 + 1, type: 'test_literal',
       question: 'Simulacro ficticio ' + i, options: ['Correcta QA', 'Incorrecta QA', 'Alternativa QA'],
       fuente: 'Referencia QA ' + i, tema: { numero: tema(i), titulo: 'Tema ficticio' }
     }));
@@ -330,6 +330,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         for (const { question_id, respuesta } of esperadas) {
           const intento = envios.find(e => e.p_question_id === question_id);
           if (!respuesta) { assert.equal(intento, undefined); continue; }
+          assert.equal(intento.p_nivel, preguntas.find(q => q.id === question_id).nivel);
           assert.equal(intento.p_modo, 'simulacro');
           assert.equal(intento.p_user_id, user.id);
           assert.equal(intento.p_respuesta, respuesta);
