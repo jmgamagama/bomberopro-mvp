@@ -795,6 +795,42 @@ async function ritmoVisible(browser) {
       JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo')).e.map(entry => entry[6]));
     check('ritmo: pausa simulada de 60 s excluida y segunda ficha independiente tras recarga',
       JSON.stringify(medidas) === '[4000,7000]', JSON.stringify(medidas));
+
+    // Terminar la tanda reanudada con un fallo selectivo al borrar la posición.
+    await p.locator('#mobile-tab-mas').click();
+    await p.locator('#mas-sesion_diaria').click();
+    const retomar = p.locator('#btn-start-daily-session:enabled');
+    await retomar.waitFor();
+    check('cierre: recupera la tanda tras las dos notas', (await retomar.innerText()).includes('Retomar'));
+    await retomar.click();
+    const total = await p.evaluate(() => {
+      const key = 'dailyRecallPending_v1:demo';
+      const original = Storage.prototype.removeItem;
+      Storage.prototype.removeItem = function (k) {
+        if (k === key) throw new DOMException('QA', 'SecurityError');
+        return original.call(this, k);
+      };
+      window.restaurarBorrado = () => { Storage.prototype.removeItem = original; };
+      return JSON.parse(localStorage.getItem(key)).total;
+    });
+    if (!Number.isInteger(total) || total < 3 || total > 90) throw Error('Tamaño de tanda inesperado');
+    for (let i = 2; i < total; i++) {
+      await p.locator('#btn-reveal-recall').click();
+      await p.locator('#btn-grade-2').click();
+    }
+    const aviso = p.getByRole('alert').filter({ hasText: 'última ficha' });
+    await aviso.waitFor();
+    const registro = () => p.evaluate(() => localStorage.getItem('mira_recall_registro_v1:demo'));
+    const notas = await registro();
+    check('cierre: avisa con todas las notas guardadas y una posición pendiente',
+      JSON.parse(notas).e.length === total && await p.evaluate(() =>
+        JSON.parse(localStorage.getItem('dailyRecallPending_v1:demo')).keys.length === 1));
+    await p.evaluate(() => window.restaurarBorrado());
+    await p.getByRole('button', { name: 'Reintentar cierre' }).click();
+    await aviso.waitFor({ state: 'detached' });
+    await p.reload();
+    check('cierre: tras reintento y recarga no queda posición ni se repite la nota',
+      notas === await registro() && await p.evaluate(() => localStorage.getItem('dailyRecallPending_v1:demo') === null));
   } finally {
     await ctx.close();
   }

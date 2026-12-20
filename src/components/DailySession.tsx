@@ -218,7 +218,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // Si el guardado local falla, la ficha se queda y se puede reintentar (recordRecallGrade lanza RecallSaveError).
   const [failedGrade, setFailedGrade] = useState<RecallGrade | null>(null);
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
-  const [unsavedPosition, setUnsavedPosition] = useState<string | null>(null);
+  // undefined = sin reintento. null = falta borrar la posición al terminar.
+  const [unsavedPosition, setUnsavedPosition] = useState<string | null>();
   const savePosition = (value: string | null) => {
     if (!progressIsCurrent()) return;
     try {
@@ -228,15 +229,16 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         return;
       }
       expectedPending.current = value;
-      setUnsavedPosition(null);
+      setUnsavedPosition(undefined);
     } catch {
       // La nota ya se guardó. Evitar que se restaure la posición anterior.
       if (!progressIsCurrent()) return;
       try {
         writeOwned(pendingKey, null);
-        expectedPending.current = null;
+        if (readOwned(pendingKey) === null) expectedPending.current = null;
       } catch { /* almacenamiento inaccesible */ }
-      setUnsavedPosition(value);
+      if (!progressIsCurrent()) return;
+      setUnsavedPosition(value === null && expectedPending.current === null ? undefined : value);
     }
   };
   const writing = useRef(false);
@@ -619,6 +621,14 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <h2 className="text-xl font-bold text-slate-800">Sesión completada</h2>
+          {unsavedPosition === null && (
+            <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              <p>Tu respuesta se guardó, pero la última ficha podría volver a aparecer como pendiente. Reintenta el cierre antes de salir.</p>
+              <button type="button" className="min-h-11 font-bold" disabled={saving} onClick={() => withSessionLock(() => savePosition(null))}>
+                Reintentar cierre
+              </button>
+            </div>
+          )}
           <p className="text-sm text-slate-600">Has repasado {completedSessionTotal} fichas de recuerdo.</p>
           <p className="text-xs text-slate-500" id="daily-session-grades">
             La sabías: {grades[2]} · Dudosas: {grades[1]} · No la sabías: {grades[0]}
