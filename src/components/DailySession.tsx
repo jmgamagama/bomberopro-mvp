@@ -71,6 +71,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const paceEstimate = useMemo(() => estimateSecondsPerCard(reviewLog), [reviewLog]);
   const [minutes, setMinutesState] = useState<number | null>(() => getDailyMinutes());
   const changeMinutes = (value: number | null) => {
+    if (!ensureOwner()) return;
     setDailyMinutes(value);
     setMinutesState(getDailyMinutes());
   };
@@ -79,6 +80,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [preferredDeckId, setPreferred] = useState<string | null>(() => getPreferredDeckId());
   const [examDate, setExamDateState] = useState<string | null>(() => getExamDate());
   const changeExamDate = (value: string | null) => {
+    if (!ensureOwner()) return;
     setExamDate(value);
     setExamDateState(getExamDate());
   };
@@ -125,6 +127,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [opening] = useState(() => ({
     day: localDayNumber(), owner: getLocalDataOwner(), raw: firstRecall ? null : readOwned(pendingKey),
   }));
+  // Puede llegar un evento de la pantalla anterior antes de que React la desmonte.
+  function ensureOwner() {
+    if (opening.owner === getLocalDataOwner()) return true;
+    onNavigateHome();
+    return false;
+  }
   // La disponibilidad de red no cambia la preferencia que identifica la tanda guardada.
   const context = pendingContext(opening.day, plan, allowedTopic?.id ?? null, minutes, examDate);
   const resumeLimit = pendingLimit(sessionSize, minutes, plan);
@@ -164,6 +172,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const loadFailure = 'No se han podido cargar las fichas. Comprueba la conexión y vuelve a intentarlo.';
 
   const changePreferredDeck = (id: string) => {
+    if (!ensureOwner()) return;
     setPhase('intro');
     const next = id === 'todos' ? null : id;
     setPreferredDeckId(next);
@@ -181,6 +190,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const completedSessionTotal = pendingState?.total ?? session.length;
 
   const startSession = () => {
+    if (!ensureOwner()) return;
     setPhase('study');
     setIndex(0);
     setRevealed(false);
@@ -200,10 +210,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
   const [unsavedPosition, setUnsavedPosition] = useState<string | null>(null);
   const savePosition = (value: string | null) => {
-    if (opening.owner !== getLocalDataOwner()) {
-      onNavigateHome();
-      return;
-    }
+    if (!ensureOwner()) return;
     try {
       writeOwned(pendingKey, value);
       if (value !== null && readOwned(pendingKey) !== value) throw new Error('Posición no guardada');
@@ -215,12 +222,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     }
   };
   const handleGrade = (grade: RecallGrade) => {
-    // El propietario puede cambiar antes de que React desmonte la sesión anterior.
     // También cubre el reintento de una nota que no se pudo guardar.
-    if (opening.owner !== getLocalDataOwner()) {
-      onNavigateHome();
-      return;
-    }
+    if (!ensureOwner()) return;
     if (current?.deckId) {
       try {
         recordRecallGrade(current.deckId, current.id, grade, new Date(), measuredElapsedMs(shownAt.current));
