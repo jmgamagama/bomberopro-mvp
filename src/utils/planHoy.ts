@@ -51,6 +51,13 @@ export function planHoyDelDispositivo(
 export const pendingKey = DAILY_PENDING_KEY;
 export const cardKey = (card: RecallCard) => JSON.stringify([card.deckId, card.id]);
 
+// Una nota puede persistir aunque falle la siguiente escritura de la posición.
+// Los contadores también avanzan en repasos anticipados del mismo día.
+export function reviewCount(srs: SrsStore, card: RecallCard): number {
+  const state = getCardSrs(srs, card.deckId, card.id);
+  return state ? state.correct + state.wrong : 0;
+}
+
 export type PendingGrades = [number, number, number];
 export interface PendingRecallState {
   cards: RecallCard[];
@@ -70,10 +77,14 @@ export function restorePendingState(raw: string | null, pool: readonly RecallCar
     if (completed + saved.keys.length > limit) return null;
     const available = new Map(pool.map(card => [cardKey(card), card]));
     const cards: RecallCard[] = [];
-    for (const key of saved.keys) {
+    const counts = Array.isArray(saved.counts) && saved.counts.length === saved.keys.length ? saved.counts : [];
+    for (const [index, key] of saved.keys.entries()) {
       const card = available.get(key);
       if (!card?.deckId) continue;
       available.delete(key);
+      // Mantener la compatibilidad con las tandas antiguas sin contadores.
+      const before = counts[index];
+      if (Number.isSafeInteger(before) && before >= 0 && reviewCount(srs, card) > before) continue;
       const state = getCardSrs(srs, card.deckId, card.id);
       if (state?.lastGrade === GRADE_AGAIN && state.due === day + 1) continue;
       cards.push(card);

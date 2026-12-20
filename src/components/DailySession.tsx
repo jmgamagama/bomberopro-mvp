@@ -33,7 +33,7 @@ import { useActiveTimer } from '../hooks/useActiveTimer';
 import ExamDateField from './ExamDateField';
 import DailyMinutesField from './DailyMinutesField';
 import FuenteOficial from './FuenteOficial';
-import { cardKey, pendingKey, pendingContext, pendingLimit, planHoyDelDispositivo, restorePendingState } from '../utils/planHoy';
+import { cardKey, pendingKey, pendingContext, pendingLimit, planHoyDelDispositivo, restorePendingState, reviewCount } from '../utils/planHoy';
 import { resumenSesionHoy } from '../utils/sesionHoy';
 import { rachaViva, unidadRacha } from '../utils/racha';
 import RecordatorioDiario from './RecordatorioDiario';
@@ -306,11 +306,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         return;
       }
       if (!firstRecall && opening.owner === getLocalDataOwner()) {
-        const keys = session.slice(index + 1).map(cardKey);
+        const remaining = session.slice(index + 1);
         const nextGrades: [number, number, number] = [grades[0], grades[1], grades[2]];
         nextGrades[grade] += 1;
-        savePosition(keys.length ? JSON.stringify({
-          context, keys, grades: nextGrades, total: pendingState?.total ?? session.length,
+        savePosition(remaining.length ? JSON.stringify({
+          context, keys: remaining.map(cardKey), counts: remaining.map(card => reviewCount(srsSnapshot, card)),
+          grades: nextGrades, total: pendingState?.total ?? session.length,
         }) : null);
       }
       setLiveSrs(loadSrs());

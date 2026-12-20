@@ -825,6 +825,17 @@ async function ritmoVisible(browser) {
     check('cierre: avisa con todas las notas guardadas y una posición pendiente',
       JSON.parse(notas).e.length === total && await p.evaluate(() =>
         JSON.parse(localStorage.getItem('dailyRecallPending_v1:demo')).keys.length === 1));
+    // Antes del reintento, otra apertura debe ignorar el punto de reanudación obsoleto.
+    const nueva = await ctx.newPage();
+    await nueva.clock.setFixedTime(new Date(inicio + 71000));
+    await nueva.goto(BASE + '/');
+    await nueva.locator('#mobile-tab-mas').click();
+    await nueva.locator('#mas-sesion_diaria').click();
+    const inicioNuevo = nueva.locator('#btn-start-daily-session:enabled');
+    await inicioNuevo.waitFor();
+    check('cierre: otra pestaña ofrece empezar en vez de retomar la última ficha ya valorada',
+      (await inicioNuevo.innerText()).includes('Empezar') && notas === await registro());
+    await nueva.close();
     await p.evaluate(() => window.restaurarBorrado());
     await p.getByRole('button', { name: 'Reintentar cierre' }).click();
     await aviso.waitFor({ state: 'detached' });
