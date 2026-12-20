@@ -25,11 +25,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify combined tree of 333 and 339 before building
         run: |
-          git fetch --no-tags --depth=1 origin 0bc38746958f0a9e8c4ff5e13798776765877c53 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
-          git restore --source=0bc38746958f0a9e8c4ff5e13798776765877c53 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
+          git fetch --no-tags --depth=1 origin 677c14d8e96616e729dd8c3ae1e66b6cb6ff821d 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
+          git restore --source=677c14d8e96616e729dd8c3ae1e66b6cb6ff821d --staged --worktree .github/workflows/acceso-dos-pestanas.yml
           git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb | git apply --3way --index
           git write-tree
-          test "$(git write-tree)" = "fce206c881526f0b2db24dcd0fab034de17c38e7"
+          test "$(git write-tree)" = "4965f83171f10bc4febf4d3b08a35cc27d55c66b"
           git diff --exit-code
       - uses: actions/setup-node@v4
         with:

@@ -12,7 +12,7 @@ import {
 import RecallGradeButtons from './RecallGradeButtons';
 import RecallStats from './RecallStats';
 import { localDayNumber } from '../utils/localDate';
-import { GRADE_AGAIN, getCardSrs, loadSrs, RecallSaveError, recordRecallGrade, type RecallGrade, type SrsStore } from '../utils/recallSrs';
+import { GRADE_AGAIN, getCardSrs, loadSrs, RecallSaveError, recordRecallGrade, SRS_STORAGE_KEY, type RecallGrade, type SrsStore } from '../utils/recallSrs';
 import type { RecallCard } from '../data/recallCards';
 import { getAccessibleDecks, canAccessTopic, getVisibleBloques, getVisibleTopic, getVisibleTopics } from '../data/recallRegistry';
 import { getPreferredDeckId, setPreferredDeckId } from '../utils/studyPreferences';
@@ -126,7 +126,19 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // Mantener estable la cola durante el estudio, incluso al cruzar medianoche.
   const [opening] = useState(() => ({
     day: localDayNumber(), owner: getLocalDataOwner(), raw: firstRecall ? null : readOwned(pendingKey),
+    srs: readOwned(SRS_STORAGE_KEY),
   }));
+  // La posición puede volver a null cuando otra pestaña completa la tanda.
+  const expectedSrs = useRef(opening.srs);
+  const expectedPending = useRef(opening.raw);
+  const [stale, setStale] = useState(false);
+  function progressIsCurrent() {
+    if (!ensureOwner()) return false;
+    if (readOwned(SRS_STORAGE_KEY) === expectedSrs.current &&
+        (firstRecall || readOwned(pendingKey) === expectedPending.current)) return true;
+    setStale(true);
+    return false;
+  }
   // Puede llegar un evento de la pantalla anterior antes de que React la desmonte.
   function ensureOwner() {
     if (opening.owner === getLocalDataOwner()) return true;
@@ -190,7 +202,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const completedSessionTotal = pendingState?.total ?? session.length;
 
   const startSession = () => {
-    if (!ensureOwner()) return;
+    if (!progressIsCurrent()) return;
     setPhase('study');
     setIndex(0);
     setRevealed(false);
@@ -210,23 +222,32 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
   const [unsavedPosition, setUnsavedPosition] = useState<string | null>(null);
   const savePosition = (value: string | null) => {
-    if (!ensureOwner()) return;
+    if (!progressIsCurrent()) return;
     try {
       writeOwned(pendingKey, value);
-      if (value !== null && readOwned(pendingKey) !== value) throw new Error('Posición no guardada');
+      if (readOwned(pendingKey) !== value) {
+        setStale(true);
+        return;
+      }
+      expectedPending.current = value;
       setUnsavedPosition(null);
     } catch {
       // La nota ya se guardó. Evitar que se restaure la posición anterior.
-      try { writeOwned(pendingKey, null); } catch { /* almacenamiento inaccesible */ }
+      if (!progressIsCurrent()) return;
+      try {
+        writeOwned(pendingKey, null);
+        expectedPending.current = null;
+      } catch { /* almacenamiento inaccesible */ }
       setUnsavedPosition(value);
     }
   };
   const handleGrade = (grade: RecallGrade) => {
     // También cubre el reintento de una nota que no se pudo guardar.
-    if (!ensureOwner()) return;
+    if (!progressIsCurrent()) return;
     if (current?.deckId) {
       try {
         recordRecallGrade(current.deckId, current.id, grade, new Date(), measuredElapsedMs(shownAt.current));
+        expectedSrs.current = readOwned(SRS_STORAGE_KEY);
         quitarPrioridad(current.deckId, current.id);
       } catch (err) {
         if (!(err instanceof RecallSaveError)) throw err;
@@ -267,6 +288,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     setRevealed(false);
   };
 
+  if (stale) return (
+    <section id="daily-session-root" className="mx-auto max-w-md space-y-4 p-5 text-center">
+      <p role="alert">El progreso ha cambiado. Vuelve a Inicio y abre de nuevo el repaso para continuar con los datos actuales.</p>
+      <button type="button" className="min-h-11 px-4 font-bold text-indigo-700" onClick={onNavigateHome}>Volver a Inicio</button>
+    </section>
+  );
   return (
     <div className="mx-auto mt-2 max-w-3xl space-y-6 sm:mt-8" id="daily-session-root">
       <AvisoGuardadoFichas demo={demo} />

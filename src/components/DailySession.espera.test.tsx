@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../test/setup';
 import SesionHoyCard from './SesionHoyCard';
@@ -160,6 +160,24 @@ it('no mezcla la tanda con el repaso previo de otra cuenta', async () => {
   markGuestSignupIntent();
   migrateGuestProgress('existente');
   expect(localStorage.getItem(pendingKey + ':existente')).toBeNull();
+});
+
+it.each([1, 2])('una pestaña atrasada no duplica notas ni restaura una cola antigua tras %i respuestas', async cantidad => {
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra ficticia' }]);
+  const anterior = render(<DailySession {...props} autoStart />).container;
+  await screen.findByText('Recuerdo · 1 / 2');
+  fireEvent.click(anterior.querySelector('#btn-reveal-recall')!);
+  const activa = render(<DailySession {...props} autoStart />);
+  for (let i = 0; i < cantidad; i++) {
+    fireEvent.click(await within(activa.container).findByRole('button', { name: /Mostrar respuesta/ }));
+    fireEvent.click(await within(activa.container).findByRole('button', { name: /^Dudosa/ }));
+  }
+  const antes = { ...localStorage };
+  fireEvent.click(anterior.querySelector('#btn-grade-2')!);
+  expect({ ...localStorage }).toEqual(antes);
+  expect(loadReviewLog()).toHaveLength(cantidad);
+  expect(anterior).toHaveTextContent(/El progreso ha cambiado/);
+  expect(anterior.querySelector('#btn-grade-2')).toBeNull();
 });
 
 it('reintenta la posición sin volver a calificar la ficha', async () => {
