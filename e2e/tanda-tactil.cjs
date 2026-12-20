@@ -160,7 +160,7 @@ async function tanda(engine, errores = false) {
   }
 }
 
-async function repasoCuenta(engine) {
+async function repasoCuenta(engine, recuperar = false) {
   const browser = await engine.launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 },
@@ -172,6 +172,9 @@ async function repasoCuenta(engine) {
       expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 };
     const id = '9007199254740993';
     const entregas = [], respuestas = [], intentos = [];
+    const otra = { ...user, id: user.id.slice(0, -1) + 'b', email: 'b@example.test' };
+    const envios = [];
+    let etapa = 'inicial';
     let pendiente = true;
     await ctx.route('**/*', async route => {
       const req = route.request();
@@ -181,12 +184,19 @@ async function repasoCuenta(engine) {
       console.log(engine.name(), req.method(), url.pathname);
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204 });
       const json = data => route.fulfill({ json: data });
-      if (url.pathname === '/auth/v1/user') return json(user);
+      if (url.pathname === '/auth/v1/user') return json(req.headers().authorization === 'Bearer qa-b' ? otra : user);
       const fn = url.pathname.split('/').pop();
       if (fn === 'get_concept_progress') return json({ total: 1, por_aprender: 1, aprendiendo: 0,
         debil: 0, dominado: 0, consolidado: 0, vencidos: 0, dominio_ponderado: null });
       if (fn === 'record_attempt_v2') {
-        const { p_question_id, p_respuesta } = req.postDataJSON();
+        const params = req.postDataJSON();
+        if (recuperar) {
+          envios.push({ etapa, params, propia: req.headers().authorization === 'Bearer qa-ficticia' });
+          // El servidor ficticio recibió el intento, pero se perdió su confirmación.
+          if (etapa === 'inicial') return route.abort('failed');
+          return json({ status: 'duplicate', attempt_id: 1 });
+        }
+        const { p_question_id, p_respuesta } = params;
         intentos.push([p_question_id, p_respuesta]);
         return json({ status: 'saved', attempt_id: intentos.length });
       }
@@ -208,10 +218,12 @@ async function repasoCuenta(engine) {
       return json({ status: 'saved', question_id: id, acierto: !pendiente,
         correct_answer: 'Correcta QA', explanation: 'Explicación de prueba QA' });
     });
-    await ctx.addInitScript(s => {
+    await ctx.addInitScript(({ sesion, otra }) => {
+      const s = location.search === '?perfil=b' ? { ...sesion, user: otra, access_token: 'qa-b' } : sesion;
+      window.addEventListener('bomberopro:save-state', e => { window.qaEstado = e.detail.state; });
       localStorage.setItem('sb-127-auth-token', JSON.stringify(s));
       localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'started', at: new Date().toISOString() }));
-    }, sesion);
+    }, { sesion, otra });
     const p = await ctx.newPage();
     p.on('requestfailed', req => console.log(engine.name(), 'failed', new URL(req.url()).pathname));
     await p.goto(base + '/');
@@ -227,6 +239,39 @@ async function repasoCuenta(engine) {
       await p.locator('#conf-btn-alta').tap();
       await p.getByText('Explicación de prueba QA', { exact: true }).waitFor();
       assert.deepEqual(respuestas[i], [id, entregas[i], opcion]);
+      if (recuperar) {
+        const cola = 'bomberopro:pending-attempts:v1:' + user.id;
+        const leer = () => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '[]'), cola);
+        await p.locator('#mira-save-failure-banner').getByText('1 respuesta pendiente.').waitFor();
+        const inicial = await leer();
+        assert.equal(inicial.length, 1);
+        assert.equal(inicial[0].params.p_question_id, id);
+        assert.equal(inicial[0].params.p_user_id, user.id);
+        assert.equal(inicial[0].params.p_respuesta, opcion);
+        assert.match(inicial[0].key, /^[0-9a-f-]{36}$/i);
+        assert.equal(inicial[0].key, inicial[0].params.p_client_attempt_id);
+        assert.ok(envios.length > 0);
+        const previos = envios.length;
+        etapa = 'otra';
+        await p.goto(base + '/?perfil=b');
+        await p.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
+        await p.waitForFunction(() => window.qaEstado === 'failed');
+        assert.equal(envios.length, previos);
+        assert.deepEqual(await leer(), inicial);
+        etapa = 'vuelta';
+        await p.goto(base + '/');
+        await p.waitForFunction(() => window.qaEstado === 'saved');
+        assert.deepEqual(await leer(), []);
+        assert.equal(envios.length, previos + 1);
+        assert.equal(envios.at(-1).etapa, 'vuelta');
+        for (const envio of envios) {
+          assert.ok(envio.propia);
+          assert.deepEqual(envio.params, inicial[0].params);
+        }
+        assert.equal(respuestas.length, 1);
+        console.log(engine.name(), 'OK confirmación perdida, cola aislada A-B-A, bigint y clave intactos, duplicate vacía la cola');
+        return;
+      }
       await p.locator('#btn-next-question').tap();
       await p.getByRole('button', { name: 'Ver errores pendientes', exact: true }).tap();
     }
@@ -242,7 +287,7 @@ async function repasoCuenta(engine) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') await repasoCuenta(engine);
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
