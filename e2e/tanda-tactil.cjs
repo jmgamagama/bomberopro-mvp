@@ -6,11 +6,11 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const base = 'http://127.0.0.1:4318';
 
-async function tanda(engine) {
+async function tanda(engine, errores = false) {
   const profile = mkdtempSync(join(tmpdir(), 'tanda-'));
   let ctx;
   const log = msg => console.log(engine.name(), msg);
-  async function abrir() {
+  async function abrir(fecha = '2026-12-20T12:00:00Z') {
     ctx = await engine.launchPersistentContext(profile, {
       viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true,
       serviceWorkers: 'block', timezoneId: 'Europe/Madrid',
@@ -19,7 +19,7 @@ async function tanda(engine) {
     await ctx.route('**/*', route => new URL(route.request().url()).origin === base
       ? route.continue() : route.abort());
     const p = ctx.pages()[0] || await ctx.newPage();
-    await p.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
+    await p.clock.setFixedTime(new Date(fecha));
     await p.addInitScript(() => {
       localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
     });
@@ -46,6 +46,49 @@ async function tanda(engine) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores) {
+      // Horario peninsular. El primer cambio de día ocurre dentro de la misma fecha UTC.
+      const fechas = ['2026-12-20T23:55:00+01:00', '2026-12-21T00:05:00+01:00',
+        '2026-12-22T12:00:00+01:00', '2026-12-23T12:00:00+01:00'];
+      let inicial, clave;
+      for (const [dia, fecha] of fechas.entries()) {
+        const p = await abrir(fecha);
+        await iniciar(p, false);
+        if (!dia) inicial = await pregunta(p);
+        else assert.ok(await pregunta(p) === inicial, 'No se recuperó la ficha al vencer');
+        const nota = dia < 2 ? 0 : 2;
+        await responder(p, nota);
+        await p.locator('#btn-reveal-recall').waitFor();
+        const { posicion, notas, srs } = await estado(p);
+        assert.equal(notas.length, dia + 1);
+        assert.equal(posicion.keys.length, posicion.total - 1);
+        assert.deepEqual(posicion.grades, [Math.min(dia + 1, 2), 0, Math.max(0, dia - 1)]);
+        const tarjetas = Object.entries(srs).flatMap(([deck, cards]) =>
+          Object.entries(cards).map(([id, datos]) => ({ key: JSON.stringify([deck, id]), datos })));
+        assert.equal(tarjetas.length, 1);
+        if (!dia) clave = tarjetas[0].key;
+        assert.ok(tarjetas[0].key === clave, 'Cambió la identidad de la ficha');
+        const [intervalo, , vence, , aciertos, fallos, ultima, fechaNota] = tarjetas[0].datos;
+        assert.equal(fechaNota, Date.UTC(2026, 11, 20 + dia) / 86400000);
+        assert.equal(ultima, nota);
+        assert.equal(fallos, Math.min(2, dia + 1));
+        assert.equal(aciertos, Math.max(0, dia - 1));
+        assert.equal(intervalo, dia === 3 ? 3 : 1);
+        assert.equal(vence, fechaNota + intervalo);
+        const proxima = await pregunta(p);
+        assert.ok(proxima !== inicial);
+        log('OK D+' + dia + ' nota ' + nota + ' intervalo ' + intervalo);
+        await ctx.close();
+        if (!dia || dia === 3) {
+          const vuelta = await abrir(fecha);
+          await iniciar(vuelta, true);
+          assert.ok(await pregunta(vuelta) === proxima, 'No se recuperó la siguiente ficha');
+          assert.equal((await estado(vuelta)).notas.length, dia + 1);
+          await ctx.close();
+        }
+      }
+      return;
+    }
     let p = await abrir();
     await iniciar(p, false);
     await responder(p, 1);
@@ -82,7 +125,7 @@ async function tanda(engine) {
 
 (async () => {
   for (const engine of [webkit, chromium]) {
-    try { await tanda(engine); }
+    try { await tanda(engine); await tanda(engine, true); }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
 })();
