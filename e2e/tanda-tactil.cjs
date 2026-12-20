@@ -176,10 +176,13 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     const envios = [];
     const examenId = '00000000-0000-4000-8000-000000000033';
     const correcciones = [];
-    const preguntas = [id, '9007199254740995'].map((qid, i) => ({
-      id: qid, microconcept_id: 'tema-' + (i + 1), level: 'N1', type: 'test_literal',
+    const completo = examen === 'completo';
+    const ids = completo ? Array.from({ length: 55 }, (_, i) => String(BigInt(id) + BigInt(i))) : [id, '9007199254740995'];
+    const tema = i => i < 15 && completo ? 35 + i % 6 : 1 + i % 34;
+    const preguntas = ids.map((qid, i) => ({
+      id: qid, microconcept_id: 'tema-' + tema(i), level: 'N1', type: 'test_literal',
       question: 'Simulacro ficticio ' + i, options: ['Correcta QA', 'Incorrecta QA', 'Alternativa QA'],
-      fuente: 'Referencia QA ' + i, tema: { numero: i + 1, titulo: 'Tema ficticio' }
+      fuente: 'Referencia QA ' + i, tema: { numero: tema(i), titulo: 'Tema ficticio' }
     }));
     let etapa = 'inicial';
     let pendiente = true;
@@ -208,6 +211,8 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         correcciones.push(params);
         const detalle = params.p_answers.map(a => ({ ...a, acierto: a.respuesta === 'Correcta QA',
           correct_answer: 'Correcta QA', explanation: 'Explicación ficticia del simulacro' }));
+        if (completo) return json({ status: 'saved', detalle, total: detalle.length,
+          aciertos: detalle.filter(d => d.acierto).length });
         return json({ status: correcciones.length === 1 ? 'saved' : 'duplicate',
           detalle: correcciones.length === 1 ? detalle.slice(0, 1) : detalle.reverse() });
       }
@@ -255,6 +260,49 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     if (examen) {
       await p.locator('#mobile-tab-simulacro').tap();
       await p.locator('#btn-start-exam').tap();
+      if (completo) {
+        const orden = [], esperadas = [];
+        for (let i = 0; i < 55; i++) {
+          await p.getByText('Pregunta ' + (i + 1) + ' de 55', { exact: true }).waitFor();
+          const titulo = await p.locator('#mock-question-text').innerText();
+          const q = preguntas.find(item => titulo.trim() === item.question);
+          assert.ok(q);
+          orden.push(q);
+          const respuesta = i < 40 ? 'Correcta QA' : i >= 45 && i < 50 ? '' : 'Incorrecta QA';
+          esperadas.push({ question_id: q.id, respuesta });
+          if (respuesta) {
+            await p.locator('[id^="mock-option-"]').filter({ hasText: new RegExp(respuesta) }).tap();
+            await p.locator('#mock-conf-btn-alta').tap();
+          }
+          await p.locator('#btn-mock-next').tap();
+        }
+        assert.equal(new Set(orden.map(q => q.id)).size, 55);
+        assert.equal(orden.slice(0, 50).filter(q => q.tema.numero >= 35).length, 15);
+        await p.locator('#mock-result-title').waitFor();
+        assert.deepEqual(correcciones, [{ p_delivery_session_id: examenId, p_answers: esperadas }]);
+        assert.match(await p.locator('#mock-result-summary').textContent(), /Nota 7,67 de 10\. Acierto 80 por ciento/);
+        const filas = p.locator('#mock-fallos > ol > li');
+        assert.equal(await filas.count(), 5);
+        for (const [i, q] of orden.slice(40, 45).entries()) {
+          await filas.nth(i).getByText((i + 1) + '. ' + q.question, { exact: true }).waitFor();
+          await filas.nth(i).getByText('Fuente: ' + q.fuente, { exact: true }).first().waitFor();
+        }
+        await p.waitForFunction(() => window.qaEstado === 'saved', null, { timeout: 30000 });
+        assert.equal(envios.length, 50);
+        assert.equal(new Set(envios.map(e => e.p_client_attempt_id)).size, 50);
+        assert.equal(new Set(envios.map(e => e.p_session_id)).size, 1);
+        assert.ok(envios[0].p_session_id);
+        for (const { question_id, respuesta } of esperadas) {
+          const intento = envios.find(e => e.p_question_id === question_id);
+          if (!respuesta) { assert.equal(intento, undefined); continue; }
+          assert.equal(intento.p_modo, 'simulacro');
+          assert.equal(intento.p_user_id, user.id);
+          assert.equal(intento.p_respuesta, respuesta);
+          assert.equal(intento.p_acierto, respuesta === 'Correcta QA');
+        }
+        console.log(engine.name(), 'OK 50+5, 15 locales, 40 aciertos, 5 fallos, 5 blancos, 5 reservas falladas sin penalizar, 7,67/10, 5 fuentes y 50 registros');
+        return;
+      }
       const elegidas = [];
       for (let i = 0; i < 2; i++) {
         const titulo = await p.locator('#mock-question-text').innerText();
@@ -357,7 +405,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
