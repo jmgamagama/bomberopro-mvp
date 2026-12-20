@@ -716,6 +716,7 @@ export default function App() {
       confidence: ConfidenceLevel;
       responseTime: number;
       answerChanges: number;
+      level: Question['level'] | number;
     }[],
     totalQuestions?: number
   ) => {
@@ -748,7 +749,7 @@ export default function App() {
         created_at: now.toISOString()
       };
       saveAttempt(attemptRecord);
-            syncAttemptToSupabase(session?.user?.id, res.questionId, res.correct, res.answer, res.confidence, res.responseTime, 'simulacro', 1, examSessionId);
+            syncAttemptToSupabase(session?.user?.id, res.questionId, res.correct, res.answer, res.confidence, res.responseTime, 'simulacro', res.level, examSessionId);
     });
     if (recordExamSession) {
       void finishStudySession(examSessionId, 'simulacro');

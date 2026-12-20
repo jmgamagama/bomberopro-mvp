@@ -70,7 +70,8 @@ describe('MockExam', () => {
 
     // El selector seguro entrega las preguntas sin clave ligadas a una sesión emitida por el servidor.
     const served = INITIAL_QUESTIONS.slice(0, 10);
-    const keyless = served.map(({ correct_answer: _c, explanation: _e, ...q }) => q);
+    const keyless = served.map(({ correct_answer: _c, explanation: _e, ...q }, i) =>
+      i === 0 ? { ...q, level: 'N2' } : { ...q, level: undefined, nivel: i % 3 + 1 });
     (supabase.rpc as any).mockImplementation((fn: string, args: any) => Promise.resolve(fn === 'grade_exam_v3'
       ? { data: { detalle: args.p_answers.map((a: any) => {
           const q = served.find(x => x.id === a.question_id)!;
@@ -101,6 +102,12 @@ describe('MockExam', () => {
     expect(onFinishExam).toHaveBeenCalledOnce();
     expect(onFinishExam.mock.calls[0][0][0]).toMatchObject({ answerChanges: 2 });
     expect(onFinishExam.mock.calls[0][0][1]).toMatchObject({ answerChanges: 0 });
+
+    for (const result of onFinishExam.mock.calls[0][0]) {
+      const index = served.findIndex(q => q.id === result.questionId);
+      expect(index).toBeGreaterThanOrEqual(0);
+      expect(result.level).toBe(index === 0 ? 'N2' : index % 3 + 1);
+    }
 
     // Nota en español (coma, ≤ 2 decimales), fórmula de las bases y fallos con su clave, explicación y fuente.
     expect(summary).not.toHaveAccessibleDescription(/\d\.\d/);
