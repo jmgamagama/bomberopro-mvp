@@ -799,9 +799,19 @@ async function posicionInterrumpida(browser, primera = false) {
     const historial = () => p.evaluate(() => localStorage.getItem('mira_recall_registro_v1:demo'));
     const notas = await historial();
     if (primera) {
-      await p.evaluate(() => window.restaurarPosicion());
+      await p.evaluate(() => new Promise(ready => {
+        window.restaurarPosicion();
+        navigator.locks.request('mira:daily-recall', () => new Promise(resolve => {
+          window.liberarPosicion = resolve;
+          ready();
+        }));
+      }));
       const sesion = p.locator('#daily-session-root');
-      await sesion.getByRole('button', { name: 'Salir', exact: true }).click();
+      const salir = sesion.getByRole('button', { name: 'Salir', exact: true });
+      await salir.dblclick();
+      check('posición: el segundo toque en Salir no cancela la espera',
+        await salir.isDisabled() && await sesion.getByRole('status').isVisible());
+      await p.evaluate(() => window.liberarPosicion());
       await sesion.waitFor({ state: 'detached' });
     }
     await p.reload();

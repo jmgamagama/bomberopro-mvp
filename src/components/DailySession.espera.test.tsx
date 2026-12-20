@@ -719,7 +719,7 @@ it.each([false, true])('conserva la cola al fallar la segunda posición y salir 
   if (!persistente) expect(document.querySelector('#daily-session-grades')).toHaveTextContent('La sabías: 1 · Dudosas: 1 · No la sabías: 1');
 });
 
-it.each(['recuperado', 'bloqueado', 'otra pestaña'] as const)('al salir con la primera posición pendiente respeta el guardado y la nota (%s)', async caso => {
+it.each(['recuperado', 'bloqueado', 'otra pestaña', 'doble toque'] as const)('al salir con la primera posición pendiente respeta el guardado y la nota (%s)', async caso => {
   const pool = [card, { ...card, id: 'otra', prompt: 'Otra ficticia' }];
   vi.mocked(loadRecallPoolForPlan).mockResolvedValue(pool);
   const salir = vi.fn();
@@ -738,7 +738,28 @@ it.each(['recuperado', 'bloqueado', 'otra pestaña'] as const)('al salir con la 
     const siguiente = screen.getByRole('heading', { level: 2 }).textContent;
     bloqueado = caso === 'bloqueado';
     if (caso === 'otra pestaña') localStorage.setItem(pendingKey + ':demo', 'más reciente');
-    fireEvent.click(screen.getByRole('button', { name: 'Salir' }));
+    const botonSalir = screen.getByRole('button', { name: 'Salir' });
+    if (caso === 'doble toque') {
+      let liberar!: () => void;
+      const turno = new Promise<void>(resolve => { liberar = resolve; });
+      const request = vi.fn(async (_name, _options, write) => {
+        await turno;
+        write();
+      });
+      vi.stubGlobal('navigator', { locks: { request } });
+      try {
+        fireEvent.click(botonSalir);
+        fireEvent.click(botonSalir);
+        expect(salir).not.toHaveBeenCalled();
+        expect(botonSalir).toBeDisabled();
+        expect(request).toHaveBeenCalledOnce();
+      } finally {
+        await act(async () => { liberar(); await turno; });
+        vi.unstubAllGlobals();
+      }
+    } else {
+      fireEvent.click(botonSalir);
+    }
     expect(loadReviewLog().map(entry => entry.grade)).toEqual([1]);
     if (caso === 'otra pestaña') {
       expect(salir).not.toHaveBeenCalled();

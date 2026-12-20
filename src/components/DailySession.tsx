@@ -555,8 +555,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         <section className="space-y-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Recuerdo · {progressLabel}</p>
-            <button type="button" onClick={() => {
-              if (!unsavedPosition || saving) return onNavigateHome();
+            <button type="button" disabled={saving && !!unsavedPosition} onClick={() => {
+              if (!unsavedPosition) return onNavigateHome();
               void withSessionLock(() => {
                 if (savePosition(unsavedPosition)) onNavigateHome();
               });
@@ -565,7 +565,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             </button>
           </div>
 
-          {saving && <p role="status">Guardando… Si sales ahora, se cancelará la espera.</p>}
+          {saving && <p role="status">Guardando… {unsavedPosition ? 'Espera a que termine el guardado.' : 'Si sales ahora, se cancelará la espera.'}</p>}
           {unsavedPosition && (
             <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               <p>Tu respuesta se guardó. Si sales ahora, podrías perder el punto de la sesión. Libera espacio y vuelve a intentarlo.</p>
