@@ -673,3 +673,48 @@ it('al recuperar una posición antigua conserva solo las fichas aún sin valorar
   expect(resumed.cards).toEqual([second]);
   expect(readOwned(pendingKey)).toBe(raw);
 });
+
+it.each([false, true])('conserva la cola al fallar la segunda posición y salir sin reintentar (persistente: %s)', async persistente => {
+  const pool = [card, { ...card, id: 'dos', prompt: 'Dos' }, { ...card, id: 'tres', prompt: 'Tres' }];
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue(pool);
+  const view = render(<DailySession {...props} autoStart />);
+  const responder = async (nota: number) => {
+    fireEvent.click(await screen.findByRole('button', { name: /Mostrar respuesta/ }));
+    fireEvent.click(document.querySelector('#btn-grade-' + nota)!);
+  };
+  await responder(1);
+  const anterior = readOwned(pendingKey);
+  const original = Storage.prototype.setItem;
+  let fallos = 0;
+  const bloqueo = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (key === pendingKey + ':demo' && (persistente || !fallos)) {
+      fallos++;
+      throw new DOMException('No disponible', 'QuotaExceededError');
+    }
+    original.call(this, key, value);
+  });
+  try {
+    await responder(2);
+  } finally {
+    bloqueo.mockRestore();
+  }
+  expect(fallos).toBeGreaterThan(0);
+  const ultima = screen.getByRole('heading', { level: 2 }).textContent;
+  if (persistente) {
+    expect(screen.getByRole('alert')).toHaveTextContent(/Tu respuesta se guardó/);
+    expect(readOwned(pendingKey)).toBe(anterior);
+  } else {
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(JSON.parse(readOwned(pendingKey)!).grades).toEqual([0, 1, 1]);
+  }
+  view.unmount();
+  expect(planDesdeInicio(pool, 3, loadSrs(), 0).cards.map(c => c.prompt)).toEqual([ultima]);
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 1');
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(ultima);
+  await responder(0);
+  expect(loadReviewLog().map(entry => entry.grade)).toEqual([1, 2, 0]);
+  expect(readOwned(pendingKey)).toBeNull();
+  if (persistente) expect(screen.getByText(/Resumen parcial/)).toBeInTheDocument();
+  if (!persistente) expect(document.querySelector('#daily-session-grades')).toHaveTextContent('La sabías: 1 · Dudosas: 1 · No la sabías: 1');
+});
