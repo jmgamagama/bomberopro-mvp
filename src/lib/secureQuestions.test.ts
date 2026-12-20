@@ -92,3 +92,31 @@ describe('límite de correcciones (migración 39)', () => {
     expect(sql).toContain(`'per_hour', ${ANSWER_CHECK_LIMITS.perHour}, 'per_day', ${ANSWER_CHECK_LIMITS.perDay}, 'free_distinct_per_day', ${ANSWER_CHECK_LIMITS.freeDistinctPerDay}`);
   });
 });
+
+describe('integridad de la corrección del simulacro', () => {
+  const questions = [keyless, { ...keyless, id: '9007199254740993' }];
+  const answers = { '7': 'A', '9007199254740993': '' };
+  const first = { question_id: '7', respuesta: 'A', acierto: true, correct_answer: 'A' };
+  const blank = { question_id: '9007199254740993', respuesta: '', acierto: false, correct_answer: 'B' };
+  const grade = (detalle: unknown) => gradeExam({
+    rpc: vi.fn().mockResolvedValue({ data: { detalle }, error: null }),
+  }, questions, answers);
+
+  it.each([
+    ['sin detalle', undefined],
+    ['parcial', [first]],
+    ['duplicada', [first, first]],
+    ['otra pregunta', [first, { ...blank, question_id: '9007199254740992' }]],
+    ['otra respuesta', [{ ...first, respuesta: 'B' }, blank]],
+    ['acierto ambiguo', [{ ...first, acierto: 'false' }, blank]],
+    ['explicación inválida', [{ ...first, explanation: {} }, blank]],
+  ])('rechaza el caso «%s» antes de puntuar', async (_, detalle) => {
+    await expect(grade(detalle)).rejects.toThrow(/corrección del simulacro/i);
+  });
+
+  it('admite blancos y detalle completo en otro orden sin redondear ids', async () => {
+    const result = await grade([blank, first]);
+    expect(result['7'].correct).toBe(true);
+    expect(result[blank.question_id].correct).toBe(false);
+  });
+});

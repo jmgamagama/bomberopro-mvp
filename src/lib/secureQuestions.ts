@@ -121,10 +121,23 @@ export async function gradeExam(client: RpcClient | null, questions: Question[],
     p_answers: remote.map((q) => ({ question_id: q.id, respuesta: answers[q.id] || '' })),
   });
   if (error) throw error;
-  for (const d of (data?.detalle ?? []) as any[]) {
-    out[String(d.question_id)] = {
-      questionId: String(d.question_id),
-      correct: Boolean(d.acierto),
+  // Un detalle ausente se contabilizaría como fallo y alteraría el repaso.
+  // La migración 52 devuelve un resultado por pregunta, también para los blancos.
+  const pending = new Set(remote.map(q => q.id));
+  const invalid = () => new Error('La corrección del simulacro está incompleta o no corresponde a las respuestas.');
+  if (!Array.isArray(data?.detalle) || data.detalle.length !== remote.length) throw invalid();
+  for (const d of data.detalle) {
+    const id = d?.question_id;
+    if (typeof id !== 'string' || !pending.delete(id)
+      || typeof d.acierto !== 'boolean'
+      || (d.respuesta !== undefined && d.respuesta !== (answers[id] || ''))
+      || (d.correct_answer != null && typeof d.correct_answer !== 'string')
+      || (d.explanation != null && typeof d.explanation !== 'string')) {
+      throw invalid();
+    }
+    out[id] = {
+      questionId: id,
+      correct: d.acierto,
       correctAnswer: d.correct_answer ?? null,
       explanation: d.explanation ?? null,
     };
