@@ -176,7 +176,10 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     const envios = [];
     const examenId = '00000000-0000-4000-8000-000000000033';
     const correcciones = [];
-    const completo = examen === 'completo';
+    const corte = examen === 'corte';
+    const completo = examen === 'completo' || corte;
+    const solicitudes = [], registros = new Map();
+    let reabierto = false;
     const ids = completo ? Array.from({ length: 55 }, (_, i) => String(BigInt(id) + BigInt(i))) : [id, '9007199254740995'];
     const tema = i => i < 15 && completo ? 35 + i % 6 : 1 + i % 34;
     const preguntas = ids.map((qid, i) => ({
@@ -205,6 +208,16 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         if (fn === 'begin_exam_session_v3') return json({ session_id: examenId, questions: preguntas });
         const params = req.postDataJSON();
         if (fn === 'record_attempt_v2') {
+          if (corte) {
+            solicitudes.push(params);
+            const key = params.p_client_attempt_id;
+            if (registros.has(key)) return json({ status: 'duplicate', attempt_id: registros.get(key) });
+            registros.set(key, registros.size + 1);
+            envios.push(params);
+            // Dejar en vuelo la confirmación 17 hasta que la página se cierre.
+            if (!reabierto && registros.size === 17) return;
+            return json({ status: 'saved', attempt_id: registros.size });
+          }
           envios.push(params);
           return json({ status: 'saved', attempt_id: envios.length });
         }
@@ -253,7 +266,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
       localStorage.setItem('sb-127-auth-token', JSON.stringify(s));
       localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'started', at: new Date().toISOString() }));
     }, { sesion, otra });
-    const p = await ctx.newPage();
+    let p = await ctx.newPage();
     p.on('requestfailed', req => console.log(engine.name(), 'failed', new URL(req.url()).pathname));
     await p.goto(base + '/');
     await p.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
@@ -287,7 +300,29 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           await filas.nth(i).getByText((i + 1) + '. ' + q.question, { exact: true }).waitFor();
           await filas.nth(i).getByText('Fuente: ' + q.fuente, { exact: true }).first().waitFor();
         }
+        const cola = 'bomberopro:pending-attempts:v1:' + user.id;
+        let pendientes;
+        if (corte) {
+          const limite = Date.now() + 30000;
+          while (solicitudes.length < 17 && Date.now() < limite) await new Promise(resolve => setTimeout(resolve, 50));
+          assert.equal(solicitudes.length, 17);
+          pendientes = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '[]'), cola);
+          assert.equal(pendientes.length, 34);
+          assert.equal(pendientes[0].key, solicitudes[16].p_client_attempt_id);
+          await p.close();
+          reabierto = true;
+          p = await ctx.newPage();
+          await p.goto(base + '/');
+        }
         await p.waitForFunction(() => window.qaEstado === 'saved', null, { timeout: 30000 });
+        if (corte) {
+          assert.equal(await p.evaluate(k => localStorage.getItem(k), cola), null);
+          assert.equal(correcciones.length, 1);
+          assert.equal(solicitudes.length, 51);
+          assert.deepEqual(solicitudes[17], solicitudes[16]);
+          assert.deepEqual(solicitudes.slice(17).map(s => s.p_client_attempt_id), pendientes.map(e => e.key));
+          console.log(engine.name(), 'OK corte 16 confirmados, 34 recuperados, un duplicate idéntico, cola vacía');
+        }
         assert.equal(envios.length, 50);
         assert.equal(new Set(envios.map(e => e.p_client_attempt_id)).size, 50);
         assert.equal(new Set(envios.map(e => e.p_session_id)).size, 1);
@@ -405,7 +440,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
