@@ -606,10 +606,29 @@ async function retomarComoAlumno(browser) {
     await page.locator('#btn-start-daily-session').click();
     const pregunta = p => p.locator('#daily-session-root h2').innerText();
     const dudosa = await pregunta(page);
+    const atrasada = await ctx.newPage();
+    await atrasada.goto(BASE + '/');
+    await abrir(atrasada);
+    await atrasada.locator('#btn-start-daily-session').click();
+    await atrasada.locator('#btn-reveal-recall').click();
     await responder(page, 1);
     await page.locator('#btn-reveal-recall').waitFor();
     const siguiente = await page.locator('#daily-session-root h2').innerText();
     const posicion = await page.evaluate(() => localStorage.getItem('dailyRecallPending_v1:demo'));
+    const progreso = () => page.evaluate(() => JSON.stringify(
+      ['dailyRecallPending_v1', 'mira_recall_srs_v1', 'mira_recall_registro_v1']
+        .map(key => localStorage.getItem(key + ':demo'))));
+    const guardado = await progreso();
+    await atrasada.locator('#btn-grade-2').click();
+    await atrasada.getByText(/El progreso ha cambiado/).waitFor();
+    check('tanda: la pestaña atrasada no duplica la nota ni pisa la posición',
+      guardado === await progreso() && !(await atrasada.locator('#btn-grade-2').count()));
+    await atrasada.getByRole('button', { name: 'Volver a Inicio', exact: true }).click();
+    await abrir(atrasada);
+    await atrasada.locator('#btn-start-daily-session').click();
+    check('tanda: al volver a abrir recupera la siguiente ficha de la pestaña activa',
+      await pregunta(atrasada) === siguiente);
+    await atrasada.close();
     const { total } = JSON.parse(posicion);
     if (!Number.isInteger(total) || total < 2 || total > 100) throw Error('Tamaño inesperado de tanda');
     await page.locator('#btn-exit-demo').click();
