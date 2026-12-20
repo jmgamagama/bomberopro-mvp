@@ -757,7 +757,7 @@ async function bienvenidaSinTema(browser, width) {
   }
 }
 
-async function posicionInterrumpida(browser) {
+async function posicionInterrumpida(browser, primera = false) {
   const ctx = await browser.newContext(opts);
   try {
     await ctx.route('**/*', route => new URL(route.request().url()).origin === new URL(BASE).origin
@@ -783,9 +783,10 @@ async function posicionInterrumpida(browser) {
     };
     await p.goto(BASE + '/');
     await (await abrir()).click();
-    await responder(1);
+    if (!primera) await responder(1);
     await p.evaluate(() => {
       const original = Storage.prototype.setItem;
+      window.restaurarPosicion = () => { Storage.prototype.setItem = original; };
       Storage.prototype.setItem = function (key, value) {
         if (key === 'dailyRecallPending_v1:demo') throw new DOMException('QA', 'QuotaExceededError');
         return original.call(this, key, value);
@@ -794,17 +795,23 @@ async function posicionInterrumpida(browser) {
     await responder(2);
     await p.getByRole('button', { name: 'Reintentar guardar la posición' }).waitFor();
     const pregunta = () => p.locator('#daily-session-root h2').innerText();
-    const tercera = await pregunta();
+    const siguiente = await pregunta();
     const historial = () => p.evaluate(() => localStorage.getItem('mira_recall_registro_v1:demo'));
     const notas = await historial();
+    if (primera) {
+      await p.evaluate(() => window.restaurarPosicion());
+      const sesion = p.locator('#daily-session-root');
+      await sesion.getByRole('button', { name: 'Salir', exact: true }).click();
+      await sesion.waitFor({ state: 'detached' });
+    }
     await p.reload();
     const boton = await abrir();
-    check('posición: tras dos notas y fallo persistente ofrece retomar sin reintento manual',
-      (await boton.innerText()).includes('Retomar') && JSON.parse(notas).e.length === 2);
+    check(primera ? 'posición: Salir recupera la primera posición pendiente y permite retomar' : 'posición: tras dos notas y fallo persistente ofrece retomar sin reintento manual',
+      (await boton.innerText()).includes('Retomar') && JSON.parse(notas).e.length === (primera ? 1 : 2));
     await boton.click();
     await p.locator('#btn-reveal-recall').waitFor();
-    check('posición: abre la tercera ficha sin reescribir el historial',
-      tercera === await pregunta() && notas === await historial());
+    check(primera ? 'posición: abre la segunda ficha sin duplicar la nota' : 'posición: abre la tercera ficha sin reescribir el historial',
+      siguiente === await pregunta() && notas === await historial());
   } finally {
     await ctx.close();
   }
@@ -1054,6 +1061,7 @@ async function delFalloAlRepaso(browser) {
     await retomarComoAlumno(browser);
     await notasSimultaneas(browser);
     await posicionInterrumpida(browser);
+    await posicionInterrumpida(browser, true);
     await ritmoVisible(browser);
     await delFalloAlRepaso(browser);
     if (process.env.QA_PUBLIC_DECKS === '1') {

@@ -232,7 +232,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         }
         expectedPending.current = value;
         setUnsavedPosition(undefined);
-        return;
+        return true;
       } catch {
         if (!progressIsCurrent()) return;
       }
@@ -555,7 +555,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         <section className="space-y-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Recuerdo · {progressLabel}</p>
-            <button type="button" onClick={onNavigateHome} className="-mr-2 min-h-11 min-w-11 px-3 text-xs font-semibold text-slate-500 hover:text-slate-700">
+            <button type="button" onClick={() => {
+              if (!unsavedPosition || saving) return onNavigateHome();
+              void withSessionLock(() => {
+                if (savePosition(unsavedPosition)) onNavigateHome();
+              });
+            }} className="-mr-2 min-h-11 min-w-11 px-3 text-xs font-semibold text-slate-500 hover:text-slate-700">
               Salir
             </button>
           </div>
@@ -566,6 +571,9 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
               <p>Tu respuesta se guardó. Si sales ahora, podrías perder el punto de la sesión. Libera espacio y vuelve a intentarlo.</p>
               <button type="button" className="min-h-11 font-bold" disabled={saving} onClick={() => withSessionLock(() => savePosition(unsavedPosition))}>
                 Reintentar guardar la posición
+              </button>
+              <button type="button" className="block min-h-11 underline" disabled={saving} onClick={onNavigateHome}>
+                Salir sin guardar la posición
               </button>
             </div>
           )}
