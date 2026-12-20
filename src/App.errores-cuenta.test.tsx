@@ -103,6 +103,43 @@ describe('Repasar errores con cuenta', () => {
     }
   });
 
+  it.each([false, true])('espera al registro antes de pedir errores (cambio de cuenta %s)', async (cambio) => {
+    errores = [fallo('101', 'Pregunta pendiente', 1)];
+    const base = rpcMock.getMockImplementation()!;
+    let confirmar!: () => void;
+    const espera = new Promise<void>(resolve => { confirmar = resolve; });
+    rpcMock.mockImplementation((fn: string) => {
+      if (fn === 'submit_question_answer_v3') return reply({ acierto: true, correct_answer: 'Correcta', explanation: 'Prueba' });
+      if (fn === 'record_attempt_v2') return espera.then(() => {
+        if (!cambio) errores = [];
+        return { data: { status: 'saved', attempt_id: 1 }, error: null };
+      });
+      return base(fn);
+    });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Repasar errores/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Repasar mis errores/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Correcta/ }));
+    fireEvent.click(document.querySelector('#conf-btn-alta')!);
+    fireEvent.click(await screen.findByRole('button', { name: /siguiente pregunta/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Ver errores pendientes/ }));
+    const solicitudes = () => rpcMock.mock.calls.filter(([fn]) => fn === 'begin_error_session_v3');
+    try {
+      expect(solicitudes()).toHaveLength(1);
+      expect(screen.getByText('Cargando tus errores…')).toBeInTheDocument();
+      if (cambio) {
+        errores = [fallo('202', 'Error del segundo perfil', 2)];
+        const cuentaB = { user: { id: 'user-2' }, access_token: 't2' };
+        getSession.mockResolvedValue({ data: { session: cuentaB }, error: null });
+        await act(async () => auth.changed?.('SIGNED_IN', cuentaB));
+      }
+    } finally {
+      await act(async () => { confirmar(); });
+    }
+    expect(await screen.findByText(cambio ? 'Error del segundo perfil' : 'No tienes errores pendientes')).toBeInTheDocument();
+    expect(solicitudes()).toHaveLength(2);
+  });
+
   it('#278: si la tanda de errores caducó, vuelve a «Tus errores» con una tanda nueva y se puede responder', async () => {
     errores = [fallo('11', '¿Pregunta fallada del tema 1?', 1)];
     let sesiones = 0;

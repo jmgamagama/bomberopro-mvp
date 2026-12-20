@@ -364,8 +364,12 @@ export default function App() {
     setAccountErrors({ status: 'loading' });
     try {
       if (!supabase) throw new Error('backend_not_configured');
-      // Migración 52: las claves solo se corrigen para preguntas de una sesión emitida.
-      const questions = await fetchQuestionSession(supabase, 'begin_error_session_v3', { p_limit: 50 });
+      if (!owner) throw new Error('missing_error_session_owner');
+      // La corrección puede verse antes de que el registro actualice la lista de fallos.
+      const questions = await loadStudySessionAfterSync(owner, async () => {
+        if (request !== accountErrorsRequest.current || owner !== authUserId.current) return [];
+        return fetchQuestionSession(supabase, 'begin_error_session_v3', { p_limit: 50 });
+      });
       if (request !== accountErrorsRequest.current || owner !== authUserId.current) return;
       setAccountErrors({ status: 'ready', questions });
     } catch (err) {
