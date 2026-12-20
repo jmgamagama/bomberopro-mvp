@@ -192,7 +192,7 @@ it('serializa dos notas que se solapan entre comprobar la posición y guardar', 
   const segundaNota = await within(b).findByRole('button', { name: /^La sabía/ });
   expect(segundaNota).toBeEnabled();
   let cola = Promise.resolve();
-  const request = (_name: string, work: () => void) => (cola = cola.then(work));
+  const request = (_name: string, _options: LockOptions, work: () => void) => (cola = cola.then(work));
   const original = Storage.prototype.getItem;
   let solapada = false;
   const lectura = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key) {
@@ -227,8 +227,9 @@ it.each(['salida', 'perfil', 'rechazo'])('no escribe una nota en espera tras %s'
   const nota = screen.getByRole('button', { name: /^Dudosa/ });
   let liberar!: () => void;
   const turno = new Promise<void>(resolve => { liberar = resolve; });
-  const request = vi.fn(async (_name: string, work: () => void) => {
+  const request = vi.fn(async (_name: string, options: LockOptions, work: () => void) => {
     await turno;
+    if (motivo === 'salida') expect(options.signal?.aborted).toBe(true);
     if (motivo === 'rechazo') throw new Error('No disponible');
     work();
   });
@@ -238,13 +239,45 @@ it.each(['salida', 'perfil', 'rechazo'])('no escribe una nota en espera tras %s'
     expect(nota).toBeDisabled();
     fireEvent.click(nota);
     expect(request).toHaveBeenCalledOnce();
-    if (motivo === 'salida') view.unmount();
+    if (motivo === 'salida') {
+      view.unmount();
+      expect(request.mock.calls[0][1].signal?.aborted).toBe(true);
+    }
     if (motivo === 'perfil') setLocalDataOwner('otro');
     const antes = { ...localStorage };
     await act(async () => { liberar(); await turno; });
     expect({ ...localStorage }).toEqual(antes);
     if (motivo === 'perfil') expect(salir).toHaveBeenCalledOnce();
     if (motivo === 'rechazo') expect(screen.getByText(/No se pudo confirmar el guardado/)).toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('si otra pestaña retiene el turno, permite reintentar sin contar la espera como estudio', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+  vi.setSystemTime(new Date(2026, 11, 20, 12));
+  await act(async () => { render(<DailySession {...props} autoStart />); });
+  fireEvent.click(screen.getByRole('button', { name: /Mostrar respuesta/ }));
+  const nota = screen.getByRole('button', { name: /^Dudosa/ });
+  let espera = true;
+  const request = vi.fn((_name: string, options: { signal: AbortSignal }, work: () => void) => {
+    if (!espera) return Promise.resolve(work());
+    return new Promise<void>((_, reject) => {
+      options.signal?.addEventListener('abort', () => reject(new DOMException('Cancelada', 'AbortError')));
+    });
+  });
+  vi.stubGlobal('navigator', { locks: { request } });
+  try {
+    vi.advanceTimersByTime(4000);
+    fireEvent.click(nota);
+    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(loadReviewLog()).toHaveLength(0);
+    expect(screen.getByText(/La respuesta sigue sin guardarse/)).toBeInTheDocument();
+    espera = false;
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Reintentar guardado' })); });
+    expect(loadReviewLog()).toHaveLength(1);
+    expect(loadReviewLog()[0].ms).toBe(4000);
   } finally {
     vi.unstubAllGlobals();
   }

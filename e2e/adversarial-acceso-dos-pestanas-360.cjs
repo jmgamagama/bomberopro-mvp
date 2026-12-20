@@ -777,12 +777,13 @@ async function notasSimultaneas(browser) {
     const a = await abrir();
     const b = await abrir();
     // Retener el turno hasta que ambos intentos estén en la cola real del navegador.
-    await a.evaluate(() => new Promise(ready => {
+    const retenerTurno = p => p.evaluate(() => new Promise(ready => {
       navigator.locks.request('mira:daily-recall', () => new Promise(release => {
         window.liberarTurno = release;
         ready(true);
       }));
     }));
+    await retenerTurno(a);
     await a.locator('#btn-grade-1').click();
     await a.locator('#btn-grade-1:disabled').waitFor({ timeout: 5000 });
     await b.locator('#btn-grade-2').click();
@@ -798,6 +799,24 @@ async function notasSimultaneas(browser) {
       const log = JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo'));
       return log.e.length === 1 && posicion.grades.join() === '0,1,0' &&
         posicion.keys.length === posicion.total - 1;
+    }));
+    await retenerTurno(b);
+    await a.locator('#btn-reveal-recall').click();
+    const ficha = await a.locator('#daily-session-root h2').innerText();
+    await a.locator('#btn-grade-2').click();
+    await a.getByText(/Guardando… Si sales/).waitFor();
+    await a.getByText(/La respuesta sigue sin guardarse/).waitFor({ timeout: 10000 });
+    check('espera: conserva la ficha y cancela el turno sin anotar',
+      ficha === await a.locator('#daily-session-root h2').innerText() &&
+      await a.evaluate(async () => !(await navigator.locks.query()).pending.some(l => l.name === 'mira:daily-recall') &&
+        JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo')).e.length === 1));
+    await b.evaluate(() => window.liberarTurno());
+    await a.getByRole('button', { name: 'Reintentar guardado' }).click();
+    await a.locator('#btn-reveal-recall').waitFor();
+    check('espera: reintentar guarda la nota elegida una sola vez', await a.evaluate(() => {
+      const posicion = JSON.parse(localStorage.getItem('dailyRecallPending_v1:demo'));
+      return JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo')).e.length === 2 &&
+        posicion.grades.join() === '0,1,1' && posicion.keys.length === posicion.total - 2;
     }));
   } finally {
     await ctx.close();
