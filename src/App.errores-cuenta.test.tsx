@@ -83,6 +83,26 @@ describe('Repasar errores con cuenta', () => {
     expect(screen.getByText(/La fallaste: repásala/)).toBeInTheDocument();
   });
 
+  it('conserva el mismo bigint al corregir y registrar un error de cuenta', async () => {
+    const id = '9007199254740993';
+    errores = [fallo(id, 'Pregunta de prueba', 1)];
+    const base = rpcMock.getMockImplementation()!;
+    rpcMock.mockImplementation((fn: string) => fn === 'submit_question_answer_v3'
+      ? reply({ acierto: true, correct_answer: 'Correcta', explanation: 'Prueba' })
+      : base(fn));
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Repasar errores/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Repasar mis errores/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Correcta/ }));
+    fireEvent.click(document.querySelector('#conf-btn-alta')!);
+    await screen.findByRole('button', { name: /siguiente pregunta/i });
+    for (const rpc of ['submit_question_answer_v3', 'record_attempt_v2']) {
+      const llamadas = rpcMock.mock.calls.filter(([fn]) => fn === rpc);
+      expect(llamadas).toHaveLength(1);
+      expect(llamadas[0][1].p_question_id).toBe(id);
+    }
+  });
+
   it('#278: si la tanda de errores caducó, vuelve a «Tus errores» con una tanda nueva y se puede responder', async () => {
     errores = [fallo('11', '¿Pregunta fallada del tema 1?', 1)];
     let sesiones = 0;
