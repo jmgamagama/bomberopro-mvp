@@ -271,6 +271,8 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     await p.goto(base + '/');
     await p.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
     if (examen) {
+      const inicio = Date.now();
+      if (!completo) await p.clock.setFixedTime(new Date(inicio));
       await p.locator('#mobile-tab-simulacro').tap();
       await p.locator('#btn-start-exam').tap();
       if (completo) {
@@ -345,12 +347,14 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         const q = preguntas.find(item => titulo.includes(item.question));
         assert.ok(q);
         const respuesta = q.id === id ? 'Incorrecta QA' : 'Correcta QA';
+        if (i === 1) await p.clock.setFixedTime(new Date(inicio + 4000));
         elegidas.push({ question_id: q.id, respuesta });
         await p.locator('[id^="mock-option-"]').filter({ hasText: new RegExp(respuesta) }).tap();
         await p.locator('#mock-conf-btn-alta').tap();
         await p.locator('#btn-mock-next').tap();
       }
       await p.locator('#mock-exam-grade-error').waitFor();
+      await p.clock.setFixedTime(new Date(inicio + 14000));
       assert.equal(await p.locator('#mock-result-title').count(), 0);
       assert.equal(envios.length, 0);
       assert.deepEqual(correcciones, [{ p_delivery_session_id: examenId, p_answers: elegidas }]);
@@ -365,6 +369,9 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
       assert.doesNotMatch(fallos, /Simulacro ficticio 1/);
       await p.waitForFunction(() => window.qaEstado === 'saved');
       assert.equal(envios.length, 2);
+      assert.deepEqual(elegidas.map(a => envios.find(e => e.p_question_id === a.question_id).p_tiempo_ms), [0, 4000]);
+      assert.match(await p.locator('#mock-result-summary').textContent(), /Tiempo medio 2 segundos/);
+      console.log(engine.name(), 'OK tiempos 0 y 4000 ms, media 2 s tras reintento a los 14 s');
       for (const q of preguntas) {
         const intento = envios.find(e => e.p_question_id === q.id);
         assert.equal(intento.p_modo, 'simulacro');
