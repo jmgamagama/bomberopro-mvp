@@ -618,3 +618,58 @@ it.each([false, true])('avisa si no puede cerrar la tanda y reintenta sin duplic
     await screen.findByRole('button', { name: /Empezar sesión de recuerdo/ });
   }
 });
+
+it.each([1, 2] as const)('no reabre el último repaso ya guardado si se sale antes de reintentar el cierre (nota %s)', async nota => {
+  const pool = [card, { ...card, id: 'otra', prompt: 'Otra ficticia' }];
+  const ayer = new Date();
+  ayer.setDate(ayer.getDate() - 1);
+  for (const ficha of pool) recordRecallGrade(ficha.deckId, ficha.id, 2, ayer);
+  await interrumpirTanda();
+  const posicion = readOwned(pendingKey);
+  expect(planDesdeInicio(pool, 2, loadSrs(), 0)).toHaveProperty('retomar', true);
+  const view = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 1');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  const remove = Storage.prototype.removeItem;
+  const bloqueo = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (this: Storage, key) {
+    if (key === pendingKey + ':demo') throw new DOMException('No disponible', 'SecurityError');
+    remove.call(this, key);
+  });
+  try {
+    fireEvent.click(document.querySelector('#btn-grade-' + nota)!);
+    expect(screen.getByRole('alert')).toHaveTextContent(/última ficha/);
+    expect(readOwned(pendingKey)).toBe(posicion);
+    view.unmount();
+  } finally {
+    bloqueo.mockRestore();
+  }
+  expect(loadReviewLog()).toHaveLength(4);
+  expect(planDesdeInicio(pool, 2, loadSrs(), 0)).not.toHaveProperty('retomar');
+  render(<DailySession {...props} />);
+  await screen.findByRole('button', { name: /Empezar sesión de recuerdo/ });
+  expect(loadReviewLog()).toHaveLength(4);
+});
+
+it('al recuperar una posición antigua conserva solo las fichas aún sin valorar y admite el formato previo', async () => {
+  const pool = [card, { ...card, id: 'dos' }, { ...card, id: 'tres' }];
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue(pool);
+  const view = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 3');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  view.unmount();
+  const raw = readOwned(pendingKey)!;
+  const legacy = JSON.parse(raw);
+  delete legacy.counts;
+  localStorage.setItem(pendingKey + ':demo', JSON.stringify(legacy));
+  const pending = planDesdeInicio(pool, 3, loadSrs(), 0);
+  expect(pending).toHaveProperty('retomar', true);
+  expect(pending.cards).toHaveLength(2);
+  localStorage.setItem(pendingKey + ':demo', raw);
+  const [first, second] = pending.cards;
+  recordRecallGrade(first.deckId!, first.id, 1);
+  const resumed = planDesdeInicio(pool, 3, loadSrs(), 0);
+  expect(resumed).toHaveProperty('retomar', true);
+  expect(resumed.cards).toEqual([second]);
+  expect(readOwned(pendingKey)).toBe(raw);
+});
