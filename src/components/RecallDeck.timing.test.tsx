@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // Las fichas sueltas de Recuerdo también miden el tiempo por ficha (filtro 3 s – 5 min).
 import '../test/setup';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import RecallDeck from './RecallDeck';
-import { getRecallDeck } from '../data/recallRegistry';
+import { getRecallDeck, loadRecallDeckCards } from '../data/recallRegistry';
 import { loadReviewLog } from '../utils/recallReviewLog';
 import { resetLocalDataOwnerForTests, setLocalDataOwner } from '../utils/localOwner';
 
@@ -30,7 +30,9 @@ describe('RecallDeck · tiempo por ficha', () => {
   it('guarda el tiempo válido y descarta toques rápidos y pausas largas', { timeout: 20_000 }, async () => {
     const user = userEvent.setup();
     render(<RecallDeck deck={getRecallDeck('tema40')} onNavigateHome={vi.fn()} />);
-    // El mazo del tema 40 se importa de forma diferida: margen amplio si la máquina va cargada.
+    // Esperar al efecto que inicia la medición antes de mover el reloj simulado.
+    // El texto de la ficha puede aparecer en el DOM antes de ese efecto.
+    await act(async () => { await loadRecallDeckCards('tema40'); });
     await screen.findByText(/Ficha 1 de 213/, undefined, { timeout: 10_000 });
     const grade = async (ms: number) => {
       now += ms;
