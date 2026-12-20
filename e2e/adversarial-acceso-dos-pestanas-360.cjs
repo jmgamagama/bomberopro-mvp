@@ -757,6 +757,59 @@ async function bienvenidaSinTema(browser, width) {
   }
 }
 
+async function posicionInterrumpida(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route => new URL(route.request().url()).origin === new URL(BASE).origin
+      ? route.continue() : route.abort());
+    const p = await ctx.newPage();
+    const inicio = Date.UTC(2026, 11, 20, 12);
+    const tiempo = ms => p.clock.setFixedTime(new Date(inicio + ms));
+    await tiempo(0);
+    await p.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    const abrir = async () => {
+      await p.locator('#mobile-tab-mas').click();
+      await p.locator('#mas-sesion_diaria').click();
+      const boton = p.locator('#btn-start-daily-session:enabled');
+      await boton.waitFor();
+      return boton;
+    };
+    const responder = async nota => {
+      await p.locator('#btn-reveal-recall').click();
+      await p.locator('#btn-grade-' + nota).click();
+      await p.locator('#btn-reveal-recall').waitFor();
+    };
+    await p.goto(BASE + '/');
+    await (await abrir()).click();
+    await responder(1);
+    await p.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'dailyRecallPending_v1:demo') throw new DOMException('QA', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    });
+    await responder(2);
+    await p.getByRole('button', { name: 'Reintentar guardar la posición' }).waitFor();
+    const pregunta = () => p.locator('#daily-session-root h2').innerText();
+    const tercera = await pregunta();
+    const historial = () => p.evaluate(() => localStorage.getItem('mira_recall_registro_v1:demo'));
+    const notas = await historial();
+    await p.reload();
+    const boton = await abrir();
+    check('posición: tras dos notas y fallo persistente ofrece retomar sin reintento manual',
+      (await boton.innerText()).includes('Retomar') && JSON.parse(notas).e.length === 2);
+    await boton.click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    check('posición: abre la tercera ficha sin reescribir el historial',
+      tercera === await pregunta() && notas === await historial());
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function ritmoVisible(browser) {
   const ctx = await browser.newContext(opts);
   try {
@@ -1000,6 +1053,7 @@ async function delFalloAlRepaso(browser) {
     for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
     await retomarComoAlumno(browser);
     await notasSimultaneas(browser);
+    await posicionInterrumpida(browser);
     await ritmoVisible(browser);
     await delFalloAlRepaso(browser);
     if (process.env.QA_PUBLIC_DECKS === '1') {

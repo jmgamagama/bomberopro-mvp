@@ -63,6 +63,7 @@ export interface PendingRecallState {
   cards: RecallCard[];
   grades: PendingGrades;
   total: number;
+  partial?: boolean;
 }
 
 export function restorePendingState(raw: string | null, pool: readonly RecallCard[], context: string, limit: number, srs: SrsStore, day: number): PendingRecallState | null {
@@ -78,13 +79,18 @@ export function restorePendingState(raw: string | null, pool: readonly RecallCar
     const available = new Map(pool.map(card => [cardKey(card), card]));
     const cards: RecallCard[] = [];
     const counts = Array.isArray(saved.counts) && saved.counts.length === saved.keys.length ? saved.counts : [];
+    let partial = saved.partial === true;
     for (const [index, key] of saved.keys.entries()) {
       const card = available.get(key);
       if (!card?.deckId) continue;
       available.delete(key);
       // Mantener la compatibilidad con las tandas antiguas sin contadores.
       const before = counts[index];
-      if (Number.isSafeInteger(before) && before >= 0 && reviewCount(srs, card) > before) continue;
+      if (Number.isSafeInteger(before) && before >= 0 && reviewCount(srs, card) > before) {
+        // La valoración pudo proceder de otro visor. No inventar su nota en el desglose.
+        partial = true;
+        continue;
+      }
       const state = getCardSrs(srs, card.deckId, card.id);
       if (state?.lastGrade === GRADE_AGAIN && state.due === day + 1) continue;
       cards.push(card);
@@ -93,7 +99,7 @@ export function restorePendingState(raw: string | null, pool: readonly RecallCar
     // checkpoint deja de representar una sesión reanudable. La nueva tanda
     // debe empezar también con un desglose nuevo.
     if (cards.length === 0) return null;
-    return { cards, grades, total: completed + cards.length };
+    return { cards, grades, total: completed + cards.length, ...(partial && { partial }) };
   } catch {
     return null;
   }

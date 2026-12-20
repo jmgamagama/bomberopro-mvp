@@ -222,24 +222,39 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [unsavedPosition, setUnsavedPosition] = useState<string | null>();
   const savePosition = (value: string | null) => {
     if (!progressIsCurrent()) return;
-    try {
-      writeOwned(pendingKey, value);
-      if (readOwned(pendingKey) !== value) {
-        setStale(true);
+    // Un segundo intento de posición nunca vuelve a escribir la nota.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        writeOwned(pendingKey, value);
+        if (readOwned(pendingKey) !== value) {
+          setStale(true);
+          return;
+        }
+        expectedPending.current = value;
+        setUnsavedPosition(undefined);
         return;
+      } catch {
+        if (!progressIsCurrent()) return;
       }
-      expectedPending.current = value;
-      setUnsavedPosition(undefined);
-    } catch {
-      // La nota ya se guardó. Evitar que se restaure la posición anterior.
-      if (!progressIsCurrent()) return;
+    }
+    // Conservar la cola anterior si sus contadores permiten descartar lo ya valorado.
+    // Una posición antigua sin contadores podría volver a ofrecer la misma ficha.
+    if (value !== null && expectedPending.current) {
+      try {
+        const previous = JSON.parse(expectedPending.current);
+        if (previous?.context === context && Array.isArray(previous.counts) &&
+            previous.counts.length === previous.keys?.length && previous.counts.every(Number.isSafeInteger)) {
+          setUnsavedPosition(value);
+          return;
+        }
+      } catch { /* posición ilegible */ }
       try {
         writeOwned(pendingKey, null);
         if (readOwned(pendingKey) === null) expectedPending.current = null;
       } catch { /* almacenamiento inaccesible */ }
       if (!progressIsCurrent()) return;
-      setUnsavedPosition(value === null && expectedPending.current === null ? undefined : value);
     }
+    setUnsavedPosition(value === null && expectedPending.current === null ? undefined : value);
   };
   const writing = useRef(false);
   const pendingLock = useRef<AbortController | null>(null);
@@ -311,7 +326,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         nextGrades[grade] += 1;
         savePosition(remaining.length ? JSON.stringify({
           context, keys: remaining.map(cardKey), counts: remaining.map(card => reviewCount(srsSnapshot, card)),
-          grades: nextGrades, total: pendingState?.total ?? session.length,
+          grades: nextGrades, partial: pendingState?.partial, total: pendingState?.total ?? session.length,
         }) : null);
       }
       setLiveSrs(loadSrs());
@@ -630,7 +645,11 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
               </button>
             </div>
           )}
-          <p className="text-sm text-slate-600">Has repasado {completedSessionTotal} fichas de recuerdo.</p>
+          {pendingState?.partial ? (
+            <p className="text-sm text-slate-600">Resumen parcial. Algunas fichas ya estaban valoradas al retomar y no se incluyen en este desglose.</p>
+          ) : (
+            <p className="text-sm text-slate-600">Has repasado {completedSessionTotal} fichas de recuerdo.</p>
+          )}
           <p className="text-xs text-slate-500" id="daily-session-grades">
             La sabías: {grades[2]} · Dudosas: {grades[1]} · No la sabías: {grades[0]}
           </p>
