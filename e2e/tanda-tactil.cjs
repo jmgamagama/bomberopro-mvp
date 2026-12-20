@@ -160,9 +160,78 @@ async function tanda(engine, errores = false) {
   }
 }
 
+async function repasoCuenta(engine) {
+  const browser = await engine.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 740 },
+      isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    ctx.setDefaultTimeout(10000);
+    const user = { id: '00000000-0000-4000-8000-00000000000a', email: 'a@example.test',
+      aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
+    const sesion = { user, access_token: 'qa-ficticia', refresh_token: 'r', token_type: 'bearer',
+      expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 };
+    const id = '9007199254740993';
+    const entregas = [], respuestas = [];
+    let pendiente = true;
+    await ctx.route('**/*', async route => {
+      const req = route.request();
+      const url = new URL(req.url());
+      if (url.origin === base) return route.continue();
+      if (url.origin !== 'http://127.0.0.1:9') return route.abort();
+      const json = data => route.fulfill({ json: data });
+      if (url.pathname === '/auth/v1/user') return json(user);
+      const fn = url.pathname.split('/').pop();
+      if (fn === 'get_concept_progress') return json({ total: 1, por_aprender: 1, aprendiendo: 0,
+        debil: 0, dominado: 0, consolidado: 0, vencidos: 0, dominio_ponderado: null });
+      if (fn === 'record_attempt_v2') return json({ status: 'saved', attempt_id: respuestas.length });
+      if (!['begin_error_session_v3', 'submit_question_answer_v3'].includes(fn)) return json([]);
+      if (req.headers().authorization !== 'Bearer qa-ficticia') return route.fulfill({ status: 403, json: {} });
+      const body = req.postDataJSON();
+      if (fn === 'begin_error_session_v3') {
+        const session_id = '00000000-0000-4000-8000-' + String(entregas.length + 1).padStart(12, '0');
+        entregas.push(session_id);
+        return json({ session_id, questions: pendiente ? [{ id, delivery_session_id: session_id,
+          microconcept_id: 'tema-1', level: 'N1', type: 'test_literal', question: 'Pregunta ficticia pendiente',
+          options: ['Correcta QA', 'Incorrecta QA', 'Alternativa QA'], fuente: 'Fuente ficticia',
+          tema: { numero: 1, titulo: 'Tema ficticio' }, motivo: 'error', fallado_at: '2026-11-01T10:00:00Z' }] : [] });
+      }
+      respuestas.push([body.p_question_id, body.p_delivery_session_id, body.p_respuesta]);
+      if (body.p_question_id !== id || body.p_delivery_session_id !== entregas.at(-1))
+        return route.fulfill({ status: 403, json: { message: 'question_not_in_session' } });
+      pendiente = body.p_respuesta !== 'Correcta QA';
+      return json({ status: 'saved', question_id: id, acierto: !pendiente,
+        correct_answer: 'Correcta QA', explanation: 'Explicación de prueba QA' });
+    });
+    await ctx.addInitScript(s => {
+      localStorage.setItem('sb-127-auth-token', JSON.stringify(s));
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'started', at: new Date().toISOString() }));
+    }, sesion);
+    const p = await ctx.newPage();
+    await p.goto(base + '/');
+    await p.locator('#mobile-tab-mas').tap();
+    await p.locator('#mas-errors').tap();
+    for (const [i, opcion] of ['Incorrecta QA', 'Correcta QA'].entries()) {
+      await p.getByRole('button', { name: /Repasar mis errores \(1\)/ }).tap();
+      await p.getByRole('heading', { name: 'Pregunta ficticia pendiente' }).waitFor();
+      assert.equal(entregas.length, i + 1);
+      await p.getByRole('button', { name: new RegExp(opcion) }).tap();
+      await p.locator('#conf-btn-alta').tap();
+      await p.getByText('Explicación de prueba QA', { exact: true }).waitFor();
+      assert.deepEqual(respuestas[i], [id, entregas[i], opcion]);
+      await p.locator('#btn-next-question').tap();
+      await p.getByRole('button', { name: 'Ver errores pendientes', exact: true }).tap();
+    }
+    await p.getByText('No tienes errores pendientes', { exact: true }).waitFor();
+    assert.equal(await p.getByText('Pregunta ficticia pendiente').count(), 0);
+    assert.equal(entregas.length, 3);
+    assert.equal(respuestas.length, 2);
+    console.log(engine.name(), 'OK errores de cuenta simulada: fallo, nueva tanda, acierto, panel vacío y 2 envíos exactos');
+  } finally { await browser.close(); }
+}
+
 (async () => {
   for (const engine of [webkit, chromium]) {
-    try { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
+    try { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await repasoCuenta(engine); }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
 })();
