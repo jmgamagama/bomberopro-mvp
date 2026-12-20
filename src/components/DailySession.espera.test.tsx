@@ -462,11 +462,14 @@ it('al aprender el ritmo durante una tanda conserva el orden y el desglose al re
   start.unmount();
   const view = render(<DailySession {...props} autoStart />);
   await screen.findByText('Recuerdo · 1 / 15');
+  // El DOM puede estar visible antes de que React ejecute el efecto del cronómetro.
+  await act(async () => {});
   vi.setSystemTime(new Date(2026, 11, 17, 12, 1, 40));
   fireEvent.click(document.querySelector('#btn-reveal-recall')!);
   fireEvent.click(document.querySelector('#btn-grade-2')!);
   const next = screen.getByRole('heading', { level: 2 }).textContent;
   view.unmount();
+  expect(loadReviewLog().at(-1)?.ms).toBe(100000);
   expect(tamanoSesionHoy()).toBe(6);
   const home = render(<SesionHoyCard onOpen={vi.fn()} />);
   await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
