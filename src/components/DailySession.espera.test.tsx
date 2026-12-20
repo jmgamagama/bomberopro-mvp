@@ -579,3 +579,42 @@ it('reinicia el desglose si cambia la duración antes de empezar', async () => {
   expect(document.querySelector('#daily-session-grades')).toHaveTextContent('La sabías: 0');
   resumed.unmount();
 });
+
+it.each([false, true])('avisa si no puede cerrar la tanda y reintenta sin duplicar la última nota (otra pestaña: %s)', async (otraPestana) => {
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra' }]);
+  const view = render(<DailySession {...props} autoStart />);
+  const responder = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /Mostrar respuesta/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Dudosa/ }));
+  };
+  await responder();
+  const posicion = readOwned(pendingKey);
+  expect(JSON.parse(posicion!).keys).toHaveLength(1);
+  const remove = Storage.prototype.removeItem;
+  const bloqueo = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (this: Storage, key) {
+    if (key === pendingKey + ':demo') throw new DOMException('No disponible', 'SecurityError');
+    remove.call(this, key);
+  });
+  try {
+    await responder();
+    expect(loadReviewLog()).toHaveLength(2);
+    expect(readOwned(pendingKey)).toBe(posicion);
+    expect(screen.getByText('Sesión completada')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toHaveTextContent(/última ficha/);
+  } finally {
+    bloqueo.mockRestore();
+  }
+  if (otraPestana) localStorage.setItem(pendingKey + ':demo', 'otra posición');
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar cierre' }));
+  expect(loadReviewLog()).toHaveLength(2);
+  if (otraPestana) {
+    expect(screen.getByRole('alert')).toHaveTextContent(/progreso ha cambiado/);
+    expect(readOwned(pendingKey)).toBe('otra posición');
+  } else {
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(readOwned(pendingKey)).toBeNull();
+    view.unmount();
+    render(<DailySession {...props} />);
+    await screen.findByRole('button', { name: /Empezar sesión de recuerdo/ });
+  }
+});
