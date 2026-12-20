@@ -25,13 +25,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify combined tree of 333 and 339 before building
         run: |
-          git fetch --no-tags --depth=1 origin 2916e1dd1235e1d39f8b1edae79f6a476a8ed302 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
+          git fetch --no-tags --depth=1 origin f0b95e5a5e76d1a1b7879d2d60cfe469855dc514 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
           cp e2e/tanda-tactil.cjs "$RUNNER_TEMP/tanda-tactil.cjs"
           git rm e2e/tanda-tactil.cjs
-          git restore --source=2916e1dd1235e1d39f8b1edae79f6a476a8ed302 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
+          git restore --source=f0b95e5a5e76d1a1b7879d2d60cfe469855dc514 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
           git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb | git apply --3way --index
           git write-tree
-          test "$(git write-tree)" = "33286ecb0cffec9d21821e129b6ab68d0adf929a"
+          test "$(git write-tree)" = "0749242989b25ccece314ad459a8a1ac3194456b"
           git diff --exit-code
       - uses: actions/setup-node@v4
         with:
@@ -77,6 +77,12 @@ jobs:
           QA_PUBLIC_DECKS=1 node e2e/adversarial-acceso-dos-pestanas-360.cjs 2>&1 | tee browser-evidence/acceptance.log
           node e2e/adversarial-mazos-internos-360.cjs 2>&1 | tee browser-evidence/decks.log
           node "$RUNNER_TEMP/tanda-tactil.cjs" 2>&1 | tee browser-evidence/tanda-tactil.log
+          VITE_SUPABASE_URL=http://127.0.0.1:54321 node node_modules/vite/bin/vite.js build --outDir dist-cuenta
+          node node_modules/vite/bin/vite.js preview --outDir dist-cuenta --host 127.0.0.1 --port 4319 --strictPort > browser-evidence/cuenta.log 2>&1 &
+          cuenta_pid=$!
+          trap 'kill "$preview_pid" "$cuenta_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4319/ > /dev/null
+          QA_CUENTA=1 node "$RUNNER_TEMP/tanda-tactil.cjs" 2>&1 | tee browser-evidence/errores.log
       - name: Preserve synthetic acceptance logs
         if: always()
         uses: actions/upload-artifact@v4

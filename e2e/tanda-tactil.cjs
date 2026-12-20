@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
-const base = 'http://127.0.0.1:4318';
+const base = process.env.QA_CUENTA === '1' ? 'http://127.0.0.1:4319' : 'http://127.0.0.1:4318';
 
 async function tanda(engine, errores = false) {
   const profile = mkdtempSync(join(tmpdir(), 'tanda-'));
@@ -171,19 +171,25 @@ async function repasoCuenta(engine) {
     const sesion = { user, access_token: 'qa-ficticia', refresh_token: 'r', token_type: 'bearer',
       expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 };
     const id = '9007199254740993';
-    const entregas = [], respuestas = [];
+    const entregas = [], respuestas = [], intentos = [];
     let pendiente = true;
     await ctx.route('**/*', async route => {
       const req = route.request();
       const url = new URL(req.url());
       if (url.origin === base) return route.continue();
-      if (url.origin !== 'http://127.0.0.1:9') return route.abort();
+      if (url.origin !== 'http://127.0.0.1:54321') return route.abort();
+      console.log(engine.name(), req.method(), url.pathname);
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204 });
       const json = data => route.fulfill({ json: data });
       if (url.pathname === '/auth/v1/user') return json(user);
       const fn = url.pathname.split('/').pop();
       if (fn === 'get_concept_progress') return json({ total: 1, por_aprender: 1, aprendiendo: 0,
         debil: 0, dominado: 0, consolidado: 0, vencidos: 0, dominio_ponderado: null });
-      if (fn === 'record_attempt_v2') return json({ status: 'saved', attempt_id: respuestas.length });
+      if (fn === 'record_attempt_v2') {
+        const { p_question_id, p_respuesta } = req.postDataJSON();
+        intentos.push([p_question_id, p_respuesta]);
+        return json({ status: 'saved', attempt_id: intentos.length });
+      }
       if (!['begin_error_session_v3', 'submit_question_answer_v3'].includes(fn)) return json([]);
       if (req.headers().authorization !== 'Bearer qa-ficticia') return route.fulfill({ status: 403, json: {} });
       const body = req.postDataJSON();
@@ -207,10 +213,13 @@ async function repasoCuenta(engine) {
       localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'started', at: new Date().toISOString() }));
     }, sesion);
     const p = await ctx.newPage();
+    p.on('requestfailed', req => console.log(engine.name(), 'failed', new URL(req.url()).pathname));
     await p.goto(base + '/');
+    await p.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
     await p.locator('#mobile-tab-mas').tap();
     await p.locator('#mas-errors').tap();
     for (const [i, opcion] of ['Incorrecta QA', 'Correcta QA'].entries()) {
+      console.log(engine.name(), 'repaso', i, entregas.length);
       await p.getByRole('button', { name: /Repasar mis errores \(1\)/ }).tap();
       await p.getByRole('heading', { name: 'Pregunta ficticia pendiente' }).waitFor();
       assert.equal(entregas.length, i + 1);
@@ -225,13 +234,17 @@ async function repasoCuenta(engine) {
     assert.equal(await p.getByText('Pregunta ficticia pendiente').count(), 0);
     assert.equal(entregas.length, 3);
     assert.equal(respuestas.length, 2);
-    console.log(engine.name(), 'OK errores de cuenta simulada: fallo, nueva tanda, acierto, panel vacío y 2 envíos exactos');
+    assert.deepEqual(intentos, [[id, 'Incorrecta QA'], [id, 'Correcta QA']]);
+    console.log(engine.name(), 'OK errores de cuenta simulada: fallo, nueva tanda, acierto, panel vacío, bigint exacto en corrección y registro');
   } finally { await browser.close(); }
 }
 
 (async () => {
   for (const engine of [webkit, chromium]) {
-    try { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await repasoCuenta(engine); }
+    try {
+      if (process.env.QA_CUENTA === '1') await repasoCuenta(engine);
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
+    }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
 })();

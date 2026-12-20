@@ -108,12 +108,16 @@ const TuProgreso = lazy(() => import('./components/TuProgreso'));
 
   const syncAttemptToSupabase = (userId, questionId, isCorrect, answer, confidence, responseTimeSeconds: number | null, modo: 'adaptativo' | 'simulacro' = 'adaptativo', nivel: unknown = 1, sessionId: string | null = null) => {
       if (!supabase || !userId) return;
+      // Postgres usa bigint. Una conversión imprecisa registraría el intento en otra pregunta.
+      if (typeof questionId === 'string') {
+        if (!/^-?[0-9]+$/.test(questionId)) return;
+      } else if (!Number.isSafeInteger(questionId)) return;
       const numericQuestionId = Number(questionId);
-      if (!Number.isFinite(numericQuestionId)) return;
+      const exactQuestionId = Number.isSafeInteger(numericQuestionId) ? numericQuestionId : questionId;
       // Si falla, saveAttemptToServer muestra el aviso visible (SaveFailureBanner); no se bloquea la UI.
       void saveAttemptToServer({
             p_user_id: userId,
-            p_question_id: numericQuestionId,
+            p_question_id: exactQuestionId,
             p_acierto: isCorrect,
             p_respuesta: answer,
             // null = sin dato fiable: no se guarda un tiempo inventado.
