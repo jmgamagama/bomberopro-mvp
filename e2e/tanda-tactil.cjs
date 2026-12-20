@@ -62,11 +62,15 @@ async function tanda(engine, errores = false) {
         const { posicion, notas, srs } = await estado(p);
         assert.equal(notas.length, dia + 1);
         assert.equal(posicion.keys.length, posicion.total - 1);
-        assert.deepEqual(posicion.grades, [Math.min(dia + 1, 2), 0, Math.max(0, dia - 1)]);
+        // La posición pertenece a la tanda actual. El registro y el SRS abarcan todos los días.
+        assert.deepEqual(posicion.grades, nota === 0 ? [1, 0, 0] : [0, 0, 1]);
+        assert.deepEqual(notas.map(n => n[3]), [0, 0, 2, 2].slice(0, dia + 1));
+        assert.deepEqual(notas.map(n => n[0]), fechas.slice(0, dia + 1).map((_, i) => Date.UTC(2026, 11, 20 + i) / 86400000));
         const tarjetas = Object.entries(srs).flatMap(([deck, cards]) =>
           Object.entries(cards).map(([id, datos]) => ({ key: JSON.stringify([deck, id]), datos })));
         assert.equal(tarjetas.length, 1);
         if (!dia) clave = tarjetas[0].key;
+        assert.ok(notas.every(n => JSON.stringify([n[1], n[2]]) === clave), 'Historial de otra ficha');
         assert.ok(tarjetas[0].key === clave, 'Cambió la identidad de la ficha');
         const [intervalo, , vence, , aciertos, fallos, ultima, fechaNota] = tarjetas[0].datos;
         assert.equal(fechaNota, Date.UTC(2026, 11, 20 + dia) / 86400000);
