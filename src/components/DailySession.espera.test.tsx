@@ -80,6 +80,39 @@ it('solo ofrece temas cargados y conserva la preferencia si vuelve el mazo', asy
   expect(screen.getByLabelText('Tema prioritario')).toHaveValue('tema38');
 });
 
+it.each(['tema', 'minutos', 'fecha', 'inicio'])('al cambiar de perfil ignora la acción tardía de bienvenida: %s', async accion => {
+  setLocalDataOwner('perfil-a');
+  setPreferredDeckId('tema38');
+  const salir = vi.fn();
+  render(<DailySession {...props} autoStart onNavigateHome={salir} />);
+  await screen.findByText(/El tema 38 no tiene fichas disponibles/);
+  setLocalDataOwner('perfil-b');
+  const antes = { ...localStorage };
+  if (accion === 'tema') fireEvent.change(screen.getByLabelText('Tema prioritario'), { target: { value: 'tema1' } });
+  if (accion === 'minutos') fireEvent.click(screen.getByRole('radio', { name: '10 min' }));
+  if (accion === 'fecha') fireEvent.change(document.querySelector('#daily-session-plan-examen input')!, { target: { value: '2030-01-01' } });
+  if (accion === 'inicio') fireEvent.click(screen.getByRole('button', { name: 'Empezar sesión de recuerdo' }));
+  expect({ ...localStorage }).toEqual(antes);
+  expect(screen.queryByText(card.prompt)).toBeNull();
+  expect(salir).toHaveBeenCalledOnce();
+});
+
+it('retoma la alternativa confirmada sin volver a pedir el tema ausente', async () => {
+  setPreferredDeckId('tema38');
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra ficticia' }]);
+  const view = render(<DailySession {...props} autoStart />);
+  await screen.findByText(/El tema 38 no tiene fichas disponibles/);
+  fireEvent.click(screen.getByRole('button', { name: 'Empezar sesión de recuerdo' }));
+  fireEvent.click(screen.getByRole('button', { name: /Mostrar respuesta/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Dudosa/ }));
+  const siguiente = screen.getByRole('heading', { level: 2 }).textContent;
+  view.unmount();
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 1');
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(siguiente);
+  expect(getPreferredDeckId()).toBe('tema38');
+});
+
 async function interrumpirTanda() {
   vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra ficticia' }]);
   const view = render(<DailySession {...props} autoStart />);
