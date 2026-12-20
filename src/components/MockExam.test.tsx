@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import '../test/setup';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { INITIAL_MICROCONCEPTS, INITIAL_QUESTIONS } from '../data/initialData';
@@ -15,6 +15,32 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 describe('MockExam', () => {
+  it('ignora la corrección de A si ya está montado el simulacro de B', async () => {
+    const finish = vi.fn();
+    const exam = (owner: string) => <MockExam key={owner} ownerId={owner} useServerQuestions
+      microconcepts={INITIAL_MICROCONCEPTS} onFinishExam={finish} onNavigateHome={vi.fn()} />;
+    const { correct_answer, explanation, ...q } = INITIAL_QUESTIONS[0];
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const grade = vi.fn(async () => {
+      await pending;
+      return { data: { detalle: [{ question_id: q.id, acierto: true, correct_answer }] }, error: null };
+    });
+    (supabase.rpc as any).mockImplementation((fn: string) => fn === 'grade_exam_v3'
+      ? grade() : Promise.resolve({ data: { session_id: 'qa-tardia', questions: [q] }, error: null }));
+    const view = render(exam('qa-a'));
+    fireEvent.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
+    await screen.findByText(/pregunta 1 de/i);
+    fireEvent.click(document.querySelector('#mock-option-0')!);
+    fireEvent.click(document.querySelector('#mock-conf-btn-alta')!);
+    fireEvent.click(document.querySelector('#btn-mock-next')!);
+    expect(grade).toHaveBeenCalledOnce();
+    view.rerender(exam('qa-b'));
+    await act(async () => { release(); await pending; });
+    expect(finish).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /comenzar simulacro/i })).toBeVisible();
+  });
+
   it('conserva cero segundos y el reloj de la pregunta recuperada sin sumar la espera del servidor', async () => {
     const onFinishExam = vi.fn();
     const exam = <MockExam microconcepts={INITIAL_MICROCONCEPTS} onFinishExam={onFinishExam}
