@@ -29,6 +29,7 @@ import {
   setExamDate,
 } from '../utils/studyPlan';
 import { loadReviewLog, measuredElapsedMs } from '../utils/recallReviewLog';
+import { useActiveTimer } from '../hooks/useActiveTimer';
 import ExamDateField from './ExamDateField';
 import DailyMinutesField from './DailyMinutesField';
 import FuenteOficial from './FuenteOficial';
@@ -85,8 +86,6 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     setExamDateState(getExamDate());
   };
   const finalStretch = isFinalStretch(examDate);
-  // Momento en que se mostró la ficha actual (para estimar el tiempo por ficha).
-  const shownAt = useRef<number>(Date.now());
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [streak, setStreak] = useState<DailyStreak>(() => loadDailyStreak());
@@ -213,9 +212,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     setPhase('stats');
   };
 
-  useEffect(() => {
-    shownAt.current = Date.now();
-  }, [phase, index]);
+  // El ritmo por ficha excluye la carga inicial y el tiempo en segundo plano.
+  const activeTimer = useActiveTimer(current, { running: phase === 'study' && !!current });
 
   // Si el guardado local falla, la ficha se queda y se puede reintentar (recordRecallGrade lanza RecallSaveError).
   const [failedGrade, setFailedGrade] = useState<RecallGrade | null>(null);
@@ -259,7 +257,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // Sin Web Locks se conserva la detección de progreso ya guardado.
   const withSessionLock = async (write: () => void, grade?: RecallGrade) => {
     if (writing.current || !ensureOwner()) return;
-    if (grade !== undefined && failedGrade === null) answerTime.current = measuredElapsedMs(shownAt.current);
+    if (grade !== undefined && failedGrade === null) answerTime.current = measuredElapsedMs(0, activeTimer.getElapsedMs());
     writing.current = true;
     const controller = new AbortController();
     let timer: number | undefined;
