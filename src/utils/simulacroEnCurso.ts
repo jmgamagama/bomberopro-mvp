@@ -18,6 +18,7 @@ export interface SimulacroEnCurso {
   answerChanges: Record<string, number>;
   currentIdx: number;
   startTime: number;
+  currentQuestionStart?: number;
   sampleMode: boolean;
   blueprintWarning: string | null;
   examSeed: number | null;

@@ -15,6 +15,44 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 describe('MockExam', () => {
+  it('conserva cero segundos y el reloj de la pregunta recuperada sin sumar la espera del servidor', async () => {
+    const onFinishExam = vi.fn();
+    const exam = <MockExam microconcepts={INITIAL_MICROCONCEPTS} onFinishExam={onFinishExam}
+      onNavigateHome={vi.fn()} useServerQuestions ownerId="qa-reloj" />;
+    const questions = INITIAL_QUESTIONS.slice(0, 2).map(({ correct_answer, explanation, ...q }) => q);
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      (supabase.rpc as any).mockImplementation(async (fn: string, args: any) => {
+        if (fn === 'begin_exam_session_v3') return { data: { session_id: 'qa-reloj', questions }, error: null };
+        now += 10000;
+        return { data: { detalle: args.p_answers.map((a: any) => ({
+          question_id: a.question_id, acierto: true, correct_answer: a.respuesta,
+        })) }, error: null };
+      });
+      const first = render(exam);
+      fireEvent.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
+      await screen.findByText(/pregunta 1 de/i);
+      const answer = () => {
+        fireEvent.click(document.querySelector('#mock-option-0')!);
+        fireEvent.click(document.querySelector('#mock-conf-btn-alta')!);
+      };
+      answer();
+      fireEvent.click(document.querySelector('#btn-mock-next')!);
+      now += 3000;
+      answer();
+      first.unmount();
+      now += 1000;
+      render(exam);
+      expect(screen.getByText(/pregunta 2 de/i)).toBeInTheDocument();
+      fireEvent.click(document.querySelector('#btn-mock-next')!);
+      await waitFor(() => expect(onFinishExam).toHaveBeenCalledOnce());
+      expect(onFinishExam.mock.calls[0][0].map((r: { responseTime: number }) => r.responseTime)).toEqual([0, 4]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it('permite iniciar, responder y avanzar una pregunta', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const user = userEvent.setup();

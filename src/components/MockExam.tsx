@@ -156,7 +156,7 @@ export default function MockExam({
   
   // Time keeping
   const [startTime, setStartTime] = useState<number>(() => recuperado?.startTime ?? 0);
-  const [currentQuestionStart, setCurrentQuestionStart] = useState<number>(() => (recuperado ? Date.now() : 0));
+  const [currentQuestionStart, setCurrentQuestionStart] = useState<number>(() => (recuperado?.currentQuestionStart ?? (recuperado ? Date.now() : 0)));
   const [totalElapsedTime, setTotalElapsedTime] = useState(0);
   const [remainingTime, setRemainingTime] = useState(EXAM_DURATION_SECONDS);
   // Tiempo agotado: se congelan las respuestas y la corrección automática se intenta una sola vez.
@@ -178,9 +178,9 @@ export default function MockExam({
     }
     guardarSimulacroEnCurso(ownerId, {
       questions, answers, confidences, responseTimes, answerChanges: { ...answerChangesRef.current },
-      currentIdx, startTime, sampleMode, blueprintWarning, examSeed,
+      currentIdx, startTime, currentQuestionStart, sampleMode, blueprintWarning, examSeed,
     });
-  }, [ownerId, useServerQuestions, hasExamInProgress, examFinished, questions, answers, confidences, responseTimes, currentIdx, startTime, sampleMode, blueprintWarning, examSeed]);
+  }, [ownerId, useServerQuestions, hasExamInProgress, examFinished, questions, answers, confidences, responseTimes, currentIdx, startTime, currentQuestionStart, sampleMode, blueprintWarning, examSeed]);
   // Fichas para enlazar cada fallo con las suyas (se cargan al ver el resultado).
   const [recallPool, setRecallPool] = useState<RecallCard[]>([]);
   useEffect(() => {
@@ -295,16 +295,20 @@ export default function MockExam({
     onNavigateHome();
   };
 
+  // El reloj del examen sigue corriendo al recuperar la sesión, hasta el límite oficial.
+  const elapsedForCurrent = () => {
+    const end = Math.min(Date.now(), startTime + EXAM_DURATION_SECONDS * 1000);
+    return Math.max(0, Math.round((end - currentQuestionStart) / 1000));
+  };
+
   const handleNext = () => {
     if (timeUp) {
       finishAndEvaluate();
       return;
     }
-    // Record time taken for current question
-    const elapsed = Math.round((Date.now() - currentQuestionStart) / 1000);
-    setResponseTimes(prev => ({ ...prev, [questions[currentIdx].id]: elapsed }));
-
     if (currentIdx < questions.length - 1) {
+      const elapsed = elapsedForCurrent();
+      setResponseTimes(prev => ({ ...prev, [questions[currentIdx].id]: elapsed }));
       setCurrentIdx(prev => prev + 1);
       setCurrentQuestionStart(Date.now());
     } else {
@@ -318,6 +322,11 @@ export default function MockExam({
   const finishAndEvaluate = async () => {
     if (finishStartedRef.current) return;
     finishStartedRef.current = true;
+
+    // Congelar antes de esperar al servidor. Un reintento conserva incluso un tiempo de 0 s.
+    const currentId = questions[currentIdx].id;
+    const times = { ...responseTimes, [currentId]: responseTimes[currentId] ?? elapsedForCurrent() };
+    setResponseTimes(times);
 
     // C2: corrección en el servidor (grade_exam); la muestra local se corrige en el navegador.
     let checks: Record<string, AnswerCheck>;
@@ -338,7 +347,7 @@ export default function MockExam({
       const correct = ans !== '' && Boolean(checks[q.id]?.correct);
       // If blank, confidence doesn't really matter, but default to 'media' if absent to avoid type errors
       const confidence = confidences[q.id] || 'media';
-      const rTime = responseTimes[q.id] || Math.round((Date.now() - currentQuestionStart) / 1000);
+      const rTime = times[q.id] ?? 0;
       const isSpecific = q.tema ? q.tema.numero >= 35 : false;
       const isReserve = index >= 50; // questions 51-55 are reserve
 
