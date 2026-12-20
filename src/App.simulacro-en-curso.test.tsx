@@ -5,12 +5,18 @@
 // confirmación). Ahora se pide la misma confirmación; si el alumno cancela, el intento sigue intacto.
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import './test/setup';
 
 vi.mock('./lib/supabase', () => ({ supabase: null }));
 
 import App from './App';
+
+// La prueba comprueba la navegación durante el examen. Cargar el módulo real
+// antes evita consumir la espera del botón transformando sus dependencias en frío.
+beforeAll(async () => {
+  await import('./components/MockExam');
+});
 
 const enCurso = () => screen.queryByRole('timer');
 const pregunta = () => screen.getByText(/^Pregunta \d+ de \d+$/).textContent;
