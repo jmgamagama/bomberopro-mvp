@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../test/setup';
 import SesionHoyCard from './SesionHoyCard';
@@ -178,6 +178,76 @@ it.each([1, 2])('una pestaña atrasada no duplica notas ni restaura una cola ant
   expect(loadReviewLog()).toHaveLength(cantidad);
   expect(anterior).toHaveTextContent(/El progreso ha cambiado/);
   expect(anterior.querySelector('#btn-grade-2')).toBeNull();
+});
+
+it('serializa dos notas que se solapan entre comprobar la posición y guardar', async () => {
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra' }]);
+  const abrir = async () => {
+    const { container } = render(<DailySession {...props} autoStart />);
+    fireEvent.click(await within(container).findByRole('button', { name: /Mostrar respuesta/ }));
+    return container;
+  };
+  const a = await abrir();
+  const b = await abrir();
+  const segundaNota = await within(b).findByRole('button', { name: /^La sabía/ });
+  expect(segundaNota).toBeEnabled();
+  let cola = Promise.resolve();
+  const request = (_name: string, work: () => void) => (cola = cola.then(work));
+  const original = Storage.prototype.getItem;
+  let solapada = false;
+  const lectura = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key) {
+    const value = original.call(this, key);
+    if (!solapada && key === pendingKey + ':demo') {
+      solapada = true;
+      segundaNota.click();
+    }
+    return value;
+  });
+  vi.stubGlobal('navigator', { locks: { request } });
+  try {
+    await act(async () => {
+      fireEvent.click(a.querySelector('#btn-grade-1')!);
+      await cola;
+      await cola;
+    });
+  } finally {
+    lectura.mockRestore();
+    vi.unstubAllGlobals();
+  }
+  expect(solapada).toBe(true);
+  expect(loadReviewLog()).toHaveLength(1);
+  expect(JSON.parse(readOwned(pendingKey)!).grades).toEqual([0, 1, 0]);
+  expect(b).toHaveTextContent(/El progreso ha cambiado/);
+});
+
+it.each(['salida', 'perfil', 'rechazo'])('no escribe una nota en espera tras %s', async motivo => {
+  const salir = vi.fn();
+  const view = render(<DailySession {...props} autoStart onNavigateHome={salir} />);
+  fireEvent.click(await screen.findByRole('button', { name: /Mostrar respuesta/ }));
+  const nota = screen.getByRole('button', { name: /^Dudosa/ });
+  let liberar!: () => void;
+  const turno = new Promise<void>(resolve => { liberar = resolve; });
+  const request = vi.fn(async (_name: string, work: () => void) => {
+    await turno;
+    if (motivo === 'rechazo') throw new Error('No disponible');
+    work();
+  });
+  vi.stubGlobal('navigator', { locks: { request } });
+  try {
+    fireEvent.click(nota);
+    expect(nota).toBeDisabled();
+    fireEvent.click(nota);
+    expect(request).toHaveBeenCalledOnce();
+    if (motivo === 'salida') view.unmount();
+    if (motivo === 'perfil') setLocalDataOwner('otro');
+    const antes = { ...localStorage };
+    await act(async () => { liberar(); await turno; });
+    expect({ ...localStorage }).toEqual(antes);
+    if (motivo === 'perfil') expect(salir).toHaveBeenCalledOnce();
+    if (motivo === 'rechazo') expect(screen.getByText(/No se pudo confirmar el guardado/)).toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('reintenta la posición sin volver a calificar la ficha', async () => {
