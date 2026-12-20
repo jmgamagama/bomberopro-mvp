@@ -46,6 +46,39 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores === 'dominio') {
+      // Dos recuerdos espaciados aún no garantizan siete días de intervalo.
+      const casos = [[0, 2, 1, 0], [1, 2, 3, 0], [4, 2, 8, 1], [12, 1, 10, 0], [22, 2, 24, 1]];
+      let primera, clave;
+      for (const [i, [dia, nota, intervalo, dominio]] of casos.entries()) {
+        const fecha = new Date(Date.UTC(2026, 11, 20 + dia, 12)).toISOString();
+        const p = await abrir(fecha);
+        await iniciar(p, false);
+        if (!i) primera = await pregunta(p);
+        assert.ok(await pregunta(p) === primera, 'No aparece la misma ficha al vencer');
+        await responder(p, nota);
+        await p.locator('#btn-reveal-recall').waitFor();
+        const { notas, srs } = await estado(p);
+        if (!i) clave = notas[0].slice(1, 3);
+        assert.ok(notas.every(n => n[1] === clave[0] && n[2] === clave[1]));
+        assert.deepEqual(notas.map(n => n[3]), casos.slice(0, i + 1).map(c => c[1]));
+        const datos = srs[clave[0]][clave[1]];
+        assert.equal(datos[0], intervalo);
+        assert.equal(datos[2], Date.UTC(2026, 11, 20 + dia) / 86400000 + intervalo);
+        assert.equal(datos[6], nota);
+        await ctx.close();
+        const vuelta = await abrir(fecha);
+        await vuelta.locator('#btn-tu-progreso').tap();
+        const texto = await vuelta.locator('#progreso-resumen').innerText();
+        assert.match(texto, new RegExp('^Dominas ' + dominio + ' de '));
+        const semana = vuelta.locator('#evolucion-semanal tbody tr').last();
+        assert.equal(await semana.locator('td').last().innerText(), String(dominio));
+        if (nota === 1) assert.match(texto, /Tras una duda/);
+        log('OK dominio D+' + dia + ' intervalo ' + intervalo + ' resumen y semana ' + dominio);
+        await ctx.close();
+      }
+      return;
+    }
     if (errores) {
       // Horario peninsular. El primer cambio de día ocurre dentro de la misma fecha UTC.
       const fechas = ['2026-12-20T23:55:00+01:00', '2026-12-21T00:05:00+01:00',
@@ -129,7 +162,7 @@ async function tanda(engine, errores = false) {
 
 (async () => {
   for (const engine of [webkit, chromium]) {
-    try { await tanda(engine); await tanda(engine, true); }
+    try { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
 })();
