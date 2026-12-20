@@ -26,6 +26,8 @@ jobs:
       - name: Verify combined tree of 333 and 339 before building
         run: |
           git fetch --no-tags --depth=1 origin 2916e1dd1235e1d39f8b1edae79f6a476a8ed302 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
+          cp e2e/tanda-tactil.cjs "$RUNNER_TEMP/tanda-tactil.cjs"
+          git rm e2e/tanda-tactil.cjs
           git restore --source=2916e1dd1235e1d39f8b1edae79f6a476a8ed302 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
           git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb | git apply --3way --index
           git write-tree
@@ -39,10 +41,10 @@ jobs:
         run: npm ci
       - name: Check account changes during synthetic requests
         run: npm test -- mazosInternos.adversarial serverDeckCache DailySession.espera
-      - name: Install pinned Playwright and Chromium
+      - name: Install pinned Playwright and Chromium + WebKit
         run: |
           npm install --prefix "$RUNNER_TEMP/access-browser" --no-audit --no-fund playwright@1.62.1
-          node "$RUNNER_TEMP/access-browser/node_modules/playwright/cli.js" install --with-deps chromium
+          node "$RUNNER_TEMP/access-browser/node_modules/playwright/cli.js" install --with-deps chromium webkit
           echo "NODE_PATH=$RUNNER_TEMP/access-browser/node_modules" >> "$GITHUB_ENV"
       - name: Build with synthetic backend
         run: npm run build
@@ -74,6 +76,7 @@ jobs:
           fi
           QA_PUBLIC_DECKS=1 node e2e/adversarial-acceso-dos-pestanas-360.cjs 2>&1 | tee browser-evidence/acceptance.log
           node e2e/adversarial-mazos-internos-360.cjs 2>&1 | tee browser-evidence/decks.log
+          node "$RUNNER_TEMP/tanda-tactil.cjs" 2>&1 | tee browser-evidence/tanda-tactil.log
       - name: Preserve synthetic acceptance logs
         if: always()
         uses: actions/upload-artifact@v4
