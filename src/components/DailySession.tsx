@@ -242,29 +242,51 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     }
   };
   const writing = useRef(false);
+  const pendingLock = useRef<AbortController | null>(null);
+  const answerTime = useRef<number | undefined>(undefined);
   const mounted = useRef(false);
   const [saving, setSaving] = useState(false);
   const [writeFailed, setWriteFailed] = useState(false);
   React.useLayoutEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+      pendingLock.current?.abort();
+    };
   }, []);
 
   // La comprobación de la versión y todas las escrituras deben compartir el turno.
   // Sin Web Locks se conserva la detección de progreso ya guardado.
-  const withSessionLock = async (write: () => void) => {
+  const withSessionLock = async (write: () => void, grade?: RecallGrade) => {
     if (writing.current || !ensureOwner()) return;
+    if (grade !== undefined && failedGrade === null) answerTime.current = measuredElapsedMs(shownAt.current);
     writing.current = true;
+    const controller = new AbortController();
+    let timer: number | undefined;
     try {
       if (!navigator.locks?.request) return write();
+      pendingLock.current = controller;
       setSaving(true);
-      await navigator.locks.request('mira:daily-recall', () => {
-        if (mounted.current) write();
+      timer = window.setTimeout(() => controller.abort(), 5000);
+      await navigator.locks.request('mira:daily-recall', { signal: controller.signal }, () => {
+        window.clearTimeout(timer);
+        if (mounted.current && !controller.signal.aborted) write();
       });
     } catch {
+      if (!mounted.current) return;
+      // Solo se cancela la espera previa a escribir. La posición ya tiene su propio reintento.
+      if (controller.signal.aborted) {
+        if (grade !== undefined && progressIsCurrent()) {
+          setFailedGrade(grade);
+          setSaveErrorMessage('La respuesta sigue sin guardarse. Cierra las otras pestañas de repaso y vuelve a intentarlo.');
+        }
+        return;
+      }
       // No repetir una nota si la escritura pudo empezar antes del error.
-      if (mounted.current) setWriteFailed(true);
+      setWriteFailed(true);
     } finally {
+      window.clearTimeout(timer);
+      pendingLock.current = null;
       writing.current = false;
       if (mounted.current) setSaving(false);
     }
@@ -274,7 +296,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     if (!progressIsCurrent()) return;
     if (current?.deckId) {
       try {
-        recordRecallGrade(current.deckId, current.id, grade, new Date(), measuredElapsedMs(shownAt.current));
+        recordRecallGrade(current.deckId, current.id, grade, new Date(), answerTime.current);
         expectedSrs.current = readOwned(SRS_STORAGE_KEY);
         quitarPrioridad(current.deckId, current.id);
       } catch (err) {
@@ -301,7 +323,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       return next;
     });
     handleNext();
-  });
+  }, grade);
 
   const handleNext = () => {
     if (index + 1 >= session.length) {
@@ -522,6 +544,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
             </button>
           </div>
 
+          {saving && <p role="status">Guardando… Si sales ahora, se cancelará la espera.</p>}
           {unsavedPosition && (
             <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               <p>Tu respuesta se guardó. Si sales ahora, podrías perder el punto de la sesión. Libera espacio y vuelve a intentarlo.</p>
