@@ -176,6 +176,8 @@ async function repasoCuenta(engine, recuperar = false) {
     const envios = [];
     let etapa = 'inicial';
     let pendiente = true;
+    let confirmar;
+    const guardado = new Promise(resolve => { confirmar = resolve; });
     await ctx.route('**/*', async route => {
       const req = route.request();
       const url = new URL(req.url());
@@ -198,6 +200,8 @@ async function repasoCuenta(engine, recuperar = false) {
         }
         const { p_question_id, p_respuesta } = params;
         intentos.push([p_question_id, p_respuesta]);
+        if (p_respuesta === 'Correcta QA') await guardado;
+        pendiente = p_respuesta !== 'Correcta QA';
         return json({ status: 'saved', attempt_id: intentos.length });
       }
       if (!['begin_error_session_v3', 'submit_question_answer_v3'].includes(fn)) return json([]);
@@ -214,8 +218,7 @@ async function repasoCuenta(engine, recuperar = false) {
       respuestas.push([body.p_question_id, body.p_delivery_session_id, body.p_respuesta]);
       if (body.p_question_id !== id || body.p_delivery_session_id !== entregas.at(-1))
         return route.fulfill({ status: 403, json: { message: 'question_not_in_session' } });
-      pendiente = body.p_respuesta !== 'Correcta QA';
-      return json({ status: 'saved', question_id: id, acierto: !pendiente,
+      return json({ status: 'saved', question_id: id, acierto: body.p_respuesta === 'Correcta QA',
         correct_answer: 'Correcta QA', explanation: 'Explicación de prueba QA' });
     });
     await ctx.addInitScript(({ sesion, otra }) => {
@@ -274,13 +277,21 @@ async function repasoCuenta(engine, recuperar = false) {
       }
       await p.locator('#btn-next-question').tap();
       await p.getByRole('button', { name: 'Ver errores pendientes', exact: true }).tap();
+      if (i === 1) {
+        try {
+          await p.getByText('Cargando tus errores…', { exact: true }).waitFor();
+          assert.equal(entregas.length, 2);
+          assert.equal(pendiente, true);
+          assert.equal(await p.getByRole('button', { name: /Repasar mis errores/ }).count(), 0);
+        } finally { confirmar(); }
+      }
     }
     await p.getByText('No tienes errores pendientes', { exact: true }).waitFor();
     assert.equal(await p.getByText('Pregunta ficticia pendiente').count(), 0);
     assert.equal(entregas.length, 3);
     assert.equal(respuestas.length, 2);
     assert.deepEqual(intentos, [[id, 'Incorrecta QA'], [id, 'Correcta QA']]);
-    console.log(engine.name(), 'OK errores de cuenta simulada: fallo, nueva tanda, acierto, panel vacío, bigint exacto en corrección y registro');
+    console.log(engine.name(), 'OK errores de cuenta simulada: fallo, nueva tanda, acierto, espera al registro, panel vacío, bigint exacto en corrección y registro');
   } finally { await browser.close(); }
 }
 
