@@ -757,6 +757,49 @@ async function bienvenidaSinTema(browser, width) {
   }
 }
 
+async function ritmoVisible(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route => new URL(route.request().url()).origin === new URL(BASE).origin
+      ? route.continue() : route.abort());
+    const p = await ctx.newPage();
+    const inicio = Date.UTC(2026, 11, 20, 12);
+    const tiempo = ms => p.clock.setFixedTime(new Date(inicio + ms));
+    await tiempo(0);
+    await p.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    const visibilidad = state => p.evaluate(value => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+    await p.goto(BASE + '/');
+    await p.locator('#mobile-tab-mas').click();
+    await p.locator('#mas-sesion_diaria').click();
+    await p.locator('#btn-start-daily-session:enabled').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    await tiempo(2000);
+    await p.locator('#btn-reveal-recall').click();
+    await visibilidad('hidden');
+    await tiempo(62000);
+    await visibilidad('visible');
+    await tiempo(64000);
+    await p.locator('#btn-grade-1').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    await tiempo(71000);
+    await p.locator('#btn-reveal-recall').click();
+    await p.locator('#btn-grade-2').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    await p.reload();
+    const medidas = await p.evaluate(() =>
+      JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo')).e.map(entry => entry[6]));
+    check('ritmo: pausa simulada de 60 s excluida y segunda ficha independiente tras recarga',
+      JSON.stringify(medidas) === '[4000,7000]', JSON.stringify(medidas));
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function notasSimultaneas(browser) {
   const ctx = await browser.newContext(opts);
   try {
@@ -910,6 +953,7 @@ async function delFalloAlRepaso(browser) {
     for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
     await retomarComoAlumno(browser);
     await notasSimultaneas(browser);
+    await ritmoVisible(browser);
     await delFalloAlRepaso(browser);
     if (process.env.QA_PUBLIC_DECKS === '1') {
       for (const width of [360, 1366]) await bienvenidaSinTema(browser, width);

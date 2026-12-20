@@ -254,6 +254,40 @@ it.each(['salida', 'perfil', 'rechazo'])('no escribe una nota en espera tras %s'
   }
 });
 
+it.each([
+  { carga: 8000, pausa: 0 },
+  { carga: 0, pausa: 60000 },
+])('mide solo la ficha visible con carga de $carga ms y pausa de $pausa ms', async ({ carga, pausa }) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  const inicio = new Date(2026, 11, 20, 12).getTime();
+  vi.setSystemTime(inicio);
+  let mostrar!: () => void;
+  vi.mocked(loadRecallPoolForPlan).mockReturnValueOnce(new Promise(resolve => {
+    mostrar = () => resolve([card, { ...card, id: 'otra' }]);
+  }));
+  const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  try {
+    render(<DailySession {...props} autoStart />);
+    vi.setSystemTime(inicio + carga);
+    await act(async () => mostrar());
+    vi.setSystemTime(inicio + carga + 2000);
+    fireEvent.click(screen.getByRole('button', { name: /Mostrar respuesta/ }));
+    visible.mockReturnValue('hidden');
+    fireEvent(document, new Event('visibilitychange'));
+    vi.setSystemTime(inicio + carga + 2000 + pausa);
+    visible.mockReturnValue('visible');
+    fireEvent(document, new Event('visibilitychange'));
+    vi.setSystemTime(inicio + carga + 4000 + pausa);
+    fireEvent.click(screen.getByRole('button', { name: /^Dudosa/ }));
+    vi.setSystemTime(inicio + carga + 11000 + pausa);
+    fireEvent.click(screen.getByRole('button', { name: /Mostrar respuesta/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^La sabía/ }));
+    expect(loadReviewLog().map(entry => entry.ms)).toEqual([4000, 7000]);
+  } finally {
+    visible.mockRestore();
+  }
+});
+
 it('si otra pestaña retiene el turno, permite reintentar sin contar la espera como estudio', async () => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date(2026, 11, 20, 12));
