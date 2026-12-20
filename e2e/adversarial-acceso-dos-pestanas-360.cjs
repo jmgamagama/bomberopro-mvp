@@ -697,6 +697,7 @@ async function retomarComoAlumno(browser) {
     await alumno.locator('#btn-reveal-recall').waitFor();
     check('repaso: D+3 muestra primero la dudosa antes de introducir nuevas', await pregunta(alumno) === dudosa);
     await responder(alumno, 2);
+    await alumno.locator('#btn-reveal-recall').waitFor();
     const resuelta = (await historial(B.id)).find(c => c.key === primera.key);
     check('repaso: acierto diferido alarga el intervalo solo en B', resuelta?.grade === 2 &&
       resuelta.day === primera.day + 3 && resuelta.interval > 2 &&
@@ -751,6 +752,53 @@ async function bienvenidaSinTema(browser, width) {
     await p.getByText(/Recuerdo · 2 \/ /).waitFor();
     check(label + 'segunda ficha sin errores ni desbordamiento', !errors.length &&
       await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function notasSimultaneas(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route => new URL(route.request().url()).origin === new URL(BASE).origin
+      ? route.continue() : route.abort());
+    await ctx.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    const abrir = async () => {
+      const p = await ctx.newPage();
+      await p.goto(BASE + '/');
+      await p.locator('#mobile-tab-mas').click();
+      await p.locator('#mas-sesion_diaria').click();
+      await p.locator('#btn-start-daily-session:enabled').click();
+      await p.locator('#btn-reveal-recall').click();
+      return p;
+    };
+    const a = await abrir();
+    const b = await abrir();
+    // Retener el turno hasta que ambos intentos estén en la cola real del navegador.
+    await a.evaluate(() => new Promise(ready => {
+      navigator.locks.request('mira:daily-recall', () => new Promise(release => {
+        window.liberarTurno = release;
+        ready(true);
+      }));
+    }));
+    await a.locator('#btn-grade-1').click();
+    await a.locator('#btn-grade-1:disabled').waitFor({ timeout: 5000 });
+    await b.locator('#btn-grade-2').click();
+    await b.locator('#btn-grade-2:disabled').waitFor({ timeout: 5000 });
+    check('simultáneas: dos solicitudes pendientes y ninguna nota adelantada', await a.evaluate(async () =>
+      (await navigator.locks.query()).pending.filter(l => l.name === 'mira:daily-recall').length === 2 &&
+      !localStorage.getItem('mira_recall_registro_v1:demo')));
+    await a.evaluate(() => window.liberarTurno());
+    await a.locator('#btn-reveal-recall').waitFor();
+    await b.getByText(/El progreso ha cambiado/).waitFor();
+    check('simultáneas: una sola dudosa y una posición avanzada', await a.evaluate(() => {
+      const posicion = JSON.parse(localStorage.getItem('dailyRecallPending_v1:demo'));
+      const log = JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo'));
+      return log.e.length === 1 && posicion.grades.join() === '0,1,0' &&
+        posicion.keys.length === posicion.total - 1;
+    }));
   } finally {
     await ctx.close();
   }
@@ -817,6 +865,7 @@ async function delFalloAlRepaso(browser) {
     await p.locator('#btn-start-daily-session').click();
     await p.locator('#btn-reveal-recall').click();
     await p.locator('#btn-grade-0').click();
+    await p.locator('#btn-reveal-recall').waitFor();
     const despues = await estado();
     const notas = Object.entries(despues.srs).flatMap(([deck, cards]) =>
       Object.entries(cards).map(([id, v]) => ({ key: deck + '|' + id, v })));
@@ -841,6 +890,7 @@ async function delFalloAlRepaso(browser) {
     await varianteStorage(browser);
     for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
     await retomarComoAlumno(browser);
+    await notasSimultaneas(browser);
     await delFalloAlRepaso(browser);
     if (process.env.QA_PUBLIC_DECKS === '1') {
       for (const width of [360, 1366]) await bienvenidaSinTema(browser, width);

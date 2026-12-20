@@ -241,7 +241,35 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       setUnsavedPosition(value);
     }
   };
-  const handleGrade = (grade: RecallGrade) => {
+  const writing = useRef(false);
+  const mounted = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [writeFailed, setWriteFailed] = useState(false);
+  React.useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  // La comprobación de la versión y todas las escrituras deben compartir el turno.
+  // Sin Web Locks se conserva la detección de progreso ya guardado.
+  const withSessionLock = async (write: () => void) => {
+    if (writing.current || !ensureOwner()) return;
+    writing.current = true;
+    try {
+      if (!navigator.locks?.request) return write();
+      setSaving(true);
+      await navigator.locks.request('mira:daily-recall', () => {
+        if (mounted.current) write();
+      });
+    } catch {
+      // No repetir una nota si la escritura pudo empezar antes del error.
+      if (mounted.current) setWriteFailed(true);
+    } finally {
+      writing.current = false;
+      if (mounted.current) setSaving(false);
+    }
+  };
+  const handleGrade = (grade: RecallGrade) => withSessionLock(() => {
     // También cubre el reintento de una nota que no se pudo guardar.
     if (!progressIsCurrent()) return;
     if (current?.deckId) {
@@ -273,7 +301,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       return next;
     });
     handleNext();
-  };
+  });
 
   const handleNext = () => {
     if (index + 1 >= session.length) {
@@ -288,9 +316,9 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     setRevealed(false);
   };
 
-  if (stale) return (
+  if (stale || writeFailed) return (
     <section id="daily-session-root" className="mx-auto max-w-md space-y-4 p-5 text-center">
-      <p role="alert">El progreso ha cambiado. Vuelve a Inicio y abre de nuevo el repaso para continuar con los datos actuales.</p>
+      <p role="alert">{writeFailed ? 'No se pudo confirmar el guardado.' : 'El progreso ha cambiado.'} Vuelve a Inicio y abre de nuevo el repaso para continuar con los datos actuales.</p>
       <button type="button" className="min-h-11 px-4 font-bold text-indigo-700" onClick={onNavigateHome}>Volver a Inicio</button>
     </section>
   );
@@ -497,7 +525,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
           {unsavedPosition && (
             <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               <p>Tu respuesta se guardó. Si sales ahora, podrías perder el punto de la sesión. Libera espacio y vuelve a intentarlo.</p>
-              <button type="button" className="min-h-11 font-bold" onClick={() => savePosition(unsavedPosition)}>
+              <button type="button" className="min-h-11 font-bold" disabled={saving} onClick={() => withSessionLock(() => savePosition(unsavedPosition))}>
                 Reintentar guardar la posición
               </button>
             </div>
@@ -535,12 +563,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
               {failedGrade !== null && (
                 <div role="alert" id="recall-save-error" className="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm text-orange-900">
                   <p>{saveErrorMessage ?? 'No se pudo guardar tu respuesta en este dispositivo. La ficha sigue aquí.'}</p>
-                  <button type="button" onClick={() => handleGrade(failedGrade)} className="min-h-11 rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white">
+                  <button type="button" disabled={saving} onClick={() => handleGrade(failedGrade)} className="min-h-11 rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white">
                     Reintentar guardado
                   </button>
                 </div>
               )}
-              <RecallGradeButtons state={getCardSrs(liveSrs, current.deckId, current.id)} today={today} onGrade={handleGrade} disabled={failedGrade !== null} />
+              <RecallGradeButtons state={getCardSrs(liveSrs, current.deckId, current.id)} today={today} onGrade={handleGrade} disabled={saving || failedGrade !== null} />
             </div>
           )}
         </section>
