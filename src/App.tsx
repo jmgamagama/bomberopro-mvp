@@ -720,6 +720,8 @@ export default function App() {
     }[],
     totalQuestions?: number
   ) => {
+    // La sesión puede haber cambiado antes de que React desmonte el examen anterior.
+    if ((session?.user?.id ?? null) !== authUserId.current) return;
     const now = getCurrentDate();
     const currentStates = getSafeMemoryStates();
     const examSessionId = newStudySessionId();

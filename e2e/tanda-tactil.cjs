@@ -176,6 +176,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     const envios = [];
     const examenId = '00000000-0000-4000-8000-000000000033';
     const correcciones = [];
+    const salida = examen === 'salida';
     const corte = examen === 'corte';
     const completo = examen === 'completo' || corte;
     const solicitudes = [], registros = new Map();
@@ -224,7 +225,8 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         correcciones.push(params);
         const detalle = params.p_answers.map(a => ({ ...a, acierto: a.respuesta === 'Correcta QA',
           correct_answer: 'Correcta QA', explanation: 'Explicación ficticia del simulacro' }));
-        if (completo) return json({ status: 'saved', detalle, total: detalle.length,
+        if (salida) await guardado;
+        if (completo || salida) return json({ status: 'saved', detalle, total: detalle.length,
           aciertos: detalle.filter(d => d.acierto).length });
         return json({ status: correcciones.length === 1 ? 'saved' : 'duplicate',
           detalle: correcciones.length === 1 ? detalle.slice(0, 1) : detalle.reverse() });
@@ -353,6 +355,28 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         await p.locator('#mock-conf-btn-alta').tap();
         await p.locator('#btn-mock-next').tap();
       }
+      if (salida) {
+        const limite = Date.now() + 10000;
+        while (!correcciones.length && Date.now() < limite) await new Promise(resolve => setTimeout(resolve, 25));
+        assert.deepEqual(correcciones, [{ p_delivery_session_id: examenId, p_answers: elegidas }]);
+        const datos = () => p.evaluate(() => Object.entries(localStorage).filter(([key]) =>
+          /^(mira_(demo_)?(attempts|memory_states)|bomberopro:pending-attempts)/.test(key)).sort());
+        const antes = await datos();
+        p.once('dialog', dialog => dialog.accept());
+        await p.locator('#btn-back-home-mock').tap();
+        await p.locator('#mock-exam-root').waitFor({ state: 'detached' });
+        const recibida = p.waitForResponse(r => r.url().endsWith('/grade_exam_v3') && r.request().method() === 'POST');
+        confirmar();
+        const respuesta = await recibida;
+        assert.equal(respuesta.ok(), true);
+        await respuesta.finished();
+        await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.deepEqual(await datos(), antes);
+        assert.equal(envios.length, 0);
+        assert.equal(await p.locator('#mock-result-title').count(), 0);
+        console.log(engine.name(), 'OK salida confirmada antes de recibir corrección, sin intentos ni cambios de memoria');
+        return;
+      }
       await p.locator('#mock-exam-grade-error').waitFor();
       await p.clock.setFixedTime(new Date(inicio + 14000));
       assert.equal(await p.locator('#mock-result-title').count(), 0);
@@ -448,7 +472,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }

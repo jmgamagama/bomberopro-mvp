@@ -190,6 +190,12 @@ export default function MockExam({
     return () => { alive = false; };
   }, [examFinished]);
   const finishStartedRef = useRef(false);
+  // Una corrección puede llegar después de abandonar el examen o cambiar de cuenta.
+  const mountedRef = useRef(false);
+  React.useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   const answerChangesRef = useRef<Record<string, number>>(recuperado?.answerChanges ?? {});
   const resultsSummaryRef = useRef<HTMLDivElement>(null);
 
@@ -333,11 +339,13 @@ export default function MockExam({
     try {
       checks = await gradeExam(supabase, questions, answers);
     } catch (err) {
+      if (!mountedRef.current) return;
       console.error('No se pudo corregir el simulacro:', err);
       finishStartedRef.current = false;
       setGradeError(isAnswerLimitError(err) ? describeCheckError(err) : 'No se pudo corregir el simulacro. Revisa la conexión y vuelve a pulsar «Finalizar».');
       return;
     }
+    if (!mountedRef.current) return;
     setGradeError(null);
     setQuestions(prev => prev.map(q => (checks[q.id] ? withRevealedKey(q, checks[q.id]) : q)));
 
