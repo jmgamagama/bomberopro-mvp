@@ -72,6 +72,36 @@ async function tanda(engine, errores = false) {
       assert.deepEqual(final.posicion.grades, [0, 1, 1]);
       assert.deepEqual(final.posicion.keys, guardado.posicion.keys.slice(1));
       log('OK Inicio en dos pestañas, segunda ficha exacta y dos notas sin duplicar');
+      const tercera = await pregunta(home);
+      const rechazarNotaAntigua = async (p, esperado) => {
+        await p.bringToFront();
+        await responder(p, 0);
+        const root = p.locator('#daily-session-root');
+        await root.getByRole('alert').filter({ hasText: 'El progreso ha cambiado' }).waitFor();
+        assert.deepEqual(await estado(p), esperado);
+        await root.getByRole('button', { name: 'Volver a Inicio', exact: true }).tap();
+        await root.waitFor({ state: 'detached' });
+        assert.deepEqual(await estado(p), esperado);
+      };
+      // La pestaña antigua intenta marcar como fallada la segunda ficha ya valorada.
+      await rechazarNotaAntigua(otra, final);
+      const retomar = otra.locator('#btn-sesion-hoy').filter({ hasText: 'Retomar mi plan de hoy' });
+      await retomar.tap();
+      await otra.locator('#btn-reveal-recall').waitFor();
+      assert.ok(await pregunta(otra) === tercera, 'La pestaña antigua no recuperó la tercera ficha');
+      const total = final.posicion.total;
+      assert.ok(Number.isInteger(total) && total >= 3 && total <= 100);
+      for (let i = 2; i < total; i++) await responder(otra, 2);
+      const resumen = await otra.locator('#daily-session-grades').innerText();
+      assert.equal(resumen.trim(), 'La sabías: ' + (total - 1) + ' · Dudosas: 1 · No la sabías: 0');
+      const completo = await estado(otra);
+      assert.equal(completo.posicion, null);
+      assert.equal(completo.notas.length, total);
+      // Con la posición ya eliminada, la otra pestaña tampoco puede reabrir la tanda.
+      await rechazarNotaAntigua(home, completo);
+      await home.locator('#sesion-hoy-texto').filter({ hasText: 'Hoy ya has hecho tu sesión' }).waitFor();
+      assert.equal(await home.getByRole('button', { name: 'Retomar mi plan de hoy' }).count(), 0);
+      log('OK dos notas atrasadas rechazadas, recuperación en tercera ficha y cierre sin reabrir, total ' + total);
       return;
     }
     if (errores === 'inicio') {
