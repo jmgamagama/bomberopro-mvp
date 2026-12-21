@@ -175,6 +175,45 @@ async function tanda(engine, errores = false) {
       log('OK cierre bloqueado y recuperado, sin repetir la nota final tras reabrir, total ' + total);
       return;
     }
+    if (errores === 'pausa') {
+      // Treinta fallos en pantalla, una semana sin abrir la app y tres sesiones cortas.
+      const clave = n => JSON.stringify(n.slice(1, 3));
+      let p = await abrir();
+      await iniciar(p, false);
+      for (let i = 0; i < 30; i++) await responder(p, 0);
+      await p.locator('#daily-session-grades').waitFor();
+      const inicial = await estado(p);
+      const deuda = new Set(inicial.notas.map(clave));
+      assert.equal(deuda.size, 30);
+      assert.ok(inicial.notas.every(n => n[3] === 0));
+      await ctx.close();
+      const vistas = new Set();
+      for (const [j, esperadas] of [12, 12, 6].entries()) {
+        p = await abrir('2026-12-27T12:00:00Z');
+        await p.locator('#mobile-tab-mas').tap();
+        await p.locator('#mas-sesion_diaria').tap();
+        const corta = p.getByRole('radio', { name: '10 min', exact: true });
+        if (!j) await corta.tap();
+        assert.equal(await corta.getAttribute('aria-checked'), 'true');
+        await p.locator('#btn-start-daily-session:enabled').tap();
+        for (let i = 0; i < 15; i++) await responder(p, 2);
+        await p.locator('#daily-session-grades').waitFor();
+        const { posicion, notas } = await estado(p);
+        assert.equal(posicion, null);
+        assert.equal(notas.length, 30 + 15 * (j + 1));
+        assert.deepEqual(notas.slice(0, 30), inicial.notas);
+        const tanda = notas.slice(-15);
+        assert.ok(tanda.every(n => n[3] === 2 && n[0] === inicial.notas[0][0] + 7));
+        const recuperadas = tanda.filter(n => deuda.has(clave(n))).length;
+        assert.equal(recuperadas, esperadas);
+        for (const n of tanda) vistas.add(clave(n));
+        assert.equal(vistas.size, 15 * (j + 1));
+        log('OK pausa de siete días, tanda ' + (j + 1) + ', fallos recuperados ' + recuperadas + ', nuevas ' + (15 - recuperadas));
+        await ctx.close();
+      }
+      assert.ok([...deuda].every(k => vistas.has(k)));
+      return;
+    }
     if (errores === 'turnos') {
       const p = await abrir();
       await iniciar(p, false);
@@ -1091,7 +1130,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
