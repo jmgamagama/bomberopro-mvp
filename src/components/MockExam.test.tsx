@@ -15,6 +15,42 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 describe('MockExam', () => {
+  it.each(['respuesta', 'confianza', 'avance'])('cierra a la hora aunque el toque de %s llegue antes del temporizador', async (toque) => {
+    const finish = vi.fn();
+    const questions = INITIAL_QUESTIONS.slice(0, 2).map(({ correct_answer, explanation, ...q }) => q);
+    const grade = vi.fn((args: any) => ({ data: { detalle: args.p_answers.map((a: any) => ({
+      ...a, acierto: false,
+    })) }, error: null }));
+    (supabase.rpc as any).mockImplementation(async (fn: string, args: any) => {
+      if (fn === 'begin_exam_session_v3') return { data: { session_id: 'qa-hora', questions }, error: null };
+      if (fn === 'grade_exam_v3') return grade(args);
+      return { data: null, error: null };
+    });
+    let now = Date.now();
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    render(<MockExam ownerId="qa-hora" useServerQuestions microconcepts={INITIAL_MICROCONCEPTS}
+      onFinishExam={finish} onNavigateHome={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
+    await screen.findByText(/pregunta 1 de/i);
+    now += 3599999;
+    if (toque === 'confianza') fireEvent.click(document.querySelector('#mock-option-0')!);
+    now += 1;
+    const selector = toque === 'respuesta' ? '#mock-option-0'
+      : toque === 'confianza' ? '#mock-conf-btn-alta' : '#btn-mock-next';
+    fireEvent.click(document.querySelector(selector)!);
+    await waitFor(() => expect(finish).toHaveBeenCalledOnce());
+    expect(grade).toHaveBeenCalledOnce();
+    const answers = grade.mock.calls[0][0].p_answers.map((a: any) => a.respuesta);
+    if (toque === 'confianza') {
+      expect(answers[0]).not.toBe('');
+      expect(answers[1]).toBe('');
+      expect(finish.mock.calls[0][0]).toMatchObject([{ confidence: 'media', responseTime: 3600 }]);
+    } else {
+      expect(answers).toEqual(['', '']);
+      expect(finish.mock.calls[0][0]).toEqual([]);
+    }
+  });
+
   it('descarta el borrador caducado solo cuando lo confirma el servidor', async () => {
     const finish = vi.fn();
     const exam = <MockExam ownerId="qa-caducidad" useServerQuestions microconcepts={INITIAL_MICROCONCEPTS}
