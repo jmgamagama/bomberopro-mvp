@@ -175,6 +175,52 @@ async function tanda(engine, errores = false) {
       log('OK cierre bloqueado y recuperado, sin repetir la nota final tras reabrir, total ' + total);
       return;
     }
+    if (errores === 'fuente') {
+      let p = await abrir();
+      await p.locator('#mobile-tab-mas').tap();
+      await p.locator('#mas-sesion_diaria').tap();
+      const lista = p.locator('#daily-session-preferred:enabled');
+      const tema = lista.locator('option:enabled').filter({ hasText: /Constitución Española/i }).first();
+      await lista.selectOption(await tema.getAttribute('value'));
+      await p.locator('#btn-start-daily-session:enabled').tap();
+      await responder(p, 2);
+      for (let i = 1; i < 30; i++) {
+        await p.locator('#btn-reveal-recall').waitFor();
+        const ficha = await pregunta(p);
+        const antes = await estado(p);
+        await p.locator('#btn-reveal-recall').tap();
+        await p.locator('#btn-grade-2').waitFor();
+        const enlace = p.locator('#daily-session-root a[href*="BOE-A-1978-31229#a"]');
+        if (!(await enlace.count())) {
+          await p.locator('#btn-grade-2').tap();
+          continue;
+        }
+        const url = new URL(await enlace.getAttribute('href'));
+        assert.equal(url.origin, 'https://www.boe.es');
+        assert.equal(url.searchParams.get('id'), 'BOE-A-1978-31229');
+        assert.match(url.hash, /^#a\d+$/);
+        const articulo = url.hash.slice(2);
+        const esquema = p.locator('[data-ver-esquema="' + url.hash.slice(1) + '"]');
+        await esquema.tap();
+        await p.getByTestId('foco-material').filter({ hasText: 'Desde esta ficha: Artículo ' + articulo + ',' }).waitFor();
+        await p.locator('[data-resaltado]').waitFor();
+        await p.getByRole('button', { name: 'Volver a la ficha' }).tap();
+        await p.locator('#btn-grade-2').waitFor();
+        assert.ok(await pregunta(p) === ficha);
+        assert.ok(require('node:util').isDeepStrictEqual(antes, await estado(p)));
+        await ctx.close();
+        p = await abrir();
+        await iniciar(p, true);
+        assert.ok(await pregunta(p) === ficha);
+        await responder(p, 2);
+        const despues = await estado(p);
+        assert.equal(despues.notas.length, antes.notas.length + 1);
+        assert.deepEqual(despues.posicion.keys, antes.posicion.keys.slice(1));
+        log('OK fuente CE art. ' + articulo + ', resaltado, vuelta sin nota, cierre y una valoración al retomar');
+        return;
+      }
+      assert.fail('Sin enlace de artículo de la Constitución en la tanda preferente');
+    }
     if (errores === 'ritmo') {
       // Reloj local controlado. Sin inyectar historial ni modificar las preferencias fuera de la UI.
       const origen = Date.parse('2026-12-20T12:00:00Z');
@@ -985,7 +1031,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
