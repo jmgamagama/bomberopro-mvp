@@ -76,3 +76,21 @@ it('una prioridad pendiente no adelanta el fallo de hoy y recupera su plaza mañ
     expect(tomorrow.pendientes).toBe(1);
   }
 });
+
+it.each([false, true])('el último hueco tras las prioridades conserva un fallo vencido aunque se prefiera otro tema (tramo final %s)', finalStretch => {
+  const date = new Date(2026, 11, 21, 12);
+  const day = localDayNumber(date);
+  const pool = ['prioridad', 'vencida', 'fallo'].map(id => ({
+    id, deckId: id === 'fallo' ? 'tema1' : 'tema2', prompt: id, answer: 'a', fuente: 'f',
+  }));
+  const options = {
+    date, size: 2, finalStretch, preferredDeckId: 'tema2', prioridad: { 'tema2|prioridad': day },
+    srs: {
+      tema1: { fallo: scheduleReview(undefined, GRADE_AGAIN, day - 1) },
+      tema2: { vencida: scheduleReview(undefined, GRADE_GOOD, day - 10) },
+    },
+  };
+  expect(construirPlanDiario(pool, options).cards).toEqual([pool[0], pool[2]]);
+  options.srs.tema1.fallo = scheduleReview(undefined, GRADE_AGAIN, day);
+  expect(construirPlanDiario(pool, options).cards).toEqual([pool[0], pool[1]]);
+});
