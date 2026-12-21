@@ -13,8 +13,8 @@ import { readOwned } from '../utils/localOwner';
 import { loadReviewLog } from '../utils/recallReviewLog';
 import { marcarPrioridadDias } from '../utils/planDiario';
 import { localDayNumber } from '../utils/localDate';
-import { setDailyMinutes } from '../utils/studyPlan';
-import { getPreferredDeckId, setPreferredDeckId } from '../utils/studyPreferences';
+import { dailyMinutesStorageKey, examDateStorageKey, setDailyMinutes, setExamDate } from '../utils/studyPlan';
+import { getPreferredDeckId, preferredDeckStorageKey, setPreferredDeckId } from '../utils/studyPreferences';
 import { tamanoSesionHoy } from '../utils/sesionHoy';
 import { buildLocalDataExport, deleteLocalStudyData } from '../utils/localData';
 import { markGuestSignupIntent, migrateGuestProgress } from '../utils/guestProgress';
@@ -437,9 +437,13 @@ it('al revelar tras medianoche no sustituye la pregunta por una recién vencida'
   expect(loadReviewLog().at(-1)).toMatchObject({ cardId: card.id, day: localDayNumber() });
 });
 
-it('Inicio refleja la tanda iniciada en otra pestaña del mismo perfil', async () => {
+it.each([
+  ['tema', preferredDeckStorageKey, () => setPreferredDeckId('tema38'), () => setPreferredDeckId(null)],
+  ['minutos', dailyMinutesStorageKey, () => setDailyMinutes(10), () => setDailyMinutes(null)],
+  ['fecha', examDateStorageKey, () => setExamDate('2027-01-15'), () => setExamDate(null)],
+] as const)('Inicio refleja la tanda y los cambios de %s en otra pestaña del mismo perfil', async (_, key, change, reset) => {
   vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra' }]);
-  const home = render(<SesionHoyCard onOpen={vi.fn()} />);
+  render(<SesionHoyCard onOpen={vi.fn()} />);
   await screen.findByRole('button', { name: 'Empezar mi plan de hoy' });
   const session = render(<DailySession {...props} autoStart />);
   await screen.findByText('Recuerdo · 1 / 2');
@@ -451,7 +455,12 @@ it('Inicio refleja la tanda iniciada en otra pestaña del mismo perfil', async (
   fireEvent(window, new StorageEvent('storage', { key: pendingKey + ':otra' }));
   expect(loadRecallPoolForPlan).toHaveBeenCalledTimes(before);
   fireEvent(window, new StorageEvent('storage', { key: pendingKey + ':demo' }));
-  home.rerender(<SesionHoyCard onOpen={vi.fn()} />);
+  await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
+  change();
+  fireEvent(window, new StorageEvent('storage', { key: key() }));
+  await screen.findByRole('button', { name: 'Empezar mi plan de hoy' });
+  reset();
+  fireEvent(window, new StorageEvent('storage', { key: key() }));
   await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
   expect(loadReviewLog()).toHaveLength(1);
 });
