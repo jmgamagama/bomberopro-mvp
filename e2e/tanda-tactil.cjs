@@ -848,6 +848,9 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           }, ms);
         };
       });
+      const lote = examen === 'completo' ? p.waitForResponse(r =>
+        r.url().split('?')[0] === 'http://127.0.0.1:54321/rest/v1/rpc/begin_exam_session_v3' &&
+        r.request().method() === 'POST') : null;
       await p.locator('#btn-start-exam').tap();
       if (limite) {
         await p.getByText('Pregunta 1 de 2', { exact: true }).waitFor();
@@ -885,11 +888,34 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
       }
       if (completo) {
         const orden = [], esperadas = [];
+        const recibidas = new Map();
+        if (lote) {
+          const rpc = await lote;
+          assert.ok(rpc.ok());
+          const datos = await rpc.json();
+          assert.equal(datos.questions.length, 55);
+          for (const item of datos.questions) recibidas.set(item.question, item.id);
+          assert.equal(recibidas.size, 55);
+        }
         for (let i = 0; i < 55; i++) {
           await p.getByText('Pregunta ' + (i + 1) + ' de 55', { exact: true }).waitFor();
           const titulo = await p.locator('#mock-question-text').innerText();
           const q = preguntas.find(item => titulo.trim() === item.question);
           assert.ok(q);
+          if (lote) {
+            const enunciado = p.locator('#mock-question-text');
+            // No desplazar la pantalla para hacer pasar la prueba.
+            await p.waitForFunction(() => {
+              const el = document.getElementById('mock-question-text');
+              if (!el || document.visibilityState !== 'visible') return false;
+              for (let n = el; n; n = n.parentElement)
+                if (Number(getComputedStyle(n).opacity) === 0) return false;
+              const rect = el.getBoundingClientRect();
+              return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+            }, undefined, { timeout: 3000 });
+            assert.ok(await enunciado.isVisible());
+            assert.equal(recibidas.get((await enunciado.innerText()).trim()), q.id);
+          }
           orden.push(q);
           const respuesta = i < 40 ? 'Correcta QA' : i >= 45 && i < 50 ? '' : 'Incorrecta QA';
           esperadas.push({ question_id: q.id, respuesta });
@@ -900,6 +926,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           await p.locator('#btn-mock-next').tap();
         }
         assert.equal(new Set(orden.map(q => q.id)).size, 55);
+        if (lote) console.log(engine.name(), 'OK visibilidad de 55 enunciados ficticios cotejados con RPC');
         assert.equal(orden.slice(0, 50).filter(q => q.tema.numero >= 35).length, 15);
         if (perdida) {
           await p.locator('#mock-exam-grade-error').waitFor();
