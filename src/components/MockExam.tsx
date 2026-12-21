@@ -282,8 +282,21 @@ export default function MockExam({
     }
   };
 
+  // Al volver de segundo plano puede llegar un toque antes del siguiente intervalo.
+  const tick = () => {
+    const remaining = getRemainingExamSeconds(startTime, Date.now());
+    setRemainingTime(remaining);
+    if (remaining > 0) return false;
+    setTimeUp(true);
+    if (!autoFinishTriedRef.current) {
+      autoFinishTriedRef.current = true;
+      finishAndEvaluate();
+    }
+    return true;
+  };
+
   const handleSelectAnswer = (option: string) => {
-    if (timeUp || submitted || finishStartedRef.current) return;
+    if (timeUp || submitted || finishStartedRef.current || tick()) return;
     const questionId = questions[currentIdx].id;
     answerChangesRef.current[questionId] = (answerChangesRef.current[questionId] || 0)
       + countAnswerChange(answers[questionId] ?? null, option);
@@ -291,7 +304,7 @@ export default function MockExam({
   };
 
   const handleSelectConfidence = (conf: ConfidenceLevel) => {
-    if (timeUp || submitted || finishStartedRef.current) return;
+    if (timeUp || submitted || finishStartedRef.current || tick()) return;
     setConfidences(prev => ({ ...prev, [questions[currentIdx].id]: conf }));
   };
 
@@ -320,6 +333,7 @@ export default function MockExam({
       finishAndEvaluate();
       return;
     }
+    if (finishStartedRef.current || tick()) return;
     if (currentIdx < questions.length - 1) {
       const elapsed = elapsedForCurrent();
       setResponseTimes(prev => ({ ...prev, [questions[currentIdx].id]: elapsed }));
@@ -470,20 +484,6 @@ export default function MockExam({
 
   useEffect(() => {
     if (!examStarted || examFinished || submitted || startTime === 0) return;
-
-    const tick = () => {
-      const remaining = getRemainingExamSeconds(startTime, Date.now());
-      setRemainingTime(remaining);
-
-      if (remaining === 0) {
-        setTimeUp(true);
-        // Sin red no se reintenta cada segundo: el alumno vuelve a pulsar «Finalizar».
-        if (!autoFinishTriedRef.current) {
-          autoFinishTriedRef.current = true;
-          finishAndEvaluate();
-        }
-      }
-    };
 
     const timerId = window.setInterval(tick, 1_000);
     tick();
