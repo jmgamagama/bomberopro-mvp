@@ -25,7 +25,7 @@ import { trackFunnel } from '../lib/funnel';
 import { countAnswerChange } from '../utils/attempt';
 import { optionLetter, shuffleAllOptions } from '../utils/shuffleOptions';
 import { descartarSimulacroEnCurso, guardarSimulacroEnCurso, recuperarSimulacroEnCurso } from '../utils/simulacroEnCurso';
-import { describeCheckError, fetchQuestionSession, gradeExam, isAnswerLimitError, withRevealedKey, type AnswerCheck } from '../lib/secureQuestions';
+import { describeCheckError, fetchQuestionSession, gradeExam, isAnswerLimitError, isQuestionSessionExpired, withRevealedKey, type AnswerCheck } from '../lib/secureQuestions';
 
 interface MockExamProps {
   microconcepts: Microconcept[];
@@ -138,7 +138,7 @@ export default function MockExam({
   ownerId = null
 }: MockExamProps) {
   // Intento a medias de esta cuenta que se quedó sin sesión (solo con preguntas del servidor).
-  const [recuperado] = useState(() => (ownerId && useServerQuestions ? recuperarSimulacroEnCurso(ownerId) : null));
+  const [recuperado, setRecuperado] = useState(() => (ownerId && useServerQuestions ? recuperarSimulacroEnCurso(ownerId) : null));
   const [examStarted, setExamStarted] = useState(() => recuperado !== null);
   const [examFinished, setExamFinished] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -256,6 +256,7 @@ export default function MockExam({
         setBlueprintWarning(bp.complete ? null : `El banco solo permite ${selected.length} preguntas y ${bp.localScored} de los temas 35-40 entre las puntuables (las bases piden ${bp.localRequired}).`);
       }
 
+      setRecuperado(null);
       setQuestions(shuffleAllOptions(selected));
       trackFunnel('exam_start');
       setCurrentIdx(0);
@@ -351,6 +352,16 @@ export default function MockExam({
       if (!mountedRef.current) return;
       console.error('No se pudo corregir el simulacro:', err);
       finishStartedRef.current = false;
+      // grade_exam_v3 devuelve primero los resultados ya corregidos. Solo la
+      // caducidad explícita confirma que este intento ya no se puede corregir.
+      if (isQuestionSessionExpired(err)) {
+        if (ownerId) descartarSimulacroEnCurso(ownerId);
+        setRecuperado(null);
+        setExamStarted(false);
+        setSubmission('editing');
+        setGradeError('Este simulacro ha caducado y no se ha podido calcular la nota. Puedes comenzar uno nuevo.');
+        return;
+      }
       setSubmission('retry');
       setGradeError(isAnswerLimitError(err) ? describeCheckError(err) : 'No se pudo corregir el simulacro. Revisa la conexión y pulsa «Reintentar corrección». Se enviarán las mismas respuestas.');
       return;
@@ -527,6 +538,12 @@ export default function MockExam({
         />
       </div>
 
+      {gradeError && !examFinished && (
+        <div role="alert" id="mock-exam-grade-error" className="p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-sm">
+          {gradeError}
+        </div>
+      )}
+
       {/* BEFORE START SCREEN */}
       {!examStarted && (
         <div className="max-w-2xl mx-auto p-5 sm:p-8 bg-white border border-slate-100 rounded-2xl sm:rounded-3xl shadow-sm text-center space-y-6" id="exam-intro-card">
@@ -589,11 +606,6 @@ export default function MockExam({
         </p>
       )}
 
-      {gradeError && !examFinished && (
-        <div role="alert" id="mock-exam-grade-error" className="p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-sm">
-          {gradeError}
-        </div>
-      )}
       {examStarted && !examFinished && questions.length > 0 && sampleMode && (
         <p role="note" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {useServerQuestions
