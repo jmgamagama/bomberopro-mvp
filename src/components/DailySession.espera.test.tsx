@@ -437,6 +437,25 @@ it('al revelar tras medianoche no sustituye la pregunta por una recién vencida'
   expect(loadReviewLog().at(-1)).toMatchObject({ cardId: card.id, day: localDayNumber() });
 });
 
+it('Inicio refleja la tanda iniciada en otra pestaña del mismo perfil', async () => {
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra' }]);
+  const home = render(<SesionHoyCard onOpen={vi.fn()} />);
+  await screen.findByRole('button', { name: 'Empezar mi plan de hoy' });
+  const session = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 2');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  await screen.findByText('Recuerdo · 2 / 2');
+  session.unmount();
+  const before = vi.mocked(loadRecallPoolForPlan).mock.calls.length;
+  fireEvent(window, new StorageEvent('storage', { key: pendingKey + ':otra' }));
+  expect(loadRecallPoolForPlan).toHaveBeenCalledTimes(before);
+  fireEvent(window, new StorageEvent('storage', { key: pendingKey + ':demo' }));
+  home.rerender(<SesionHoyCard onOpen={vi.fn()} />);
+  await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
+  expect(loadReviewLog()).toHaveLength(1);
+});
+
 it('Inicio deja de ofrecer Retomar si vuelve a primer plano al día siguiente', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
