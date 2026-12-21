@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { CalendarCheck, ListChecks, Play } from 'lucide-react';
 import { resumenSesionHoy, textoSesionHoy, type SesionHoyResumen } from '../utils/sesionHoy';
 import { loadRecallPoolForPlan } from '../data/recallCards';
-import { loadSrs } from '../utils/recallSrs';
-import { planDesdeInicio } from '../utils/planHoy';
+import { ownedKey } from '../utils/localOwner';
+import { streakStorageKey } from '../utils/dailySession';
+import { loadSrs, srsStorageKey } from '../utils/recallSrs';
+import { pendingKey, planDesdeInicio } from '../utils/planHoy';
 import { frasePlan, type PlanDiario } from '../utils/planDiario';
 import { localDayNumber } from '../utils/localDate';
 import { textoRacha } from '../utils/racha';
@@ -48,19 +50,30 @@ export default function SesionHoyCard({ onOpen, preguntasPendientes = 0, onOpenP
       window.removeEventListener('pageshow', refresh);
     };
   }, []);
+  // Otra pestaña puede iniciar o terminar una tanda sin cambiar el tamaño del plan.
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const onStorage = ({ key }: StorageEvent) => {
+      if (key === null || key === ownedKey(pendingKey) || key === srsStorageKey() || key === streakStorageKey()) {
+        setRevision(v => v + 1);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   const r = resumen ?? resumenSesionHoy();
   const t = textoSesionHoy(r);
-  const [loaded, setLoaded] = useState<{ day: number; plan: PlanDiario } | null>(null);
-  const plan = planProp !== undefined ? planProp : loaded?.day === day ? loaded.plan : null;
+  const [loaded, setLoaded] = useState<{ day: number; revision: number; plan: PlanDiario } | null>(null);
+  const plan = planProp !== undefined ? planProp : loaded?.day === day && loaded.revision === revision ? loaded.plan : null;
   useEffect(() => {
     if (planProp !== undefined || r.hechaHoy) return;
     let alive = true;
     loadRecallPoolForPlan().then(
-      (pool) => alive && setLoaded({ day, plan: planDesdeInicio(pool, r.tamanoSesion, loadSrs(), preguntasPendientes) }),
+      (pool) => alive && setLoaded({ day, revision, plan: planDesdeInicio(pool, r.tamanoSesion, loadSrs(), preguntasPendientes) }),
       () => undefined,
     );
     return () => { alive = false; };
-  }, [day, planProp, r.hechaHoy, r.tamanoSesion, preguntasPendientes]);
+  }, [day, revision, planProp, r.hechaHoy, r.tamanoSesion, preguntasPendientes]);
 
   const frase = !r.hechaHoy && plan ? frasePlan(plan) : '';
   const texto = frase ? `${frase.charAt(0).toUpperCase()}${frase.slice(1)}` : t.frase;
