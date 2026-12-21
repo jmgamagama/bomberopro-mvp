@@ -83,8 +83,12 @@ describe('MockExam', () => {
 
   it('ignora la corrección de A si ya está montado el simulacro de B', async () => {
     const finish = vi.fn();
-    const exam = (owner: string) => <MockExam key={owner} ownerId={owner} useServerQuestions
-      microconcepts={INITIAL_MICROCONCEPTS} onFinishExam={finish} onNavigateHome={vi.fn()} />;
+    const exam = (owner: string) => (
+      <div key={owner}>
+        <MockExam ownerId={owner} useServerQuestions
+          microconcepts={INITIAL_MICROCONCEPTS} onFinishExam={finish} onNavigateHome={vi.fn()} />
+      </div>
+    );
     const { correct_answer, explanation, ...q } = INITIAL_QUESTIONS[0];
     let release!: () => void;
     const pending = new Promise<void>(resolve => { release = resolve; });
