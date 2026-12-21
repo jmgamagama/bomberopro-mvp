@@ -175,6 +175,64 @@ async function tanda(engine, errores = false) {
       log('OK cierre bloqueado y recuperado, sin repetir la nota final tras reabrir, total ' + total);
       return;
     }
+    if (errores === 'turnos') {
+      const p = await abrir();
+      await iniciar(p, false);
+      await responder(p, 1);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const una = await estado(p);
+      const otra = await ctx.newPage();
+      await otra.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
+      await otra.goto(base + '/');
+      await otra.locator('#btn-exit-demo').waitFor();
+      await iniciar(otra, true);
+      assert.ok(await pregunta(p) === await pregunta(otra));
+      // El tercer documento retiene el turno real hasta que ambas respuestas estén en cola.
+      const control = await ctx.newPage();
+      await control.goto(base + '/');
+      const retener = () => control.evaluate(() => new Promise((ok, fail) => {
+        navigator.locks.request('mira:daily-recall', () => new Promise(fin => {
+          window.liberar = fin;
+          ok(true);
+        })).catch(fail);
+      }));
+      const liberar = () => control.evaluate(() => window.liberar());
+      const cola = n => control.waitForFunction(async esperado =>
+        (await navigator.locks.query()).pending.filter(l => l.name === 'mira:daily-recall').length === esperado,
+        n, { polling: 50, timeout: 4000 });
+      await retener();
+      await p.bringToFront();
+      await responder(p, 2);
+      await cola(1);
+      await otra.bringToFront();
+      await responder(otra, 0);
+      await cola(2);
+      assert.ok(require('node:util').isDeepStrictEqual(una, await estado(p)));
+      await liberar();
+      await otra.getByRole('alert').filter({ hasText: 'El progreso ha cambiado' }).waitFor();
+      await p.bringToFront();
+      await p.locator('#btn-reveal-recall').waitFor();
+      const dos = await estado(p);
+      assert.equal(dos.notas.length, 2);
+      assert.deepEqual(dos.posicion.grades, [0, 1, 1]);
+      assert.deepEqual(dos.posicion.keys, una.posicion.keys.slice(1));
+      log('OK turnos, dos notas opuestas en cola real, solo se aplica la primera');
+      await retener();
+      await responder(p, 0);
+      await cola(1);
+      await p.getByText(/La respuesta sigue sin guardarse/).waitFor();
+      await cola(0);
+      await liberar();
+      assert.ok(require('node:util').isDeepStrictEqual(dos, await estado(p)));
+      await p.getByRole('button', { name: 'Reintentar guardado', exact: true }).tap();
+      await p.locator('#btn-reveal-recall').waitFor();
+      const tres = await estado(p);
+      assert.equal(tres.notas.length, 3);
+      assert.deepEqual(tres.posicion.grades, [1, 1, 1]);
+      assert.deepEqual(tres.posicion.keys, dos.posicion.keys.slice(1));
+      log('OK turnos, espera agotada, reintento único sin nota tardía');
+      return;
+    }
     if (errores === 'fuente') {
       let p = await abrir();
       await p.locator('#mobile-tab-mas').tap();
@@ -1033,7 +1091,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
