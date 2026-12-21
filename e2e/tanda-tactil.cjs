@@ -314,7 +314,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         assert.ok(primera);
         const segunda = preguntas.find(q => q.id !== primera.id);
         await p.clock.setFixedTime(new Date(inicio + 3599999));
-        const opcion = texto => p.locator('[id^="mock-option-"]').filter({ hasText: texto });
+        const opcion = texto => p.locator('[id^="mock-option-"]').filter({ hasText: new RegExp(texto) });
         await opcion('Correcta QA').tap();
         await p.locator('#mock-conf-btn-alta').tap();
         await p.locator('#mock-conf-btn-alta[aria-pressed="true"]').waitFor();
