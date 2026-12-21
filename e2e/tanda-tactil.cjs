@@ -176,6 +176,8 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     const envios = [];
     const examenId = '00000000-0000-4000-8000-000000000033';
     const correcciones = [];
+    const caducado = examen === 'caducado';
+    let inicios = 0;
     const salida = examen === 'salida';
     const corte = examen === 'corte';
     const completo = examen === 'completo' || corte;
@@ -206,7 +208,10 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         debil: 0, dominado: 0, consolidado: 0, vencidos: 0, dominio_ponderado: null });
       if (examen && ['begin_exam_session_v3', 'grade_exam_v3', 'record_attempt_v2'].includes(fn)) {
         if (req.headers().authorization !== 'Bearer qa-ficticia') return route.fulfill({ status: 403, json: {} });
-        if (fn === 'begin_exam_session_v3') return json({ session_id: examenId, questions: preguntas });
+        if (fn === 'begin_exam_session_v3') {
+          inicios++;
+          return json({ session_id: inicios === 1 ? examenId : '00000000-0000-4000-8000-000000000034', questions: preguntas });
+        }
         const params = req.postDataJSON();
         if (fn === 'record_attempt_v2') {
           if (corte) {
@@ -223,10 +228,12 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           return json({ status: 'saved', attempt_id: envios.length });
         }
         correcciones.push(params);
+        if (caducado && params.p_delivery_session_id === examenId)
+          return route.fulfill({ status: 403, json: { code: '42501', message: 'question_session_expired' } });
         const detalle = params.p_answers.map(a => ({ ...a, acierto: a.respuesta === 'Correcta QA',
           correct_answer: 'Correcta QA', explanation: 'Explicación ficticia del simulacro' }));
         if (salida) await guardado;
-        if (completo || salida) return json({ status: 'saved', detalle, total: detalle.length,
+        if (completo || salida || caducado) return json({ status: 'saved', detalle, total: detalle.length,
           aciertos: detalle.filter(d => d.acierto).length });
         return json({ status: correcciones.length === 1 ? 'saved' : 'duplicate',
           detalle: correcciones.length === 1 ? detalle.slice(0, 1) : detalle.reverse() });
@@ -354,6 +361,31 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         await p.locator('[id^="mock-option-"]').filter({ hasText: new RegExp(respuesta) }).tap();
         await p.locator('#mock-conf-btn-alta').tap();
         await p.locator('#btn-mock-next').tap();
+      }
+      if (caducado) {
+        await p.getByRole('alert').filter({ hasText: /simulacro ha caducado/i }).waitFor();
+        assert.equal(await p.locator('#btn-mock-next, #mock-result-title').count(), 0);
+        assert.equal(envios.length, 0);
+        assert.equal(inicios, 1);
+        assert.equal(correcciones.length, 1);
+        await p.locator('#btn-start-exam').tap();
+        await p.getByText('Pregunta 1 de 2', { exact: true }).waitFor();
+        assert.equal(inicios, 2);
+        assert.equal(await p.locator('#mock-exam-grade-error, #mock-recuperado, #active-exam-container [aria-pressed="true"]').count(), 0);
+        for (let i = 0; i < 2; i++) {
+          await p.locator('[id^="mock-option-"]').filter({ hasText: /Correcta QA/ }).tap();
+          await p.locator('#mock-conf-btn-alta').tap();
+          await p.locator('#btn-mock-next').tap();
+        }
+        await p.locator('#mock-result-title').waitFor();
+        await p.waitForFunction(() => window.qaEstado === 'saved');
+        assert.equal(correcciones.length, 2);
+        assert.notEqual(correcciones[1].p_delivery_session_id, examenId);
+        assert.match(await p.locator('#mock-result-summary').textContent(), /Acierto 100 por ciento/);
+        assert.equal(envios.length, 2);
+        assert.ok(envios.every(e => e.p_acierto && e.p_respuesta === 'Correcta QA'));
+        console.log(engine.name(), 'OK caducidad sin nota ni registros, nueva sesión limpia y dos aciertos');
+        return;
       }
       const comprobarCierre = async () => {
         for (const selector of ['[id^="mock-option-"]', '[id^="mock-conf-btn-"]']) {
@@ -483,7 +515,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }

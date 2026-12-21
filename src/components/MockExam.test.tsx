@@ -15,6 +15,31 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 describe('MockExam', () => {
+  it('descarta el borrador caducado solo cuando lo confirma el servidor', async () => {
+    const finish = vi.fn();
+    const exam = <MockExam ownerId="qa-caducidad" useServerQuestions microconcepts={INITIAL_MICROCONCEPTS}
+      onFinishExam={finish} onNavigateHome={vi.fn()} />;
+    const { correct_answer, explanation, ...q } = INITIAL_QUESTIONS[0];
+    const begin = vi.fn(async () => ({ data: { session_id: 'qa-exp', questions: [q] }, error: null }));
+    const grade = vi.fn(async () => ({ data: null, error: { code: '42501', message: 'question_session_expired' } }));
+    (supabase.rpc as any).mockImplementation((fn: string) => fn === 'grade_exam_v3' ? grade() : begin());
+    const first = render(exam);
+    fireEvent.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
+    await screen.findByText(/pregunta 1 de/i);
+    fireEvent.click(document.querySelector('#mock-option-0')!);
+    fireEvent.click(document.querySelector('#mock-conf-btn-alta')!);
+    fireEvent.click(document.querySelector('#btn-mock-next')!);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/simulacro ha caducado/i);
+    expect(screen.queryByRole('button', { name: /reintentar/i })).toBeNull();
+    expect(begin).toHaveBeenCalledOnce();
+    expect(grade).toHaveBeenCalledOnce();
+    expect(finish).not.toHaveBeenCalled();
+    first.unmount();
+    render(exam);
+    expect(screen.getByRole('button', { name: /comenzar simulacro/i })).toBeVisible();
+    expect(document.querySelector('#mock-recuperado')).toBeNull();
+  });
+
   it('ignora la corrección de A si ya está montado el simulacro de B', async () => {
     const finish = vi.fn();
     const exam = (owner: string) => <MockExam key={owner} ownerId={owner} useServerQuestions
