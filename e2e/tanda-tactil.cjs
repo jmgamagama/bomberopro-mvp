@@ -213,6 +213,8 @@ async function tanda(engine, errores = false) {
         await iniciar(p, true);
         assert.ok(await pregunta(p) === ficha);
         await responder(p, 2);
+        // El toque puede terminar antes de que Web Locks complete el guardado.
+        await p.locator('#btn-reveal-recall').waitFor();
         const despues = await estado(p);
         assert.equal(despues.notas.length, antes.notas.length + 1);
         assert.deepEqual(despues.posicion.keys, antes.posicion.keys.slice(1));
