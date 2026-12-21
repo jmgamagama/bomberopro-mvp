@@ -145,7 +145,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     return false;
   }
   // La disponibilidad de red no cambia la preferencia que identifica la tanda guardada.
-  const context = pendingContext(opening.day, plan, allowedTopic?.id ?? null, minutes, examDate);
+  const contextFor = (day: number) => pendingContext(day, plan, allowedTopic?.id ?? null, minutes, examDate);
+  const context = contextFor(opening.day);
   const resumeLimit = pendingLimit(sessionSize, minutes, plan);
   const pendingState = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
     ? restorePendingState(opening.raw, pool, context, resumeLimit, srsSnapshot, opening.day)
@@ -242,7 +243,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     if (value !== null && expectedPending.current) {
       try {
         const previous = JSON.parse(expectedPending.current);
-        if (previous?.context === context && Array.isArray(previous.counts) &&
+        if (previous?.context === JSON.parse(value).context && Array.isArray(previous.counts) &&
             previous.counts.length === previous.keys?.length && previous.counts.every(Number.isSafeInteger)) {
           setUnsavedPosition(value);
           return;
@@ -310,8 +311,9 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
     // También cubre el reintento de una nota que no se pudo guardar.
     if (!progressIsCurrent()) return;
     if (current?.deckId) {
+      const reviewedAt = new Date();
       try {
-        recordRecallGrade(current.deckId, current.id, grade, new Date(), answerTime.current);
+        recordRecallGrade(current.deckId, current.id, grade, reviewedAt, answerTime.current);
         expectedSrs.current = readOwned(SRS_STORAGE_KEY);
         quitarPrioridad(current.deckId, current.id);
       } catch (err) {
@@ -325,7 +327,9 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         const nextGrades: [number, number, number] = [grades[0], grades[1], grades[2]];
         nextGrades[grade] += 1;
         savePosition(remaining.length ? JSON.stringify({
-          context, keys: remaining.map(cardKey), counts: remaining.map(card => reviewCount(srsSnapshot, card)),
+          // La cola en pantalla permanece estable, pero Inicio retoma la tanda del día de la última nota.
+          context: contextFor(localDayNumber(reviewedAt)),
+          keys: remaining.map(cardKey), counts: remaining.map(card => reviewCount(srsSnapshot, card)),
           grades: nextGrades, partial: pendingState?.partial, total: pendingState?.total ?? session.length,
         }) : null);
       }
