@@ -437,6 +437,37 @@ it('al revelar tras medianoche no sustituye la pregunta por una recién vencida'
   expect(loadReviewLog().at(-1)).toMatchObject({ cardId: card.id, day: localDayNumber() });
 });
 
+it('retoma el tramo pendiente si se valoró otra ficha después de medianoche', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
+  const pool = [1, 2, 3].map(i => ({ ...card, id: 'qa-' + i, prompt: 'Ficha ficticia ' + i }));
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue(pool);
+  const initial = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 3');
+  const grade = () => {
+    fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+    fireEvent.click(document.querySelector('#btn-grade-2')!);
+  };
+  grade();
+  await screen.findByText('Recuerdo · 2 / 3');
+  vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
+  expect(planDesdeInicio(pool, 3, loadSrs(), 0)).not.toHaveProperty('retomar');
+  grade();
+  await screen.findByText('Recuerdo · 3 / 3');
+  const last = screen.getByText(/Ficha ficticia/).textContent!;
+  initial.unmount();
+  const plan = planDesdeInicio(pool, 3, loadSrs(), 0);
+  expect(plan).toHaveProperty('retomar', true);
+  expect(plan.cards.map(c => c.prompt)).toEqual([last]);
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 1');
+  expect(screen.getByText(last)).toBeVisible();
+  grade();
+  expect(readOwned(pendingKey)).toBeNull();
+  expect(new Set(loadReviewLog().map(e => e.cardId)).size).toBe(3);
+  expect(loadReviewLog()).toHaveLength(3);
+});
+
 it('retomar por minutos respeta los topes de tiempo y del plan', () => {
   vi.stubEnv('VITE_PLAN_POR_USUARIO', 'true');
   try {

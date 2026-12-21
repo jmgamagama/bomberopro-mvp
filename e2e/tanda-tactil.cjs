@@ -46,6 +46,38 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores === 'medianoche') {
+      const despues = '2026-12-31T23:01:00Z';
+      let p = await abrir('2026-12-31T22:59:00Z');
+      await iniciar(p, false);
+      await responder(p, 1);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const antes = await estado(p);
+      const total = antes.posicion.total;
+      assert.ok(total >= 3 && total <= 100);
+      await p.clock.setFixedTime(new Date(despues));
+      await responder(p, 2);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const siguiente = await pregunta(p);
+      const guardado = await estado(p);
+      assert.equal(guardado.notas.length, 2);
+      assert.notEqual(guardado.posicion.context, antes.posicion.context);
+      assert.deepEqual(guardado.posicion.keys, antes.posicion.keys.slice(1));
+      await p.locator('#daily-session-root').getByRole('button', { name: 'Salir', exact: true }).tap();
+      await p.locator('#daily-session-root').waitFor({ state: 'detached' });
+      await ctx.close();
+      p = await abrir(despues);
+      await iniciar(p, true);
+      assert.ok(await pregunta(p) === siguiente, 'Orden alterado al cruzar medianoche');
+      for (let i = 2; i < total; i++) await responder(p, 2);
+      const resumen = await p.locator('#daily-session-grades').innerText();
+      assert.equal(resumen.trim(), 'La sabías: ' + (total - 1) + ' · Dudosas: 1 · No la sabías: 0');
+      const final = await estado(p);
+      assert.equal(final.posicion, null);
+      assert.equal(final.notas.length, total);
+      log('OK medianoche Madrid, reapertura en tercera ficha y desglose completo de ' + total);
+      return;
+    }
     if (errores === 'dominio') {
       // Dos recuerdos espaciados aún no garantizan siete días de intervalo.
       const casos = [[0, 2, 1, 0], [1, 2, 3, 0], [4, 2, 8, 1], [12, 1, 10, 0], [22, 2, 24, 1]];
@@ -588,7 +620,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
