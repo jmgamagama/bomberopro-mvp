@@ -5,6 +5,7 @@ import { loadRecallPoolForPlan } from '../data/recallCards';
 import { loadSrs } from '../utils/recallSrs';
 import { planDesdeInicio } from '../utils/planHoy';
 import { frasePlan, type PlanDiario } from '../utils/planDiario';
+import { localDayNumber } from '../utils/localDate';
 import { textoRacha } from '../utils/racha';
 
 interface Props {
@@ -27,18 +28,39 @@ interface Props {
  * (DailySession usa la misma selección, src/utils/planHoy.ts). Cifras: solo datos del dispositivo.
  */
 export default function SesionHoyCard({ onOpen, preguntasPendientes = 0, onOpenPreguntas, resumen, plan: planProp }: Props) {
+  // El día local puede cambiar mientras Inicio permanece abierto o en segundo plano.
+  const [day, setDay] = useState(() => localDayNumber());
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setDay(localDayNumber(now));
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = window.setTimeout(refresh, midnight.getTime() - now.getTime());
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, []);
   const r = resumen ?? resumenSesionHoy();
   const t = textoSesionHoy(r);
-  const [plan, setPlan] = useState<PlanDiario | null>(planProp ?? null);
+  const [loaded, setLoaded] = useState<{ day: number; plan: PlanDiario } | null>(null);
+  const plan = planProp !== undefined ? planProp : loaded?.day === day ? loaded.plan : null;
   useEffect(() => {
     if (planProp !== undefined || r.hechaHoy) return;
     let alive = true;
     loadRecallPoolForPlan().then(
-      (pool) => alive && setPlan(planDesdeInicio(pool, r.tamanoSesion, loadSrs(), preguntasPendientes)),
+      (pool) => alive && setLoaded({ day, plan: planDesdeInicio(pool, r.tamanoSesion, loadSrs(), preguntasPendientes) }),
       () => undefined,
     );
     return () => { alive = false; };
-  }, [planProp, r.hechaHoy, r.tamanoSesion, preguntasPendientes]);
+  }, [day, planProp, r.hechaHoy, r.tamanoSesion, preguntasPendientes]);
 
   const frase = !r.hechaHoy && plan ? frasePlan(plan) : '';
   const texto = frase ? `${frase.charAt(0).toUpperCase()}${frase.slice(1)}` : t.frase;
