@@ -46,7 +46,7 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
-    if (errores === 'almacenamiento') {
+    if (errores === 'almacenamiento' || errores === 'sin-reintento') {
       // Solo en el documento de prueba. Fallos selectivos de las escrituras locales del invitado.
       let p = await abrir();
       const bloquear = (metodo, clave) => p.evaluate(([metodo, clave]) => {
@@ -74,6 +74,60 @@ async function tanda(engine, errores = false) {
       assert.ok(await pregunta(p) === segunda, 'Avanzó sin guardar la respuesta');
       for (const n of [0, 1, 2]) assert.ok(await p.locator('#btn-grade-' + n).isDisabled());
       assert.deepEqual(await estado(p), una);
+      if (errores === 'sin-reintento') {
+        // La respuesta que no se pudo grabar debe volver a pedirse.
+        await ctx.close();
+        p = await abrir();
+        await iniciar(p, true);
+        assert.ok(await pregunta(p) === segunda, 'Se perdió la ficha aún sin valorar');
+        assert.deepEqual(await estado(p), una);
+        await bloquear('setItem', posicion);
+        await responder(p, 1);
+        await p.getByRole('button', { name: 'Reintentar guardar la posición', exact: true }).waitFor();
+        const parcial = await estado(p);
+        assert.deepEqual(parcial.posicion, una.posicion);
+        assert.deepEqual(parcial.notas.map(n => n[3]), [2, 1]);
+        const terceraPendiente = await pregunta(p);
+        // Esta vez la nota sí se guardó. No debe repetirse aunque persista la posición anterior.
+        await ctx.close();
+        p = await abrir();
+        await p.locator('#btn-sesion-hoy').filter({ hasText: 'Retomar mi plan de hoy' }).tap();
+        await p.locator('#btn-reveal-recall').waitFor();
+        assert.ok(await pregunta(p) === terceraPendiente, 'Se repitió la segunda ficha ya valorada');
+        assert.deepEqual(await estado(p), parcial);
+        const cantidad = una.posicion.total;
+        assert.equal(cantidad, 30);
+        await responder(p, 2);
+        await p.locator('#btn-reveal-recall').waitFor();
+        const reparada = await estado(p);
+        assert.deepEqual(reparada.posicion.keys, una.posicion.keys.slice(2));
+        assert.equal(reparada.posicion.partial, true);
+        assert.deepEqual(reparada.notas.map(n => n[3]), [2, 1, 2]);
+        log('OK sin reintentar, vuelve la ficha sin nota y se omite la ya valorada con posición antigua');
+        for (let i = 3; i < cantidad - 1; i++) await responder(p, 2);
+        await p.locator('#btn-reveal-recall').waitFor();
+        const ultima = await estado(p);
+        assert.equal(ultima.posicion.keys.length, 1);
+        await bloquear('removeItem', posicion);
+        await responder(p, 2);
+        await p.getByRole('button', { name: 'Reintentar cierre', exact: true }).waitFor();
+        await p.getByText(/^Resumen parcial/).waitFor();
+        const completo = await estado(p);
+        assert.deepEqual(completo.posicion, ultima.posicion);
+        assert.equal(completo.notas.length, cantidad);
+        assert.equal(new Set(completo.notas.map(n => JSON.stringify([n[1], n[2]]))).size, cantidad);
+        assert.deepEqual(completo.notas.slice(0, 3), reparada.notas);
+        await ctx.close();
+        p = await abrir();
+        await p.locator('#mobile-tab-mas').tap();
+        await p.locator('#mas-sesion_diaria').tap();
+        await p.locator('#btn-start-daily-session:enabled').filter({ hasText: 'Empezar sesión de recuerdo' }).waitFor();
+        const reabierta = await estado(p);
+        assert.deepEqual(reabierta.notas, completo.notas);
+        assert.deepEqual(reabierta.srs, completo.srs);
+        log('OK cierre sin reintentar, resumen parcial explícito, 30 notas únicas y sin ofrecer retomar la última');
+        return;
+      }
       await restaurar();
       await bloquear('setItem', posicion);
       await p.getByRole('button', { name: 'Reintentar guardado', exact: true }).tap();
@@ -931,7 +985,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
