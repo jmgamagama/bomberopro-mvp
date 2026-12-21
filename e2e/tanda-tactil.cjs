@@ -46,6 +46,81 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores === 'almacenamiento') {
+      // Solo en el documento de prueba. Fallos selectivos de las escrituras locales del invitado.
+      let p = await abrir();
+      const bloquear = (metodo, clave) => p.evaluate(([metodo, clave]) => {
+        const original = Storage.prototype[metodo];
+        Storage.prototype[metodo] = function (key, ...args) {
+          if (this === localStorage && key === clave) {
+            if (metodo === 'removeItem') throw new DOMException('Bloqueado', 'SecurityError');
+            throw new DOMException('Lleno', 'QuotaExceededError');
+          }
+          return original.call(this, key, ...args);
+        };
+        window.restaurarQA = () => { Storage.prototype[metodo] = original; };
+      }, [metodo, clave]);
+      const restaurar = () => p.evaluate(() => window.restaurarQA());
+      const posicion = 'dailyRecallPending_v1:demo';
+      await iniciar(p, false);
+      await responder(p, 2);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const una = await estado(p);
+      assert.equal(una.notas.length, 1);
+      const segunda = await pregunta(p);
+      await bloquear('setItem', 'mira_recall_srs_v1:demo');
+      await responder(p, 1);
+      await p.locator('#recall-save-error').filter({ hasText: 'almacenamiento local está lleno' }).waitFor();
+      assert.ok(await pregunta(p) === segunda, 'Avanzó sin guardar la respuesta');
+      for (const n of [0, 1, 2]) assert.ok(await p.locator('#btn-grade-' + n).isDisabled());
+      assert.deepEqual(await estado(p), una);
+      await restaurar();
+      await bloquear('setItem', posicion);
+      await p.getByRole('button', { name: 'Reintentar guardado', exact: true }).tap();
+      const reintento = p.getByRole('button', { name: 'Reintentar guardar la posición', exact: true });
+      await reintento.waitFor();
+      const dos = await estado(p);
+      assert.deepEqual(dos.notas.map(n => n[3]), [2, 1]);
+      assert.deepEqual(dos.posicion, una.posicion);
+      const tercera = await pregunta(p);
+      await restaurar();
+      await reintento.tap();
+      await reintento.waitFor({ state: 'detached' });
+      const guardado = await estado(p);
+      assert.deepEqual(guardado.notas, dos.notas);
+      assert.deepEqual(guardado.srs, dos.srs);
+      assert.deepEqual(guardado.posicion.keys, una.posicion.keys.slice(1));
+      assert.deepEqual(guardado.posicion.grades, [0, 1, 1]);
+      await ctx.close();
+      p = await abrir();
+      await iniciar(p, true);
+      assert.ok(await pregunta(p) === tercera, 'No se recuperó la tercera ficha');
+      assert.deepEqual(await estado(p), guardado);
+      log('OK cuota agotada en respuesta y posición, dos notas sin duplicar y tercera ficha tras reapertura');
+      const total = guardado.posicion.total;
+      for (let i = 2; i < total - 1; i++) await responder(p, 2);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const antes = await estado(p);
+      assert.equal(antes.posicion.keys.length, 1);
+      await bloquear('removeItem', posicion);
+      await responder(p, 2);
+      const cierre = p.getByRole('button', { name: 'Reintentar cierre', exact: true });
+      await cierre.waitFor();
+      const pendiente = await estado(p);
+      assert.deepEqual(pendiente.posicion, antes.posicion);
+      assert.equal(pendiente.notas.length, total);
+      await restaurar();
+      await cierre.tap();
+      await cierre.waitFor({ state: 'detached' });
+      assert.deepEqual(await estado(p), { ...pendiente, posicion: null });
+      assert.equal((await p.locator('#daily-session-grades').innerText()).trim(),
+        'La sabías: ' + (total - 1) + ' · Dudosas: 1 · No la sabías: 0');
+      await ctx.close();
+      p = await abrir();
+      assert.deepEqual(await estado(p), { ...pendiente, posicion: null });
+      log('OK cierre bloqueado y recuperado, sin repetir la nota final tras reabrir, total ' + total);
+      return;
+    }
     if (errores === 'ritmo') {
       // Reloj local controlado. Sin inyectar historial ni modificar las preferencias fuera de la UI.
       const origen = Date.parse('2026-12-20T12:00:00Z');
@@ -856,7 +931,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
