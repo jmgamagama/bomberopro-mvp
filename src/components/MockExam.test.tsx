@@ -22,7 +22,12 @@ describe('MockExam', () => {
     const { correct_answer, explanation, ...q } = INITIAL_QUESTIONS[0];
     const begin = vi.fn(async () => ({ data: { session_id: 'qa-exp', questions: [q] }, error: null }));
     const grade = vi.fn(async () => ({ data: null, error: { code: '42501', message: 'question_session_expired' } }));
-    (supabase.rpc as any).mockImplementation((fn: string) => fn === 'grade_exam_v3' ? grade() : begin());
+    (supabase.rpc as any).mockImplementation(async (fn: string) => {
+      if (fn === 'begin_exam_session_v3') return begin();
+      if (fn === 'grade_exam_v3') return grade();
+      if (fn === 'log_funnel_event') return { data: null, error: null };
+      throw new Error('RPC inesperada: ' + fn);
+    });
     const first = render(exam);
     fireEvent.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
     await screen.findByText(/pregunta 1 de/i);
