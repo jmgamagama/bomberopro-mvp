@@ -174,7 +174,10 @@ export function pickDailyRecallSession(
   // Presentación: se mantiene el orden de siempre (vencidas más antiguas, luego fallidas).
   const dueSorted = [...tiers.due].sort(by((c) => st(c).due));
   const failedSorted = [...tiers.failed].sort(by((c) => st(c).lastReview));
-  const chosen = new Set(takeWithPreferredShare([...failedSorted, ...dueSorted], total - stuckNew, preferred));
+  // Con un solo hueco, redondear el 60 % a uno podría dejar fuera todos los fallos vencidos.
+  const slots = total - stuckNew;
+  const candidates = slots === 1 && failedSorted.length ? failedSorted : [...failedSorted, ...dueSorted];
+  const chosen = new Set(takeWithPreferredShare(candidates, slots, preferred));
   const picked: RecallCard[] = [...dueSorted, ...failedSorted].filter((c) => chosen.has(c));
   if (options.finalStretch) {
     // Tramo final: pocas nuevas; el resto, repaso adelantado de lo visto (no consolidado primero).
