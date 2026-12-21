@@ -46,6 +46,65 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores === 'corta') {
+      // Día 0. Crear deuda real desde la interfaz, sin inyectar fichas ni notas.
+      let p = await abrir();
+      await iniciar(p, false);
+      const fallada = await pregunta(p);
+      await responder(p, 0);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const primera = await estado(p);
+      assert.equal(primera.posicion.total, 30);
+      const [, deck, id] = primera.notas[0];
+      const clave = JSON.stringify([deck, id]);
+      for (let i = 1; i < 30; i++) await responder(p, 2);
+      await p.locator('#daily-session-grades').waitFor();
+      const ayer = await estado(p);
+      assert.equal(ayer.notas.length, 30);
+      assert.equal(ayer.posicion, null);
+      await ctx.close();
+
+      const fecha = '2026-12-21T12:00:00Z';
+      p = await abrir(fecha);
+      await p.locator('#mobile-tab-mas').tap();
+      await p.locator('#mas-sesion_diaria').tap();
+      const minutos = p.getByRole('radio', { name: '10 min', exact: true });
+      await minutos.tap();
+      assert.equal(await minutos.getAttribute('aria-checked'), 'true');
+      await p.locator('#btn-start-daily-session:enabled').tap();
+      await responder(p, 2);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const tandaCorta = await estado(p);
+      assert.equal(tandaCorta.posicion.total, 15);
+      assert.equal(tandaCorta.posicion.keys.at(-1), clave);
+      for (let i = 1; i < 14; i++) await responder(p, 2);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const antes = await estado(p);
+      assert.deepEqual(antes.posicion.keys, [clave]);
+      assert.equal(antes.notas.length, 44);
+      assert.ok(await pregunta(p) === fallada, 'Falta el fallo de ayer');
+      await p.locator('#daily-session-root').getByRole('button', { name: 'Salir', exact: true }).tap();
+      await p.locator('#daily-session-root').waitFor({ state: 'detached' });
+      await ctx.close();
+
+      p = await abrir(fecha);
+      await p.locator('#btn-sesion-hoy').filter({ hasText: 'Retomar mi plan de hoy' }).tap();
+      await p.locator('#btn-reveal-recall').waitFor();
+      assert.deepEqual(await estado(p), antes);
+      assert.ok(await pregunta(p) === fallada, 'El fallo cambió al retomar');
+      await responder(p, 2);
+      const resumen = await p.locator('#daily-session-grades').innerText();
+      assert.equal(resumen.trim(), 'La sabías: 15 · Dudosas: 0 · No la sabías: 0');
+      const final = await estado(p);
+      assert.equal(final.posicion, null);
+      assert.equal(final.notas.length, 45);
+      assert.deepEqual(final.notas.slice(0, 44), antes.notas);
+      assert.equal(new Set(final.notas.slice(30).map(n => JSON.stringify([n[1], n[2]]))).size, 15);
+      assert.deepEqual(final.notas.at(-1).slice(0, 4), [primera.notas[0][0] + 1, deck, id, 2]);
+      assert.equal(final.srs[deck][id][2], primera.notas[0][0] + 2);
+      log('OK 30 a 15 fichas, fallo D+1 retomado desde Inicio tras cierre y 45 notas, siguiente repaso D+2');
+      return;
+    }
     if (errores === 'pestanas') {
       const home = await abrir();
       const boton = home.locator('#btn-sesion-hoy');
@@ -732,7 +791,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
