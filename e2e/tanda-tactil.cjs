@@ -169,7 +169,8 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     const user = { id: '00000000-0000-4000-8000-00000000000a', email: 'a@example.test',
       aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
     const perdida = examen === 'perdida';
-    const vigencia = perdida ? 14400 : 3600;
+    const limite = examen === 'hora-respuesta' || examen === 'hora-confianza';
+    const vigencia = perdida || limite ? 14400 : 3600;
     const sesion = { user, access_token: 'qa-ficticia', refresh_token: 'r', token_type: 'bearer',
       expires_in: vigencia, expires_at: Math.floor(Date.now() / 1000) + vigencia };
     const id = '9007199254740993';
@@ -245,7 +246,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           return route.abort('failed');
         }
         if (salida) await guardado;
-        if (completo || salida || caducado) return json({ status: 'saved', detalle, total: detalle.length,
+        if (completo || salida || caducado || limite) return json({ status: 'saved', detalle, total: detalle.length,
           aciertos: detalle.filter(d => d.acierto).length });
         return json({ status: correcciones.length === 1 ? 'saved' : 'duplicate',
           detalle: correcciones.length === 1 ? detalle.slice(0, 1) : detalle.reverse() });
@@ -295,7 +296,51 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
       const inicio = Date.now();
       if (!completo || perdida) await p.clock.setFixedTime(new Date(inicio));
       await p.locator('#mobile-tab-simulacro').tap();
+      // Simular el primer toque al volver de segundo plano antes del próximo tick.
+      if (limite) await p.evaluate(() => {
+        const programar = window.setInterval.bind(window);
+        window.setInterval = (fn, ms, ...args) => {
+          if (ms !== 1000 || typeof fn !== 'function') return programar(fn, ms, ...args);
+          return programar(() => {
+            if (!window.qaPausa) fn(...args);
+          }, ms);
+        };
+      });
       await p.locator('#btn-start-exam').tap();
+      if (limite) {
+        await p.getByText('Pregunta 1 de 2', { exact: true }).waitFor();
+        const titulo = await p.locator('#mock-question-text').innerText();
+        const primera = preguntas.find(q => titulo.trim() === q.question);
+        assert.ok(primera);
+        const segunda = preguntas.find(q => q.id !== primera.id);
+        await p.clock.setFixedTime(new Date(inicio + 3599999));
+        const opcion = texto => p.locator('[id^="mock-option-"]').filter({ hasText: texto });
+        await opcion('Correcta QA').tap();
+        await p.locator('#mock-conf-btn-alta').tap();
+        await p.locator('#mock-conf-btn-alta[aria-pressed="true"]').waitFor();
+        await p.evaluate(() => { window.qaPausa = true; });
+        await p.clock.setFixedTime(new Date(inicio + 3600000));
+        assert.equal(correcciones.length, 0);
+        if (examen === 'hora-respuesta') await opcion('Incorrecta QA').tap();
+        else await p.locator('#mock-conf-btn-media').tap();
+        await p.locator('#mock-result-title').waitFor();
+        await p.evaluate(() => { window.qaPausa = false; });
+        await p.waitForFunction(() => window.qaEstado === 'saved');
+        assert.equal(inicios, 1);
+        assert.deepEqual(correcciones, [{ p_delivery_session_id: examenId, p_answers: [
+          { question_id: primera.id, respuesta: 'Correcta QA' },
+          { question_id: segunda.id, respuesta: '' },
+        ] }]);
+        assert.match(await p.locator('#mock-result-summary').textContent(), /Acierto 50 por ciento/);
+        assert.equal(envios.length, 1);
+        assert.equal(envios[0].p_question_id, primera.id);
+        assert.equal(envios[0].p_respuesta, 'Correcta QA');
+        assert.equal(envios[0].p_confidence, 'alta');
+        assert.equal(envios[0].p_tiempo_ms, 3600000);
+        assert.equal(envios[0].p_acierto, true);
+        console.log(engine.name(), 'OK', examen, 'toque tardío descartado, alta intacta, un blanco, un registro a 3600 s');
+        return;
+      }
       if (completo) {
         const orden = [], esperadas = [];
         for (let i = 0; i < 55; i++) {
@@ -542,7 +587,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
