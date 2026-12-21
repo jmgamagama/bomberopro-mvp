@@ -61,6 +61,19 @@ async function tanda(engine, errores = false) {
       assert.equal(guardado.notas.length, 1);
       await home.bringToFront();
       await boton.filter({ hasText: 'Retomar mi plan de hoy' }).waitFor();
+      for (const [key, value] of [
+        ['mira_minutos_dia_v1:demo', '10'],
+        ['mira_fecha_examen_v1:demo', '2027-01-15'],
+      ]) {
+        await otra.evaluate(([k, v]) => {
+          if (localStorage.getItem(k) !== null) throw new Error('Preferencia previa inesperada');
+          localStorage.setItem(k, v);
+        }, [key, value]);
+        await boton.filter({ hasText: 'Empezar mi plan de hoy' }).waitFor();
+        await otra.evaluate(k => localStorage.removeItem(k), key);
+        await boton.filter({ hasText: 'Retomar mi plan de hoy' }).waitFor();
+      }
+      log('OK preferencias de minutos y fecha en dos pestañas');
       await boton.tap();
       await home.locator('#btn-reveal-recall').waitFor();
       assert.ok(await pregunta(home) === segunda, 'No se recuperó la segunda ficha');

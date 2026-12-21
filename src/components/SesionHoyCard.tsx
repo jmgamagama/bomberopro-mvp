@@ -8,6 +8,8 @@ import { loadSrs, srsStorageKey } from '../utils/recallSrs';
 import { pendingKey, planDesdeInicio } from '../utils/planHoy';
 import { frasePlan, type PlanDiario } from '../utils/planDiario';
 import { localDayNumber } from '../utils/localDate';
+import { preferredDeckStorageKey } from '../utils/studyPreferences';
+import { dailyMinutesStorageKey, examDateStorageKey } from '../utils/studyPlan';
 import { textoRacha } from '../utils/racha';
 
 interface Props {
@@ -54,7 +56,10 @@ export default function SesionHoyCard({ onOpen, preguntasPendientes = 0, onOpenP
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     const onStorage = ({ key }: StorageEvent) => {
-      if (key === null || key === ownedKey(pendingKey) || key === srsStorageKey() || key === streakStorageKey()) {
+      if (
+        key === null || key === ownedKey(pendingKey) || key === srsStorageKey() || key === streakStorageKey() ||
+        key === preferredDeckStorageKey() || key === dailyMinutesStorageKey() || key === examDateStorageKey()
+      ) {
         setRevision(v => v + 1);
       }
     };
