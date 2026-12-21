@@ -46,6 +46,71 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores === 'ritmo') {
+      // Reloj local controlado. Sin inyectar historial ni modificar las preferencias fuera de la UI.
+      const origen = Date.parse('2026-12-20T12:00:00Z');
+      let p = await abrir();
+      const portada = async () => {
+        await p.locator('#mobile-tab-mas').tap();
+        await p.locator('#mas-sesion_diaria').tap();
+        await p.locator('#btn-start-daily-session:enabled').waitFor();
+      };
+      const detalle = () => p.locator('#daily-session-minutos-detalle').innerText();
+      const cuenta = () => p.locator('#daily-session-count').innerText();
+      await portada();
+      await p.getByRole('radio', { name: '10 min', exact: true }).tap();
+      assert.match(await detalle(), /10 min ≈ 15 fichas .*40 s por ficha/);
+      assert.equal(await cuenta(), '15');
+      await p.locator('#btn-start-daily-session').tap();
+      for (let i = 1; i <= 10; i++) {
+        await p.locator('#btn-reveal-recall').waitFor();
+        await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+        await p.clock.setFixedTime(new Date(origen + i * 60000));
+        await responder(p, 2);
+        await p.locator('#btn-reveal-recall').waitFor();
+        const actual = await estado(p);
+        assert.equal(actual.notas.length, i);
+        assert.equal(actual.notas.at(-1)[6], 60000);
+        assert.equal(actual.posicion.total, 15);
+        assert.equal(actual.posicion.keys.length, 15 - i);
+      }
+      const pendiente = await estado(p);
+      const siguiente = await pregunta(p);
+      // Cierre sin pulsar Salir y reapertura después de una hora de inactividad.
+      await ctx.close();
+      p = await abrir(new Date(origen + 70 * 60000).toISOString());
+      await p.locator('#btn-sesion-hoy').filter({ hasText: 'Retomar mi plan de hoy' }).waitFor();
+      assert.match(await p.locator('#sesion-hoy-texto').innerText(), /5 fichas .*unos 5 min/);
+      await portada();
+      assert.match(await detalle(), /10 min ≈ 10 fichas .*60 s por ficha/);
+      assert.equal(await cuenta(), '5');
+      const retomar = p.locator('#btn-start-daily-session').filter({ hasText: 'Retomar' });
+      await retomar.tap();
+      await p.locator('#btn-reveal-recall').waitFor();
+      assert.ok(await pregunta(p) === siguiente, 'Se perdió la ficha once');
+      assert.deepEqual(await estado(p), pendiente);
+      for (let i = 0; i < 5; i++) await responder(p, 2);
+      assert.equal((await p.locator('#daily-session-grades').innerText()).trim(),
+        'La sabías: 15 · Dudosas: 0 · No la sabías: 0');
+      const cierre = await estado(p);
+      assert.equal(cierre.posicion, null);
+      assert.equal(cierre.notas.length, 15);
+      assert.equal(new Set(cierre.notas.map(n => JSON.stringify([n[1], n[2]]))).size, 15);
+      assert.deepEqual(cierre.notas.slice(0, 10), pendiente.notas);
+      await ctx.close();
+      p = await abrir('2026-12-21T12:00:00Z');
+      await portada();
+      assert.equal(await cuenta(), '10');
+      await p.locator('#btn-start-daily-session').tap();
+      await responder(p, 2);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const manana = await estado(p);
+      assert.equal(manana.posicion.total, 10);
+      assert.equal(manana.posicion.keys.length, 9);
+      assert.equal(manana.notas.length, 16);
+      log('OK ritmo de 60 s, cierre abrupto, 5 pendientes tras una hora, 15 únicas y nueva tanda D+1 de 10');
+      return;
+    }
     if (errores === 'corta') {
       // Día 0. Crear deuda real desde la interfaz, sin inyectar fichas ni notas.
       let p = await abrir();
@@ -791,7 +856,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
