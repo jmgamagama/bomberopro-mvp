@@ -46,6 +46,32 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores === 'inicio') {
+      const anoche = '2026-12-31T22:59:00Z';
+      let p = await abrir(anoche);
+      await iniciar(p, false);
+      await responder(p, 1);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const guardado = await estado(p);
+      await ctx.close();
+      p = await abrir(anoche);
+      const boton = p.locator('#btn-sesion-hoy');
+      await boton.filter({ hasText: 'Retomar mi plan de hoy' }).waitFor();
+      await p.clock.setFixedTime(new Date('2026-12-31T23:01:00Z'));
+      await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await boton.filter({ hasText: 'Empezar mi plan de hoy' }).waitFor();
+      assert.deepEqual(await estado(p), guardado);
+      await boton.tap();
+      await p.locator('#btn-reveal-recall').waitFor();
+      await responder(p, 2);
+      await p.locator('#btn-reveal-recall').waitFor();
+      const nuevo = await estado(p);
+      assert.equal(nuevo.notas.length, 2);
+      assert.deepEqual(nuevo.posicion.grades, [0, 0, 1]);
+      assert.notEqual(nuevo.posicion.context, guardado.posicion.context);
+      log('OK Inicio tras medianoche, nueva tanda sin perder historial ni sumar notas de ayer');
+      return;
+    }
     if (errores === 'medianoche') {
       const despues = '2026-12-31T23:01:00Z';
       let p = await abrir('2026-12-31T22:59:00Z');
@@ -620,7 +646,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }

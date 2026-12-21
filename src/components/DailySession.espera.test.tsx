@@ -437,6 +437,39 @@ it('al revelar tras medianoche no sustituye la pregunta por una recién vencida'
   expect(loadReviewLog().at(-1)).toMatchObject({ cardId: card.id, day: localDayNumber() });
 });
 
+it('Inicio deja de ofrecer Retomar si vuelve a primer plano al día siguiente', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra' }]);
+  const session = render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 2');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  await screen.findByText('Recuerdo · 2 / 2');
+  session.unmount();
+  render(<SesionHoyCard onOpen={vi.fn()} />);
+  await screen.findByRole('button', { name: 'Retomar mi plan de hoy' });
+  vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
+  fireEvent(document, new Event('visibilitychange'));
+  await screen.findByRole('button', { name: 'Empezar mi plan de hoy' });
+  expect(loadReviewLog()).toHaveLength(1);
+});
+
+it('Inicio actualiza la sesión completada a medianoche sin recargar', async () => {
+  vi.useFakeTimers();
+  const start = new Date(2026, 9, 25);
+  const duration = new Date(2026, 9, 26).getTime() - start.getTime();
+  vi.setSystemTime(start);
+  const { completeDailySession } = await import('../utils/dailySession');
+  completeDailySession();
+  render(<SesionHoyCard onOpen={vi.fn()} />);
+  expect(screen.getByText(/Hoy ya has hecho tu sesión/)).toBeVisible();
+  await act(async () => { await vi.advanceTimersByTimeAsync(duration - 1); });
+  expect(screen.getByText(/Hoy ya has hecho tu sesión/)).toBeVisible();
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+  expect(screen.getByRole('button', { name: 'Empezar mi plan de hoy' })).toBeVisible();
+});
+
 it('retoma el tramo pendiente si se valoró otra ficha después de medianoche', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
