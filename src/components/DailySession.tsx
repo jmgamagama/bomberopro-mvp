@@ -33,7 +33,7 @@ import { useActiveTimer } from '../hooks/useActiveTimer';
 import ExamDateField from './ExamDateField';
 import DailyMinutesField from './DailyMinutesField';
 import FuenteOficial from './FuenteOficial';
-import { cardKey, pendingKey, pendingContext, pendingLimit, planHoyDelDispositivo, restorePendingState, reviewCount } from '../utils/planHoy';
+import { cardKey, pendingKey, pendingContext, pendingLimit, planHoyDelDispositivo, restorePendingState, reviewCount, temaPreferidoValido } from '../utils/planHoy';
 import { resumenSesionHoy } from '../utils/sesionHoy';
 import { rachaViva, unidadRacha } from '../utils/racha';
 import RecordatorioDiario from './RecordatorioDiario';
@@ -130,12 +130,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // La posición puede volver a null cuando otra pestaña completa la tanda.
   const expectedSrs = useRef(opening.srs);
   const expectedPending = useRef(opening.raw);
-  const [stale, setStale] = useState(false);
+  const [stale, setStale] = useState<string | null>(null);
   function progressIsCurrent() {
     if (!ensureOwner()) return false;
     if (readOwned(SRS_STORAGE_KEY) === expectedSrs.current &&
         (firstRecall || readOwned(pendingKey) === expectedPending.current)) return true;
-    setStale(true);
+    setStale('El progreso ha cambiado.');
     return false;
   }
   // Puede llegar un evento de la pantalla anterior antes de que React la desmonte.
@@ -147,6 +147,13 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   // La disponibilidad de red no cambia la preferencia que identifica la tanda guardada.
   const contextFor = (day: number) => pendingContext(day, plan, allowedTopic?.id ?? null, minutes, examDate);
   const context = contextFor(opening.day);
+  // Otra pestaña puede cambiar el plan sin tocar la posición ni las notas.
+  function planIsCurrent(grading: boolean) {
+    if (!progressIsCurrent()) return false;
+    if (firstRecall || context === pendingContext(opening.day, getPlan(), temaPreferidoValido(), getDailyMinutes(), getExamDate())) return true;
+    setStale(grading ? 'Las preferencias han cambiado. No se guardó esta respuesta.' : 'Las preferencias han cambiado.');
+    return false;
+  }
   const resumeLimit = pendingLimit(sessionSize, minutes, plan);
   const pendingState = useMemo(() => pool && !firstRecall && opening.owner === getLocalDataOwner()
     ? restorePendingState(opening.raw, pool, context, resumeLimit, srsSnapshot, opening.day)
@@ -202,7 +209,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const completedSessionTotal = pendingState?.total ?? session.length;
 
   const startSession = () => {
-    if (!progressIsCurrent()) return;
+    if (!planIsCurrent(false)) return;
     setPhase('study');
     setIndex(0);
     setRevealed(false);
@@ -228,7 +235,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       try {
         writeOwned(pendingKey, value);
         if (readOwned(pendingKey) !== value) {
-          setStale(true);
+          setStale('El progreso ha cambiado.');
           return;
         }
         expectedPending.current = value;
@@ -309,7 +316,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   };
   const handleGrade = (grade: RecallGrade) => withSessionLock(() => {
     // También cubre el reintento de una nota que no se pudo guardar.
-    if (!progressIsCurrent()) return;
+    if (!planIsCurrent(true)) return;
     if (current?.deckId) {
       const reviewedAt = new Date();
       try {
@@ -360,7 +367,7 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
 
   if (stale || writeFailed) return (
     <section id="daily-session-root" className="mx-auto max-w-md space-y-4 p-5 text-center">
-      <p role="alert">{writeFailed ? 'No se pudo confirmar el guardado.' : 'El progreso ha cambiado.'} Vuelve a Inicio y abre de nuevo el repaso para continuar con los datos actuales.</p>
+      <p role="alert">{writeFailed ? 'No se pudo confirmar el guardado.' : stale} Vuelve a Inicio y abre de nuevo el repaso para continuar con los datos actuales.</p>
       <button type="button" className="min-h-11 px-4 font-bold text-indigo-700" onClick={onNavigateHome}>Volver a Inicio</button>
     </section>
   );

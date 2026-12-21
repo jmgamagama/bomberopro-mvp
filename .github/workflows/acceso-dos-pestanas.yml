@@ -25,13 +25,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify combined tree of 333 and 339 before building
         run: |
-          git fetch --no-tags --depth=1 origin 4fddb5e2f0f06bdbb3c8fe7a55c4da7bba61c773 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
+          git fetch --no-tags --depth=1 origin d785fba511bd42a3c73cfe8860f9c0b5df7b3629 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
           cp e2e/tanda-tactil.cjs "$RUNNER_TEMP/tanda-tactil.cjs"
           git rm e2e/tanda-tactil.cjs
-          git restore --source=4fddb5e2f0f06bdbb3c8fe7a55c4da7bba61c773 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
+          git restore --source=d785fba511bd42a3c73cfe8860f9c0b5df7b3629 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
           git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb | git apply --3way --index
           git write-tree
-          test "$(git write-tree)" = "fcbe70be9e6cd91268ac3fa5a900d22e4b1b5aa5"
+          test "$(git write-tree)" = "95b28c7ececf0aa16d3092f29e83deed448e50e5"
           git diff --exit-code
       - uses: actions/setup-node@v4
         with:

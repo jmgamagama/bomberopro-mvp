@@ -875,3 +875,36 @@ it.each(['recuperado', 'bloqueado', 'otra pestaña', 'doble toque'] as const)('a
     bloqueo.mockRestore();
   }
 });
+
+it.each([
+  ['tema', () => setPreferredDeckId('tema38')],
+  ['minutos', () => setDailyMinutes(10)],
+  ['fecha', () => setExamDate('2027-01-15')],
+] as const)('no cierra una tanda antigua si otra pestaña cambia %s antes de calificar', async (_, change) => {
+  vi.mocked(loadRecallPoolForPlan).mockResolvedValue([card, { ...card, id: 'otra', prompt: 'Otra' }]);
+  render(<DailySession {...props} autoStart />);
+  await screen.findByText('Recuerdo · 1 / 2');
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  await screen.findByText('Recuerdo · 2 / 2');
+  const pending = readOwned(pendingKey);
+  const srs = readOwned(SRS_STORAGE_KEY);
+  expect(pending).toBeTruthy();
+  fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+  change();
+  fireEvent.click(document.querySelector('#btn-grade-2')!);
+  expect.soft(readOwned(pendingKey)).toBe(pending);
+  expect.soft(readOwned(SRS_STORAGE_KEY)).toBe(srs);
+  expect.soft(loadReviewLog()).toHaveLength(1);
+  expect(screen.getByRole('alert')).toHaveTextContent(/preferencias han cambiado/i);
+});
+
+it('no inicia un plan desactualizado si otra pestaña cambia la duración en la portada', async () => {
+  render(<DailySession {...props} />);
+  await screen.findByText(/Empezar/i, { selector: '#btn-start-daily-session' });
+  setDailyMinutes(10);
+  fireEvent.click(document.querySelector('#btn-start-daily-session')!);
+  expect(screen.getByRole('alert')).toHaveTextContent(/preferencias han cambiado/i);
+  expect(readOwned(pendingKey)).toBeNull();
+  expect(loadReviewLog()).toHaveLength(0);
+});
