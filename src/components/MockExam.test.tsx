@@ -22,12 +22,12 @@ describe('MockExam', () => {
     const { correct_answer, explanation, ...q } = INITIAL_QUESTIONS[0];
     let release!: () => void;
     const pending = new Promise<void>(resolve => { release = resolve; });
-    const grade = vi.fn(async () => {
+    const grade = vi.fn(async (_payload: unknown) => {
       await pending;
       return { data: { detalle: [{ question_id: q.id, acierto: true, correct_answer }] }, error: null };
     });
-    (supabase.rpc as any).mockImplementation((fn: string) => fn === 'grade_exam_v3'
-      ? grade() : Promise.resolve({ data: { session_id: 'qa-tardia', questions: [q] }, error: null }));
+    (supabase.rpc as any).mockImplementation((fn: string, payload: unknown) => fn === 'grade_exam_v3'
+      ? grade(payload) : Promise.resolve({ data: { session_id: 'qa-tardia', questions: [q] }, error: null }));
     const view = render(exam('qa-a'));
     fireEvent.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
     await screen.findByText(/pregunta 1 de/i);
@@ -35,10 +35,22 @@ describe('MockExam', () => {
     fireEvent.click(document.querySelector('#mock-conf-btn-alta')!);
     fireEvent.click(document.querySelector('#btn-mock-next')!);
     expect(grade).toHaveBeenCalledOnce();
+    expect(document.querySelector('#mock-option-1')).toBeDisabled();
+    expect(document.querySelector('#mock-conf-btn-alta')).toBeDisabled();
+    expect(document.querySelector('#btn-mock-next')).toBeDisabled();
     view.rerender(exam('qa-b'));
     await act(async () => { release(); await pending; });
     expect(finish).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /comenzar simulacro/i })).toBeVisible();
+
+    view.rerender(exam('qa-a'));
+    expect(document.querySelector('#mock-option-1')).toBeDisabled();
+    expect(document.querySelector('#mock-conf-btn-alta')).toBeDisabled();
+    fireEvent.click(document.querySelector('#mock-option-1')!);
+    fireEvent.click(screen.getByRole('button', { name: /reintentar corrección/i }));
+    await waitFor(() => expect(finish).toHaveBeenCalledOnce());
+    expect(grade).toHaveBeenCalledTimes(2);
+    expect(grade.mock.calls[1]).toEqual(grade.mock.calls[0]);
   });
 
   it('conserva cero segundos y el reloj de la pregunta recuperada sin sumar la espera del servidor', async () => {

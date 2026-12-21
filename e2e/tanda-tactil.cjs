@@ -355,10 +355,19 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         await p.locator('#mock-conf-btn-alta').tap();
         await p.locator('#btn-mock-next').tap();
       }
+      const comprobarCierre = async () => {
+        for (const selector of ['[id^="mock-option-"]', '[id^="mock-conf-btn-"]']) {
+          const controles = p.locator(selector);
+          assert.ok(await controles.count() >= 2);
+          assert.ok(await controles.evaluateAll(items => items.every(item => item.disabled)));
+        }
+      };
       if (salida) {
         const limite = Date.now() + 10000;
         while (!correcciones.length && Date.now() < limite) await new Promise(resolve => setTimeout(resolve, 25));
         assert.deepEqual(correcciones, [{ p_delivery_session_id: examenId, p_answers: elegidas }]);
+        await comprobarCierre();
+        assert.ok(await p.locator('#btn-mock-next').isDisabled());
         const datos = () => p.evaluate(() => Object.entries(localStorage).filter(([key]) =>
           /^(mira_(demo_)?(attempts|memory_states)|bomberopro:pending-attempts)/.test(key)).sort());
         const antes = await datos();
@@ -378,6 +387,8 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         return;
       }
       await p.locator('#mock-exam-grade-error').waitFor();
+      await comprobarCierre();
+      assert.ok(await p.getByRole('button', { name: 'Reintentar corrección' }).isEnabled());
       await p.clock.setFixedTime(new Date(inicio + 14000));
       assert.equal(await p.locator('#mock-result-title').count(), 0);
       assert.equal(envios.length, 0);
@@ -402,7 +413,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         assert.equal(intento.p_user_id, user.id);
         assert.equal(intento.p_acierto, q.id !== id);
       }
-      console.log(engine.name(), 'OK simulacro parcial sin nota ni intentos, reintento idéntico, 50%, referencia y dos registros');
+      console.log(engine.name(), 'OK respuestas cerradas tras fallo, simulacro parcial sin nota ni intentos, reintento idéntico, 50%, referencia y dos registros');
       return;
     }
     await p.locator('#mobile-tab-mas').tap();
