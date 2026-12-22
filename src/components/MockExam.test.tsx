@@ -51,13 +51,18 @@ describe('MockExam', () => {
     }
   });
 
-  it('descarta el borrador caducado solo cuando lo confirma el servidor', async () => {
+  it.each([
+    { code: '42501', message: 'question_session_expired', aviso: /simulacro ha caducado/i, retry: false },
+    { code: '23505', message: 'exam_already_submitted', aviso: /ya corrigió este simulacro con otras respuestas/i, retry: false },
+    { code: '22023', message: 'answer_not_a_unique_option', aviso: /no puede validar una pregunta/i, retry: true },
+    { code: '23505', message: 'otro_conflicto', aviso: /reintentar corrección/i, retry: true },
+  ])('gestiona $message sin inventar una nota ni perder entregas recuperables', async ({ code, message, aviso, retry }) => {
     const finish = vi.fn();
-    const exam = <MockExam ownerId="qa-caducidad" useServerQuestions microconcepts={INITIAL_MICROCONCEPTS}
+    const exam = <MockExam ownerId={`qa-${message}`} useServerQuestions microconcepts={INITIAL_MICROCONCEPTS}
       onFinishExam={finish} onNavigateHome={vi.fn()} />;
     const { correct_answer, explanation, ...q } = INITIAL_QUESTIONS[0];
     const begin = vi.fn(async () => ({ data: { session_id: 'qa-exp', questions: [q] }, error: null }));
-    const grade = vi.fn(async () => ({ data: null, error: { code: '42501', message: 'question_session_expired' } }));
+    const grade = vi.fn(async () => ({ data: null, error: { code, message } }));
     (supabase.rpc as any).mockImplementation(async (fn: string) => {
       if (fn === 'begin_exam_session_v3') return begin();
       if (fn === 'grade_exam_v3') return grade();
@@ -70,13 +75,20 @@ describe('MockExam', () => {
     fireEvent.click(document.querySelector('#mock-option-0')!);
     fireEvent.click(document.querySelector('#mock-conf-btn-alta')!);
     fireEvent.click(document.querySelector('#btn-mock-next')!);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/simulacro ha caducado/i);
-    expect(screen.queryByRole('button', { name: /reintentar/i })).toBeNull();
+    expect(await screen.findByRole('alert')).toHaveTextContent(aviso);
+    if (retry) expect(screen.getByRole('button', { name: /reintentar/i })).toHaveFocus();
+    else expect(screen.queryByRole('button', { name: /reintentar/i })).toBeNull();
     expect(begin).toHaveBeenCalledOnce();
     expect(grade).toHaveBeenCalledOnce();
     expect(finish).not.toHaveBeenCalled();
     first.unmount();
     render(exam);
+    if (retry) {
+      expect(screen.getByRole('button', { name: /reintentar/i })).toHaveFocus();
+      expect(document.querySelector('#mock-option-0')).toBeDisabled();
+      expect(grade).toHaveBeenCalledOnce();
+      return;
+    }
     expect(screen.getByRole('button', { name: /comenzar simulacro/i })).toBeVisible();
     expect(document.querySelector('#mock-recuperado')).toBeNull();
   });
