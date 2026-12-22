@@ -394,17 +394,25 @@ export default function MockExam({
       if (!mountedRef.current) return;
       console.error('No se pudo corregir el simulacro:', err);
       finishStartedRef.current = false;
-      // grade_exam_v3 devuelve primero los resultados ya corregidos. Solo la
-      // caducidad explícita confirma que este intento ya no se puede corregir.
-      if (isQuestionSessionExpired(err)) {
+      // grade_exam_v3 devuelve duplicate para la misma entrega, incluso caducada.
+      // Si ya corrigió otras respuestas, reenviar estas nunca podrá sustituirlas.
+      const rpc = err as { code?: string; message?: string } | null;
+      const conflict = rpc?.code === '23505' && rpc.message === 'exam_already_submitted';
+      if (conflict || isQuestionSessionExpired(err)) {
         if (ownerId) descartarSimulacroEnCurso(ownerId);
         setRecuperado(null);
         setExamStarted(false);
         setSubmission('editing');
-        setGradeError('Este simulacro ha caducado y no se ha podido calcular la nota. Puedes comenzar uno nuevo.');
+        setGradeError(conflict
+          ? 'El servidor ya corrigió este simulacro con otras respuestas. No podemos sustituirlas ni mostrar aquí su nota. Puedes comenzar uno nuevo.'
+          : 'Este simulacro ha caducado y no se ha podido calcular la nota. Puedes comenzar uno nuevo.');
         return;
       }
       setSubmission('retry');
+      if (rpc?.code === '22023' && rpc.message === 'answer_not_a_unique_option') {
+        setGradeError('El servidor no puede validar una pregunta o su respuesta. Puedes conservar la entrega y reintentar más tarde o elegir «Volver al inicio» para abandonar este intento.');
+        return;
+      }
       setGradeError(isAnswerLimitError(err) ? describeCheckError(err) : 'No se pudo corregir el simulacro. Revisa la conexión y pulsa «Reintentar corrección». Se enviarán las mismas respuestas.');
       return;
     }
