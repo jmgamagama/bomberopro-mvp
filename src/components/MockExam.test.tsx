@@ -81,6 +81,39 @@ describe('MockExam', () => {
     expect(document.querySelector('#mock-recuperado')).toBeNull();
   });
 
+  it('tras un fallo de red permite reenviar con Enter la entrega bloqueada sin duplicar el resultado', async () => {
+    const user = userEvent.setup();
+    const finish = vi.fn();
+    const { correct_answer, explanation, ...q } = INITIAL_QUESTIONS[0];
+    const grade = vi.fn(async (_payload: unknown) => ({
+      data: { detalle: [{ question_id: q.id, acierto: true, correct_answer }] }, error: null,
+    })).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    (supabase.rpc as any).mockImplementation(async (fn: string, payload: unknown) => {
+      if (fn === 'begin_exam_session_v3') return { data: { session_id: 'qa-red', questions: [q] }, error: null };
+      if (fn === 'grade_exam_v3') return grade(payload);
+      return { data: null, error: null };
+    });
+    render(<MockExam ownerId="qa-red" useServerQuestions microconcepts={INITIAL_MICROCONCEPTS}
+      onFinishExam={finish} onNavigateHome={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
+    await screen.findByText(/pregunta 1 de/i);
+    await user.click(document.querySelector('#mock-option-0')!);
+    await user.click(document.querySelector('#mock-conf-btn-alta')!);
+    await user.click(document.querySelector('#btn-mock-next')!);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/reintentar corrección/i);
+    expect(finish).not.toHaveBeenCalled();
+    expect(grade).toHaveBeenCalledOnce();
+    expect(document.querySelector('#mock-option-1')).toBeDisabled();
+    expect(document.querySelector('#mock-conf-btn-alta')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /reintentar corrección/i })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(finish).toHaveBeenCalledOnce());
+    expect(grade).toHaveBeenCalledTimes(2);
+    expect(grade.mock.calls[1]).toEqual(grade.mock.calls[0]);
+    expect(finish.mock.calls[0][0]).toHaveLength(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('ignora la corrección de A si ya está montado el simulacro de B', async () => {
     const finish = vi.fn();
     const exam = (owner: string) => (
@@ -114,6 +147,7 @@ describe('MockExam', () => {
     expect(screen.getByRole('button', { name: /comenzar simulacro/i })).toBeVisible();
 
     view.rerender(exam('qa-a'));
+    expect(screen.getByRole('button', { name: /reintentar corrección/i })).toHaveFocus();
     expect(document.querySelector('#mock-option-1')).toBeDisabled();
     expect(document.querySelector('#mock-conf-btn-alta')).toBeDisabled();
     fireEvent.click(document.querySelector('#mock-option-1')!);
@@ -141,18 +175,22 @@ describe('MockExam', () => {
       const first = render(exam);
       fireEvent.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
       await screen.findByText(/pregunta 1 de/i);
+      expect(document.querySelector('#mock-question-text')).toHaveFocus();
       const answer = () => {
         fireEvent.click(document.querySelector('#mock-option-0')!);
         fireEvent.click(document.querySelector('#mock-conf-btn-alta')!);
       };
       answer();
+      document.querySelector<HTMLButtonElement>('#btn-mock-next')!.focus();
       fireEvent.click(document.querySelector('#btn-mock-next')!);
+      expect(document.querySelector('#mock-question-text')).toHaveFocus();
       now += 3000;
       answer();
       first.unmount();
       now += 1000;
       render(exam);
       expect(screen.getByText(/pregunta 2 de/i)).toBeInTheDocument();
+      expect(document.querySelector('#mock-question-text')).toHaveFocus();
       fireEvent.click(document.querySelector('#btn-mock-next')!);
       await waitFor(() => expect(onFinishExam).toHaveBeenCalledOnce());
       expect(onFinishExam.mock.calls[0][0].map((r: { responseTime: number }) => r.responseTime)).toEqual([0, 4]);
