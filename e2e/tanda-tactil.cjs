@@ -1015,6 +1015,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         });
         console.log(engine.name(), 'lectura móvil', JSON.stringify({antes, despues: await titulo.boundingBox(), visible}));
         assert.ok(visible, 'Falta el inicio de la segunda pregunta tras avanzar');
+        assert.ok(await titulo.evaluate(el => el === document.activeElement));
         assert.equal(correcciones.length, 0);
         return;
       }
