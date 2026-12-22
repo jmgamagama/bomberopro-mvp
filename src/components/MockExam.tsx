@@ -204,11 +204,11 @@ export default function MockExam({
   const answerChangesRef = useRef<Record<string, number>>(recuperado?.answerChanges ?? {});
   const resultsSummaryRef = useRef<HTMLDivElement>(null);
   const questionTitleRef = useRef<HTMLHeadingElement>(null);
-  const advancingRef = useRef(false);
+  const focusQuestionRef = useRef(false);
 
   React.useLayoutEffect(() => {
-    if (!advancingRef.current) return;
-    advancingRef.current = false;
+    if (!focusQuestionRef.current) return;
+    focusQuestionRef.current = false;
     const title = questionTitleRef.current;
     if (!title) return;
     title.focus({ preventScroll: true });
@@ -220,7 +220,7 @@ export default function MockExam({
     if (top < inset || top >= window.innerHeight) {
       title.scrollIntoView?.({ block: 'start', behavior: 'instant' });
     }
-  }, [currentIdx]);
+  }, [examStarted, currentIdx]);
 
   // Results cache for the local review screen
   const [testResults, setTestResults] = useState<{
@@ -287,6 +287,7 @@ export default function MockExam({
       setSubmission('editing');
       setGradeError(null);
       setTimeUp(false);
+      focusQuestionRef.current = true;
       setExamStarted(true);
       setExamFinished(false);
       setTestResults(null);
@@ -355,7 +356,7 @@ export default function MockExam({
     if (currentIdx < questions.length - 1) {
       const elapsed = elapsedForCurrent();
       setResponseTimes(prev => ({ ...prev, [questions[currentIdx].id]: elapsed }));
-      advancingRef.current = true;
+      focusQuestionRef.current = true;
       setCurrentIdx(prev => prev + 1);
       setCurrentQuestionStart(Date.now());
     } else {
