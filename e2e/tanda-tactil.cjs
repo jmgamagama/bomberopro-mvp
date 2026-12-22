@@ -705,7 +705,10 @@ async function tanda(engine, errores = false) {
 async function repasoCuenta(engine, recuperar = false, examen = false) {
   const browser = await engine.launch();
   try {
-    const ctx = await browser.newContext({ viewport: { width: 360, height: 740 },
+    const teclado = examen === 'teclado';
+    const ctx = await browser.newContext(teclado ? {
+      viewport: { width: 1280, height: 640 }, serviceWorkers: 'block'
+    } : { viewport: { width: 360, height: 740 },
       isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     ctx.setDefaultTimeout(10000);
     const user = { id: '00000000-0000-4000-8000-00000000000a', email: 'a@example.test',
@@ -791,7 +794,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           return route.abort('failed');
         }
         if (salida) await guardado;
-        if (completo || salida || caducado || limite) return json({ status: 'saved', detalle, total: detalle.length,
+        if (completo || salida || caducado || limite || teclado) return json({ status: 'saved', detalle, total: detalle.length,
           aciertos: detalle.filter(d => d.acierto).length });
         return json({ status: correcciones.length === 1 ? 'saved' : 'duplicate',
           detalle: correcciones.length === 1 ? detalle.slice(0, 1) : detalle.reverse() });
@@ -840,7 +843,8 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     if (examen) {
       const inicio = Date.now();
       if (!completo || perdida) await p.clock.setFixedTime(new Date(inicio));
-      await p.locator('#mobile-tab-simulacro').tap();
+      if (teclado) await p.locator('#nav-btn-simulacro').press('Enter');
+      else await p.locator('#mobile-tab-simulacro').tap();
       // Simular el primer toque al volver de segundo plano antes del próximo tick.
       if (limite) await p.evaluate(() => {
         const programar = window.setInterval.bind(window);
@@ -854,6 +858,48 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
       const lote = examen === 'completo' ? p.waitForResponse(r =>
         r.url().split('?')[0] === 'http://127.0.0.1:54321/rest/v1/rpc/begin_exam_session_v3' &&
         r.request().method() === 'POST') : null;
+      if (teclado) {
+        await p.locator('#btn-start-exam').press('Enter');
+        const tabular = async id => {
+          await p.keyboard.press('Tab');
+          assert.equal(await p.evaluate(() => document.activeElement.id), id);
+        };
+        const elegidas = [];
+        for (let i = 1; i <= 2; i++) {
+          await p.getByText('Pregunta ' + i + ' de 2', { exact: true }).waitFor();
+          const titulo = p.locator('#mock-question-text');
+          const texto = await titulo.innerText();
+          const q = preguntas.find(item => item.question === texto.trim());
+          assert.ok(q);
+          const foco = await p.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+          console.log(engine.name(), 'teclado pregunta', i, 'foco', foco);
+          assert.equal(foco, 'mock-question-text');
+          assert.equal(await p.getByRole('group', {name: texto, exact: true}).count(), 1);
+          assert.ok(await titulo.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 10));
+          }));
+          await tabular('mock-option-0');
+          await p.keyboard.press('Space');
+          await p.locator('#mock-option-0[aria-pressed="true"]').waitFor();
+          const opcion = await p.locator('#mock-option-0').innerText();
+          const respuesta = q.options.find(t => opcion.includes(t));
+          assert.ok(respuesta);
+          elegidas.push({question_id: q.id, respuesta});
+          for (const id of ['mock-option-1','mock-option-2','mock-conf-btn-baja','mock-conf-btn-media','mock-conf-btn-alta']) await tabular(id);
+          await p.keyboard.press('Enter');
+          await p.locator('#mock-conf-btn-alta[aria-pressed="true"]').waitFor();
+          await tabular('btn-mock-next');
+          await p.keyboard.press('Enter');
+        }
+        await p.locator('#mock-result-title').waitFor();
+        await p.waitForFunction(() => window.qaEstado === 'saved');
+        assert.ok(await p.locator('[aria-labelledby="mock-result-title"]').evaluate(el => el === document.activeElement));
+        assert.deepEqual(correcciones, [{p_delivery_session_id: examenId, p_answers: elegidas}]);
+        assert.equal(envios.length, 2);
+        console.log(engine.name(), 'OK teclado de inicio a resumen, dos respuestas guardadas');
+        return;
+      }
       await p.locator('#btn-start-exam').tap();
       if (limite) {
         await p.getByText('Pregunta 1 de 2', { exact: true }).waitFor();
@@ -1184,7 +1230,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
