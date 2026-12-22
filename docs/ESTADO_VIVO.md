@@ -3,6 +3,14 @@
 > Todo chat/agente lee este fichero primero y lo actualiza al cerrar (máx. 60 líneas; lo viejo va a `docs/ESTADO_PROYECTO.md`, que es histórico).
 > Última revisión estratégica: 2026-11-04 (JM). Equipo de agentes revisado por Claude el 08/11 (etiquetas y PR abiertas, el 10/11). Datos operativos de entornos/BD siguientes verificados por Claude el 02/11; **no se han vuelto a verificar contra producción**. Si tienen más de 7 días, desconfía y verifica.
 
+## Foto verificada por Claude (22-23/12/2026, solo lectura en producción)
+- `main` `4baebb0`: compila y pasan 1.373 pruebas. Producción tiene aplicadas las migraciones hasta la 61 y además `catalogo_publico_totales` (era la 63 de la PR #336, cerrada): su SQL **no está en `main`**. Staging no tiene la 56 ni la 59.
+- Uso real: último intento registrado el 21/11. 11.195 preguntas publicadas, 1.711 conceptos, 23 cuentas (todas pro).
+- **Prioridad 1 → #333:** el JS público de `main` sigue llevando material interno (lo marca `npm run auditar:bundle-interno`). La rama de Codex lo elimina; revisada por Claude, sin hallazgos que bloqueen.
+- **#339:** revisada por Claude. Un hallazgo (el progreso de invitado se perdía al confirmar el correo en otra pestaña), corregido en `claude/fix-traspaso-confirmacion-correo`, que incluye la rama de Codex.
+- **#299:** implementada en la migración 64 (`claude/fix-solape-conceptos-entrenar`), con 27 pruebas y ensayo en staging deshecho. **No aplicada.**
+- Orden: #333 → #339 → migración 64. Las tres requieren el «sí» escrito de JM.
+
 ## Decisión de producto (JM, 04/11) — ÚNICAMENTE CPEI Badajoz
 - **Contenido equilibrado para beta:** los 40 temas conservan esquema oficial, cobertura por epígrafe visible y acceso solo a desarrollo, conceptos, preguntas y fichas editorialmente validados. «Parcial» nunca equivale a «completo».
 - **Lanzamiento:** beta cerrada para 10 alumnos, con acceso, recuperación, estudio y guardado E2E verificados; permitir cobertura parcial explícita, nunca contenido sin revisión.
