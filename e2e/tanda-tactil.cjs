@@ -710,6 +710,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     ctx.setDefaultTimeout(10000);
     const user = { id: '00000000-0000-4000-8000-00000000000a', email: 'a@example.test',
       aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
+    const larga = examen === 'lectura';
     const perdida = examen === 'perdida';
     const limite = examen === 'hora-respuesta' || examen === 'hora-confianza';
     const vigencia = perdida || limite ? 14400 : 3600;
@@ -733,7 +734,9 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
     const tema = i => i < 15 && completo ? 35 + i % 6 : 1 + i % 34;
     const preguntas = ids.map((qid, i) => ({
       id: qid, microconcept_id: 'tema-' + tema(i), nivel: i % 3 + 1, type: 'test_literal',
-      question: 'Simulacro ficticio ' + i, options: ['Correcta QA', 'Incorrecta QA', 'Alternativa QA'],
+      question: 'Simulacro ficticio ' + i + (larga ? '. En el ejercicio se indican varias condiciones de acceso y salida para los equipos participantes.'.repeat(3) : ''),
+      options: ['Correcta QA', 'Incorrecta QA', 'Alternativa QA'].map(op =>
+        op + (larga ? '. El equipo confirma la ubicación del punto de encuentro y la disponibilidad de los recursos asignados.'.repeat(2) : '')),
       fuente: 'Referencia QA ' + i, tema: { numero: tema(i), titulo: 'Tema ficticio' }
     }));
     let etapa = 'inicial';
@@ -991,6 +994,30 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         console.log(engine.name(), 'OK 50+5, 15 locales, 40 aciertos, 5 fallos, 5 blancos, 5 reservas falladas sin penalizar, 7,67/10, 5 fuentes y 50 registros');
         return;
       }
+      if (larga) {
+        const titulo = p.locator('#mock-question-text');
+        await p.getByText('Pregunta 1 de 2', { exact: true }).waitFor();
+        const inicial = await titulo.innerText();
+        await p.locator('[id^="mock-option-"]').last().tap();
+        await p.locator('#mock-conf-btn-alta').tap();
+        const antes = await titulo.boundingBox();
+        assert.ok(antes.y < 0, 'El caso debe exigir desplazamiento');
+        await p.locator('#btn-mock-next').tap();
+        await p.getByText('Pregunta 2 de 2', { exact: true }).waitFor();
+        assert.notEqual(await titulo.innerText(), inicial);
+        const visible = await p.waitForFunction(() => {
+          const el = document.getElementById('mock-question-text');
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 10));
+        }, undefined, {timeout: 3000}).then(() => true, error => {
+          if (error.name !== 'TimeoutError') throw error;
+          return false;
+        });
+        console.log(engine.name(), 'lectura móvil', JSON.stringify({antes, despues: await titulo.boundingBox(), visible}));
+        assert.ok(visible, 'Falta el inicio de la segunda pregunta tras avanzar');
+        assert.equal(correcciones.length, 0);
+        return;
+      }
       const elegidas = [];
       for (let i = 0; i < 2; i++) {
         const titulo = await p.locator('#mock-question-text').innerText();
@@ -1156,7 +1183,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
