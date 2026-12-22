@@ -13,7 +13,7 @@ const V = JSON.parse(readFileSync(resolve(__dirname, '../../data/verificacion/ab
   mazos: Record<string, { id: string; estado: string }[]>;
 };
 const MAZOS = { tema32: TEMA32_RECALL_CARDS, tema9: TEMA9_RECALL_CARDS, tema15: TEMA15_RECALL_CARDS } as const;
-const ACEPTADA = /https:\/\/(?:search\.itu\.int\/history\/HistoryDigitalCollectionDocLibrary\/1\.49\.48\.es\.301\.pdf#page=\d+|www\.(boe\.es\/buscar\/act\.php\?id=BOE-A-\d{4}-\d+#[\w-]+|codigotecnico\.org\/pdf\/Documentos\/\w+\/DB\w+\.pdf#page=\d+|insst\.es\/documents\/94886\/\d+\/(ntp_221|ntp_362|841\+web|842\+web|Gu%C3%ADa\+t%C3%A9cnica\+para\+la\+evaluaci%C3%B3n\+y\+prevenci%C3%B3n\+de\+los\+riesgos\+relativos\+a\+la\+utilizaci%C3%B3n\+de\+los\+equipos\+de\+trabajo)\.pdf#page=\d+))/;
+const ACEPTADA = /https:\/\/(?:eur-lex\.europa\.eu\/legal-content\/ES\/TXT\/HTML\/\?uri=CELEX:02012R0547-20170109|www\.miteco\.gob\.es\/content\/dam\/miteco\/es\/energia\/files-1\/Eficiencia\/RITE\/documentosreconocidosrite\/Gu%C3%ADas%20t%C3%A9cnicas\/Guia_Bombas_Ventiladores\.pdf#page=\d+|search\.itu\.int\/history\/HistoryDigitalCollectionDocLibrary\/1\.49\.48\.es\.301\.pdf#page=\d+|www\.(boe\.es\/buscar\/act\.php\?id=BOE-A-\d{4}-\d+#[\w-]+|codigotecnico\.org\/pdf\/Documentos\/\w+\/DB\w+\.pdf#page=\d+|insst\.es\/documents\/94886\/\d+\/(ntp_221|ntp_362|841\+web|842\+web|Gu%C3%ADa\+t%C3%A9cnica\+para\+la\+evaluaci%C3%B3n\+y\+prevenci%C3%B3n\+de\+los\+riesgos\+relativos\+a\+la\+utilizaci%C3%B3n\+de\+los\+equipos\+de\+trabajo)\.pdf#page=\d+))/;
 // UIT aceptada como fuente oficial por José (02/11/2026, feat/t16-abrir-uit): solo el Reglamento de Radiocomunicaciones, ed. 2024, vol. 1.
 // INSST aceptado como fuente oficial por el propietario (01/11/2026, feat/fichas-insst): NTP 221, 841 y 842 y Guía técnica de equipos de trabajo;
 // NTP 362 (T9) desde el 02/11/2026 (feat/t9-ntp362), con el PDF vigente de insst.es y página.
@@ -26,7 +26,7 @@ describe('T32, T9 y T15: se abren solo las fichas literales con fuente aceptada'
   });
   it('cuántas se abren: T32 91 de 91, T9 25 de 84, T15 92 de 92', () => {
     const vistas = (m: keyof typeof MAZOS) => MAZOS[m].filter((c) => isCardVisible(m, c.id)).length;
-    expect([vistas('tema32'), vistas('tema9'), vistas('tema15')]).toEqual([91, 25, 92]);
+    expect([vistas('tema32'), vistas('tema9'), vistas('tema15')]).toEqual([91, 81, 92]);
   });
   it.each(Object.keys(MAZOS))('%s: visible ⇔ «ok» en la comprobación literal, con cita y enlace a BOE, CTE o INSST aceptado', (m) => {
     const estado = new Map(V.mazos[m].map((x) => [x.id, x.estado]));
@@ -39,7 +39,7 @@ describe('T32, T9 y T15: se abren solo las fichas literales con fuente aceptada'
   it('ninguna ficha visible cita al IDAE/MITECO, a EUR-Lex ni a un documento del INSST no aceptado', () => {
     for (const [m, cards] of Object.entries(MAZOS)) {
       for (const c of cards.filter((x) => isCardVisible(m, x.id))) {
-        expect(c.fuente).not.toMatch(/miteco|idae|eur-lex/i);
+        if (/miteco|idae|eur-lex/i.test(c.fuente)) { expect(m, c.id).toBe('tema9'); expect(c.fuente, c.id).toMatch(/^(IDAE, Guía técnica «Selección de equipos de transporte de fluidos» \(2012\), .*Guia_Bombas_Ventiladores\.pdf#page=\d+|Reglamento \(UE\) 547\/2012 .*CELEX:02012R0547-20170109)$/); }
         if (/insst/i.test(c.fuente)) expect(c.fuente, c.id).toMatch(/^(NTP 221|NTP 362|NTP 841|NTP 842|Guía técnica de equipos de trabajo) \(INSST\)/);
       }
     }

@@ -52,4 +52,14 @@ export const REVIEWED_DECKS: Readonly<Record<string, DeckReview>> = {
   tema38: revisado('revisión completa por decisión del propietario', 'tema38_cambios.md'),
   tema39: revisado('revisión completa por decisión del propietario', 'tema39_cambios.md'),
   tema40: revisado('revisión completa por decisión del propietario', 'tema40_validacion.md'),
+
+  'tema5': revisado('28 fichas del RRI del CPEI (BOP Badajoz nº 149, 06/08/2012) abiertas con aviso de modificación puntual de 2022 pendiente de texto definitivo', 'docs/REVISION_MAZOS.md'),
+  'tema8-lote02': revisado('17 fichas de fuentes oficiales públicas (BOE y MITECO); las 63 fichas INSST del lote se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
+  'tema11': revisado('44 fichas de fuentes oficiales públicas (RIPCI, APQ-1 y RSCIEI en BOE); las 13 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
+  'tema14-lote02': revisado('88 fichas de normativa de tráfico y vehículos prioritarios (BOE)', 'docs/REVISION_MAZOS.md'),
+  'tema18': revisado('48 fichas del CTE DB SI (codigotecnico.org); las 39 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
+  'tema20-lote02': revisado('87 fichas de incendios forestales (MITECO-CLIF, BOE y DOE); las 3 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
+  'tema24-lote02': revisado('79 fichas sobre avispa velutina y enjambres (MITECO, DOE, BOE y EUR-Lex); las 2 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
+  'tema25': revisado('47 fichas de ADR y mercancías peligrosas (BOE)', 'docs/REVISION_MAZOS.md'),
+  'tema25-lote03': revisado('3 fichas de RD 656/2017 ITC MIE APQ-1 (BOE); las 49 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
 };
