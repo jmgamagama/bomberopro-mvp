@@ -203,6 +203,12 @@ export default function MockExam({
   }, []);
   const answerChangesRef = useRef<Record<string, number>>(recuperado?.answerChanges ?? {});
   const resultsSummaryRef = useRef<HTMLDivElement>(null);
+  const retryButtonRef = useRef<HTMLButtonElement>(null);
+  // Tras volver a entrar o fallar la entrega, las respuestas ya están cerradas.
+  React.useLayoutEffect(() => {
+    if (submission === 'retry') retryButtonRef.current?.focus();
+  }, [submission]);
+
   const questionTitleRef = useRef<HTMLHeadingElement>(null);
   // Al volver a entrar en la misma pestaña, la pregunta ya está montada
   // sin pasar por el inicio de examen. No enfocar intentos ya enviados.
@@ -732,6 +738,7 @@ export default function MockExam({
 
             {/* Next Button */}
             <button
+              ref={retryButtonRef}
               id="btn-mock-next"
               disabled={submission === 'grading' || (!submitted && !timeUp && !!answers[questions[currentIdx].id] && !confidences[questions[currentIdx].id])}
               onClick={handleNext}
