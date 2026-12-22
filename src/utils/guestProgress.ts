@@ -25,32 +25,50 @@ function store(): Storage | null {
   try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
 }
 
-// La marca compartida permite revocar desde otra pestaña. Solo quien la
-// creó conoce el destino, en memoria y hasta que se cierre o recargue.
+// La marca compartida permite revocar desde otra pestaña. La solicitud activa vive en memoria,
+// pero la marca guarda también el correo de destino: el enlace de confirmación se abre en una
+// pestaña nueva y ahí solo se acepta la cuenta con ese mismo correo, durante un tiempo limitado.
+const REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
 let requestId: string | null = null;
 let destination = '';
+
+interface SharedRequest { id: string; email: string; at: number }
+
+/** Marca compartida; null si no existe, es de una versión anterior o está dañada. */
+function readRequest(): SharedRequest | null {
+  try {
+    const r = JSON.parse(store()?.getItem(INTENT_KEY) ?? 'null');
+    return r && typeof r.id === 'string' && typeof r.email === 'string' && typeof r.at === 'number' ? r : null;
+  } catch { return null; }
+}
+
+/** Olvida la solicitud de esta pestaña y retira la marca solo si es la suya. */
+function dropOwnRequest(): void {
+  try { if (requestId !== null && readRequest()?.id === requestId) store()?.removeItem(INTENT_KEY); }
+  catch { /* sin almacenamiento tampoco se puede traspasar */ }
+  requestId = null;
+  destination = '';
+}
 
 export function markGuestSignupIntent(): void {
   destination = '';
   requestId = null;
   try {
     const id = crypto.randomUUID();
-    store()?.setItem(INTENT_KEY, id);
+    store()?.setItem(INTENT_KEY, JSON.stringify({ id, email: '', at: Date.now() } satisfies SharedRequest));
     requestId = id;
   } catch { /* sin almacenamiento no se autoriza el traspaso */ }
 }
 
 export function hasGuestSignupIntent(): boolean {
-  try { return requestId !== null && store()?.getItem(INTENT_KEY) === requestId; }
-  catch { return false; }
+  return requestId !== null && readRequest()?.id === requestId;
 }
 
 /** Editar un destino ya elegido invalida la solicitud de esta pestaña.
  * No retirar la marca compartida, que puede pertenecer a otra pestaña. */
 export function checkGuestTransferDestination(email: string): boolean {
   if (!hasGuestSignupIntent() || (destination && destination !== email.trim().toLowerCase())) {
-    requestId = null;
-    destination = '';
+    dropOwnRequest();
     return false;
   }
   return true;
@@ -58,15 +76,29 @@ export function checkGuestTransferDestination(email: string): boolean {
 
 export function setGuestTransferDestination(email: string): boolean {
   if (!checkGuestTransferDestination(email)) return false;
-  destination = email.trim().toLowerCase();
+  const next = email.trim().toLowerCase();
+  try {
+    store()?.setItem(INTENT_KEY, JSON.stringify({ id: requestId!, email: next, at: Date.now() } satisfies SharedRequest));
+  } catch { return false; }
+  destination = next;
   return true;
 }
 
+/** Pestaña nueva (enlace del correo) o recargada: retoma la solicitud solo para el mismo correo. */
+function adoptRequest(email?: string): void {
+  if (requestId !== null) return;
+  const r = readRequest();
+  const age = r ? Date.now() - r.at : NaN;
+  if (!r || !r.email || r.email !== email?.trim().toLowerCase() || !(age >= 0 && age < REQUEST_TTL_MS)) return;
+  requestId = r.id;
+  destination = r.email;
+}
+
 export function transferGuestProgressForSession(userId: string, email?: string, onFailure?: () => void): boolean {
+  adoptRequest(email);
   if (!hasGuestSignupIntent()) return false;
   if (!destination || destination !== email?.trim().toLowerCase()) {
-    requestId = null;
-    destination = '';
+    dropOwnRequest();
     return false;
   }
   // El evento de alta corresponde a la sesión coincidente, incluso si

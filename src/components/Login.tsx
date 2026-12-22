@@ -329,7 +329,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
             </p>
             {pasarProgreso ? (
               <p id="login-progreso-se-pasa" role="status" className="text-sm font-semibold text-slate-800">
-                Al entrar o activar tu cuenta en este dispositivo, lo pasamos a tu cuenta sin borrar nada de lo que ya tenga. Mantén esta pestaña abierta sin recargar hasta completar el acceso.
+                Al entrar o activar tu cuenta en este dispositivo, lo pasamos a tu cuenta sin borrar nada de lo que ya tenga. Si te enviamos un correo de confirmación, ábrelo en este mismo navegador.
               </p>
             ) : (
               <button

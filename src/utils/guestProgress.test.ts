@@ -31,6 +31,57 @@ describe('progreso de invitado → cuenta', () => {
     expect(migrateGuestProgress('a')).toContain(SRS_STORAGE_KEY + ':a');
   });
 
+  // El enlace de «Confirma tu correo» abre otra pestaña: mismo localStorage, memoria vacía.
+  const pestanaNueva = async () => { vi.resetModules(); return import('./guestProgress'); };
+  const pedirPara = async (email: string) => {
+    localStorage.setItem(SRS_STORAGE_KEY + ':demo', 'repaso');
+    const origen = await pestanaNueva();
+    origen.markGuestSignupIntent();
+    expect(origen.setGuestTransferDestination(email)).toBe(true);
+    return origen;
+  };
+
+  it('confirmar desde el correo en una pestaña nueva pasa el progreso a esa misma cuenta, una sola vez', async () => {
+    const origen = await pedirPara('A@example.test');
+    const nueva = await pestanaNueva();
+    expect(nueva.transferGuestProgressForSession('a', 'a@example.test')).toBe(true);
+    expect(localStorage.getItem(SRS_STORAGE_KEY + ':a')).toBe('repaso');
+    expect(origen.transferGuestProgressForSession('a', 'a@example.test')).toBe(false);
+    expect((await pestanaNueva()).transferGuestProgressForSession('b', 'a@example.test')).toBe(false);
+  });
+
+  it('en una pestaña nueva, otra cuenta no hereda el progreso y la solicitud original sigue valiendo', async () => {
+    const origen = await pedirPara('a@example.test');
+    const nueva = await pestanaNueva();
+    expect(nueva.transferGuestProgressForSession('b', 'b@example.test')).toBe(false);
+    expect(nueva.transferGuestProgressForSession('c', undefined)).toBe(false);
+    expect(localStorage.getItem(SRS_STORAGE_KEY + ':b')).toBeNull();
+    expect(origen.transferGuestProgressForSession('a', 'a@example.test')).toBe(true);
+  });
+
+  it('cambiar de correo o entrar con otra cuenta retira la solicitud también para pestañas nuevas', async () => {
+    const editada = await pedirPara('a@example.test');
+    expect(editada.checkGuestTransferDestination('b@example.test')).toBe(false);
+    expect((await pestanaNueva()).transferGuestProgressForSession('a', 'a@example.test')).toBe(false);
+    const ajena = await pedirPara('a@example.test');
+    expect(ajena.transferGuestProgressForSession('b', 'b@example.test')).toBe(false);
+    expect((await pestanaNueva()).transferGuestProgressForSession('a', 'a@example.test')).toBe(false);
+    expect(localStorage.getItem(SRS_STORAGE_KEY + ':a')).toBeNull();
+  });
+
+  it('la solicitud caduca a las 24 h y las marcas antiguas o dañadas no autorizan nada', async () => {
+    await pedirPara('a@example.test');
+    const real = Date.now();
+    const reloj = vi.spyOn(Date, 'now').mockReturnValue(real + 24 * 3600_000);
+    try {
+      expect((await pestanaNueva()).transferGuestProgressForSession('a', 'a@example.test')).toBe(false);
+    } finally { reloj.mockRestore(); }
+    for (const marca of ['2026-12-01T10:00:00.000Z', '{roto', '"texto"', '{"id":"x"}']) {
+      localStorage.setItem('bomberopro:guest-signup-intent:v1', marca);
+      expect((await pestanaNueva()).transferGuestProgressForSession('a', 'a@example.test')).toBe(false);
+    }
+  });
+
   it('si se llena el dispositivo al copiar la tanda, otra cuenta no hereda el intento', () => {
     localStorage.setItem(SRS_STORAGE_KEY + ':demo', 'repaso');
     localStorage.setItem(DAILY_PENDING_KEY + ':demo', 'posición');
