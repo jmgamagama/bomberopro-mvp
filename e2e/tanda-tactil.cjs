@@ -705,7 +705,9 @@ async function tanda(engine, errores = false) {
 async function repasoCuenta(engine, recuperar = false, examen = false) {
   const browser = await engine.launch();
   try {
-    const reanudar = examen === 'reanudar';
+    const alternar = examen === 'alternar';
+    const actividadB = [];
+    const reanudar = examen === 'reanudar' || alternar;
     const teclado = examen === 'teclado' || reanudar;
     const ctx = await browser.newContext(teclado ? {
       viewport: { width: 1280, height: 640 }, serviceWorkers: 'block'
@@ -757,12 +759,19 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
       const json = data => route.fulfill({ json: data });
       if (reanudar && url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 });
       if (reanudar && url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password')
-        return json(sesion);
+        return json(alternar && req.postDataJSON().email === otra.email
+          ? { ...sesion, user: otra, access_token: 'qa-b' } : sesion);
       if (url.pathname === '/auth/v1/user') return json(req.headers().authorization === 'Bearer qa-b' ? otra : user);
       const fn = url.pathname.split('/').pop();
       if (fn === 'get_concept_progress') return json({ total: 1, por_aprender: 1, aprendiendo: 0,
         debil: 0, dominado: 0, consolidado: 0, vencidos: 0, dominio_ponderado: null });
       if (examen && ['begin_exam_session_v3', 'grade_exam_v3', 'record_attempt_v2'].includes(fn)) {
+        if (alternar && req.headers().authorization === 'Bearer qa-b') {
+          actividadB.push(fn);
+          if (fn !== 'begin_exam_session_v3') return route.fulfill({ status: 403, json: {} });
+          return json({session_id: '00000000-0000-4000-8000-000000000035',
+            questions: preguntas.map((q, i) => ({...q, id: String(701 + i), question: 'Segundo perfil QA ' + i}))});
+        }
         if (req.headers().authorization !== 'Bearer qa-ficticia') return route.fulfill({ status: 403, json: {} });
         if (fn === 'begin_exam_session_v3') {
           inicios++;
@@ -902,10 +911,37 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
             assert.equal(await titulo.count(), 0);
             assert.equal(correcciones.length, 0);
             await otraPagina.close();
+            if (alternar) {
+              await p.getByLabel(/correo/i).first().fill(otra.email);
+              await p.getByLabel('Contraseña', {exact:false}).first().fill('PruebaQA123');
+              await p.getByRole('button', {name:/^Entrar$/}).press('Enter');
+              await p.locator('#btn-start-exam').waitFor();
+              assert.equal(await p.locator('#mock-recuperado,#mock-question-text').count(), 0);
+              await p.locator('#btn-start-exam').press('Enter');
+              await p.getByText('Pregunta 1 de 2', {exact:true}).waitFor();
+              assert.match(await titulo.innerText(), /^Segundo perfil QA /);
+              assert.equal(await p.locator('#active-exam-container [aria-pressed="true"]').count(), 0);
+              await p.locator('#mock-option-1').press('Enter');
+              await p.locator('#mock-conf-btn-baja').press('Enter');
+              await p.locator('#mock-conf-btn-baja[aria-pressed="true"]').waitFor();
+              const aviso = p.waitForEvent('dialog');
+              const salidaB = p.getByRole('button', {name: 'Salir (cerrar sesión)'}).click();
+              const dialogo = await aviso;
+              assert.match(dialogo.message(), /simulacro sigue en curso/i);
+              await dialogo.accept();
+              await salidaB;
+              await p.getByLabel(/correo/i).first().waitFor();
+              assert.deepEqual(actividadB, ['begin_exam_session_v3']);
+              console.log(engine.name(), 'perfil B sin datos de A, salida confirmada');
+            }
             await p.clock.setFixedTime(new Date(inicio + 65000));
             await p.getByLabel(/correo/i).first().fill(user.email);
             await p.getByLabel('Contraseña', {exact:false}).first().fill('PruebaQA123');
             await p.getByRole('button', {name:/^Entrar$/}).press('Enter');
+            if (alternar) {
+              await p.locator('#mock-recuperado, #btn-start-exam').first().waitFor();
+              console.log(engine.name(), 'retorno A', await p.locator('#mock-recuperado').count(), 'inicio nuevo', await p.locator('#btn-start-exam').count());
+            }
             await p.locator('#mock-recuperado').waitFor();
             await p.getByText('Pregunta 2 de 2', {exact:true}).waitFor();
             assert.equal(await titulo.innerText(), texto);
@@ -930,6 +966,10 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           assert.deepEqual(envios.map(e => e.p_confidence), ['alta','alta']);
           assert.equal(envios.find(e => e.p_question_id === elegidas[1].question_id).p_tiempo_ms, 65000);
           console.log(engine.name(), 'OK recuperación tras cierre en otra pestaña, dos respuestas y 65 s');
+        }
+        if (alternar) {
+          assert.deepEqual(actividadB, ['begin_exam_session_v3']);
+          console.log(engine.name(), 'OK aislamiento A-B-A, solo se corrige A');
         }
         console.log(engine.name(), 'OK teclado de inicio a resumen, dos respuestas guardadas');
         return;
@@ -1264,7 +1304,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); await repasoCuenta(engine, false, 'alternar'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
