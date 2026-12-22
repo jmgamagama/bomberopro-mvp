@@ -705,7 +705,8 @@ async function tanda(engine, errores = false) {
 async function repasoCuenta(engine, recuperar = false, examen = false) {
   const browser = await engine.launch();
   try {
-    const teclado = examen === 'teclado';
+    const reanudar = examen === 'reanudar';
+    const teclado = examen === 'teclado' || reanudar;
     const ctx = await browser.newContext(teclado ? {
       viewport: { width: 1280, height: 640 }, serviceWorkers: 'block'
     } : { viewport: { width: 360, height: 740 },
@@ -754,6 +755,9 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
       console.log(engine.name(), req.method(), url.pathname);
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204 });
       const json = data => route.fulfill({ json: data });
+      if (reanudar && url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 });
+      if (reanudar && url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password')
+        return json(sesion);
       if (url.pathname === '/auth/v1/user') return json(req.headers().authorization === 'Bearer qa-b' ? otra : user);
       const fn = url.pathname.split('/').pop();
       if (fn === 'get_concept_progress') return json({ total: 1, por_aprender: 1, aprendiendo: 0,
@@ -889,6 +893,30 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
           for (const id of ['mock-option-1','mock-option-2','mock-conf-btn-baja','mock-conf-btn-media','mock-conf-btn-alta']) await tabular(id);
           await p.keyboard.press('Enter');
           await p.locator('#mock-conf-btn-alta[aria-pressed="true"]').waitFor();
+          if (reanudar && i === 2) {
+            const otraPagina = await ctx.newPage();
+            await otraPagina.goto(base + '/');
+            await otraPagina.getByRole('button', {name: 'Salir (cerrar sesión)'}).click();
+            await p.bringToFront();
+            await p.getByLabel(/correo/i).first().waitFor();
+            assert.equal(await titulo.count(), 0);
+            assert.equal(correcciones.length, 0);
+            await otraPagina.close();
+            await p.clock.setFixedTime(new Date(inicio + 65000));
+            await p.getByLabel(/correo/i).first().fill(user.email);
+            await p.getByLabel('Contraseña', {exact:false}).first().fill('PruebaQA123');
+            await p.getByRole('button', {name:/^Entrar$/}).press('Enter');
+            await p.locator('#mock-recuperado').waitFor();
+            await p.getByText('Pregunta 2 de 2', {exact:true}).waitFor();
+            assert.equal(await titulo.innerText(), texto);
+            assert.equal(await p.locator('#mock-option-0[aria-pressed="true"]').innerText(), opcion);
+            await p.locator('#mock-conf-btn-alta[aria-pressed="true"]').waitFor();
+            assert.equal(inicios, 1);
+            const focoRecuperado = await p.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+            console.log(engine.name(), 'recuperación foco', focoRecuperado, await p.getByRole('timer').innerText());
+            assert.equal(focoRecuperado, 'mock-question-text');
+            for (const id of ['mock-option-0','mock-option-1','mock-option-2','mock-conf-btn-baja','mock-conf-btn-media','mock-conf-btn-alta']) await tabular(id);
+          }
           await tabular('btn-mock-next');
           await p.keyboard.press('Enter');
         }
@@ -897,6 +925,11 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         assert.ok(await p.locator('[aria-labelledby="mock-result-title"]').evaluate(el => el === document.activeElement));
         assert.deepEqual(correcciones, [{p_delivery_session_id: examenId, p_answers: elegidas}]);
         assert.equal(envios.length, 2);
+        if (reanudar) {
+          assert.deepEqual(envios.map(e => e.p_confidence), ['alta','alta']);
+          assert.equal(envios.find(e => e.p_question_id === elegidas[1].question_id).p_tiempo_ms, 65000);
+          console.log(engine.name(), 'OK recuperación tras cierre en otra pestaña, dos respuestas y 65 s');
+        }
         console.log(engine.name(), 'OK teclado de inicio a resumen, dos respuestas guardadas');
         return;
       }
@@ -1230,7 +1263,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 (async () => {
   for (const engine of [webkit, chromium]) {
     try {
-      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); }
+      if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); }
       else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
