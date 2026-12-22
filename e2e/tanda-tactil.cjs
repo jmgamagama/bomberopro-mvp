@@ -245,6 +245,18 @@ async function tanda(engine, errores = false) {
         await vista.locator('#btn-reveal-recall').tap();
         await vista.locator('#btn-grade-0').waitFor();
       }
+      for (const vista of [p, otra]) {
+        await vista.evaluate(() => {
+          window.escriturasQA = [];
+          const guardar = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (key, value) {
+            const result = guardar.call(this, key, value);
+            if (key === 'dailyRecallPending_v1:demo')
+              window.escriturasQA.push(JSON.parse(value)?.grades);
+            return result;
+          };
+        });
+      }
       await retener();
       const desde = Date.now();
       await p.locator('#btn-grade-2').tap();
@@ -255,7 +267,17 @@ async function tanda(engine, errores = false) {
       assert.ok(require('node:util').isDeepStrictEqual(una, await estado(p)));
       await liberar();
       log('turnos hasta liberar (ms) ' + (Date.now() - desde));
-      await otra.getByRole('alert').filter({ hasText: 'El progreso ha cambiado' }).waitFor();
+      try {
+        await otra.getByRole('alert').filter({ hasText: 'El progreso ha cambiado' }).waitFor();
+      } finally {
+        for (const [i, vista] of [p, otra].entries()) {
+          const actual = await estado(vista);
+          const escrituras = await vista.evaluate(() => window.escriturasQA);
+          log('turno ' + i + ' ' + JSON.stringify({ escrituras, notas: actual.notas.length,
+            grades: actual.posicion?.grades, alertas: await vista.getByRole('alert').count() }));
+        }
+      }
+      assert.deepEqual(await otra.evaluate(() => window.escriturasQA), []);
       await p.bringToFront();
       await p.locator('#btn-reveal-recall').waitFor();
       const dos = await estado(p);
@@ -1368,7 +1390,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); await repasoCuenta(engine, false, 'alternar'); await repasoCuenta(engine, false, 'pendiente-nota'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); await tanda(engine, 'turnos'); await tanda(engine, 'pausa'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
