@@ -239,15 +239,22 @@ async function tanda(engine, errores = false) {
       const cola = n => control.waitForFunction(async esperado =>
         (await navigator.locks.query()).pending.filter(l => l.name === 'mira:daily-recall').length === esperado,
         n, { polling: 50, timeout: 4000 });
+      // Preparar ambas vistas antes del turno para que la revelación no consuma la espera del guardado.
+      for (const vista of [otra, p]) {
+        await vista.bringToFront();
+        await vista.locator('#btn-reveal-recall').tap();
+        await vista.locator('#btn-grade-0').waitFor();
+      }
       await retener();
-      await p.bringToFront();
-      await responder(p, 2);
+      const desde = Date.now();
+      await p.locator('#btn-grade-2').tap();
       await cola(1);
       await otra.bringToFront();
-      await responder(otra, 0);
+      await otra.locator('#btn-grade-0').tap();
       await cola(2);
       assert.ok(require('node:util').isDeepStrictEqual(una, await estado(p)));
       await liberar();
+      log('turnos hasta liberar (ms) ' + (Date.now() - desde));
       await otra.getByRole('alert').filter({ hasText: 'El progreso ha cambiado' }).waitFor();
       await p.bringToFront();
       await p.locator('#btn-reveal-recall').waitFor();
