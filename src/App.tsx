@@ -211,8 +211,8 @@ export default function App() {
     if (!examInProgress.current) return true;
     if (!window.confirm(EXAM_LEAVE_CONFIRM)) return false;
     examInProgress.current = false;
-    // Salida voluntaria: el intento no se recupera después (solo tras una pérdida de sesión).
-    descartarSimulacroEnCurso();
+    // Otra cuenta puede tener un intento pendiente tras perder la sesión en esta pestaña.
+    if (!isDemoMode && session?.user?.id) descartarSimulacroEnCurso(session.user.id);
     return true;
   };
   const trainingSessionOpened = useRef(false);

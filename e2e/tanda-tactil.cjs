@@ -969,7 +969,17 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
         }
         if (alternar) {
           assert.deepEqual(actividadB, ['begin_exam_session_v3']);
-          console.log(engine.name(), 'OK aislamiento A-B-A, solo se corrige A');
+          await p.getByRole('button', {name: 'Salir (cerrar sesión)'}).click();
+          await p.getByLabel(/correo/i).first().fill(otra.email);
+          await p.getByLabel('Contraseña', {exact:false}).first().fill('PruebaQA123');
+          await p.getByRole('button', {name:/^Entrar$/}).press('Enter');
+          await p.locator('#btn-start-exam').waitFor();
+          assert.equal(await p.locator('#mock-recuperado,#mock-question-text,#mock-result-title').count(), 0);
+          assert.deepEqual(actividadB, ['begin_exam_session_v3']);
+          assert.equal(inicios, 1);
+          assert.equal(correcciones.length, 1);
+          assert.equal(envios.length, 2);
+          console.log(engine.name(), 'OK aislamiento A-B-A-B, solo se corrige A, B sin intento ni resultado');
         }
         console.log(engine.name(), 'OK teclado de inicio a resumen, dos respuestas guardadas');
         return;
