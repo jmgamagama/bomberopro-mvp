@@ -203,6 +203,24 @@ export default function MockExam({
   }, []);
   const answerChangesRef = useRef<Record<string, number>>(recuperado?.answerChanges ?? {});
   const resultsSummaryRef = useRef<HTMLDivElement>(null);
+  const questionTitleRef = useRef<HTMLHeadingElement>(null);
+  const advancingRef = useRef(false);
+
+  React.useLayoutEffect(() => {
+    if (!advancingRef.current) return;
+    advancingRef.current = false;
+    const title = questionTitleRef.current;
+    if (!title) return;
+    title.focus({ preventScroll: true });
+    // Al avanzar desde opciones largas, recuperar el inicio sin moverlo en cada tick.
+    const top = title.getBoundingClientRect().top;
+    const header = document.getElementById('mira-header');
+    const inset = header && getComputedStyle(header).position === 'sticky'
+      ? header.getBoundingClientRect().bottom : 0;
+    if (top < inset || top >= window.innerHeight) {
+      title.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    }
+  }, [currentIdx]);
 
   // Results cache for the local review screen
   const [testResults, setTestResults] = useState<{
@@ -337,6 +355,7 @@ export default function MockExam({
     if (currentIdx < questions.length - 1) {
       const elapsed = elapsedForCurrent();
       setResponseTimes(prev => ({ ...prev, [questions[currentIdx].id]: elapsed }));
+      advancingRef.current = true;
       setCurrentIdx(prev => prev + 1);
       setCurrentQuestionStart(Date.now());
     } else {
@@ -648,7 +667,7 @@ export default function MockExam({
 
           {/* Question layout */}
           <div className="p-4 sm:p-6 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-6">
-            <h3 id="mock-question-text" className="text-lg font-bold text-slate-900 leading-snug">
+            <h3 ref={questionTitleRef} tabIndex={-1} id="mock-question-text" className="scroll-mt-28 text-lg font-bold text-slate-900 leading-snug">
               {questions[currentIdx].question}
             </h3>
 
