@@ -915,6 +915,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
             const focoRecuperado = await p.evaluate(() => document.activeElement.id || document.activeElement.tagName);
             console.log(engine.name(), 'recuperación foco', focoRecuperado, await p.getByRole('timer').innerText());
             assert.equal(focoRecuperado, 'mock-question-text');
+            assert.match(await p.getByRole('timer').innerText(), /58:55$/);
             for (const id of ['mock-option-0','mock-option-1','mock-option-2','mock-conf-btn-baja','mock-conf-btn-media','mock-conf-btn-alta']) await tabular(id);
           }
           await tabular('btn-mock-next');

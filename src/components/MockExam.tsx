@@ -204,7 +204,9 @@ export default function MockExam({
   const answerChangesRef = useRef<Record<string, number>>(recuperado?.answerChanges ?? {});
   const resultsSummaryRef = useRef<HTMLDivElement>(null);
   const questionTitleRef = useRef<HTMLHeadingElement>(null);
-  const focusQuestionRef = useRef(false);
+  // Al volver a entrar en la misma pestaña, la pregunta ya está montada
+  // sin pasar por el inicio de examen. No enfocar intentos ya enviados.
+  const focusQuestionRef = useRef(recuperado !== null && !recuperado.submitted);
 
   React.useLayoutEffect(() => {
     if (!focusQuestionRef.current) return;
