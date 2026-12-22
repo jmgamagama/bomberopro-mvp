@@ -29,6 +29,8 @@ function store(): Storage | null {
 // pero la marca guarda también el correo de destino: el enlace de confirmación se abre en una
 // pestaña nueva y ahí solo se acepta la cuenta con ese mismo correo, durante un tiempo limitado.
 const REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
+/** Una pestaña que ya estaba abierta al hacer la solicitud no la retoma: la gestiona quien la pidió. */
+const LOADED_AT = Date.now();
 let requestId: string | null = null;
 let destination = '';
 
@@ -89,7 +91,7 @@ function adoptRequest(email?: string): void {
   if (requestId !== null) return;
   const r = readRequest();
   const age = r ? Date.now() - r.at : NaN;
-  if (!r || !r.email || r.email !== email?.trim().toLowerCase() || !(age >= 0 && age < REQUEST_TTL_MS)) return;
+  if (!r || !r.email || r.email !== email?.trim().toLowerCase() || !(age >= 0 && age < REQUEST_TTL_MS) || r.at > LOADED_AT) return;
   requestId = r.id;
   destination = r.email;
 }

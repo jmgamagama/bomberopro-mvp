@@ -69,6 +69,17 @@ describe('progreso de invitado → cuenta', () => {
     expect(localStorage.getItem(SRS_STORAGE_KEY + ':a')).toBeNull();
   });
 
+  it('una pestaña abierta antes de la solicitud no la retoma', async () => {
+    const real = Date.now();
+    const reloj = vi.spyOn(Date, 'now').mockReturnValue(real - 5000);
+    const abierta = await pestanaNueva();
+    reloj.mockRestore();
+    const origen = await pedirPara('a@example.test');
+    expect(abierta.transferGuestProgressForSession('a', 'a@example.test')).toBe(false);
+    expect(localStorage.getItem(SRS_STORAGE_KEY + ':a')).toBeNull();
+    expect(origen.transferGuestProgressForSession('a', 'a@example.test')).toBe(true);
+  });
+
   it('la solicitud caduca a las 24 h y las marcas antiguas o dañadas no autorizan nada', async () => {
     await pedirPara('a@example.test');
     const real = Date.now();
