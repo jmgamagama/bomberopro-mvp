@@ -47,6 +47,9 @@ jobs:
       - name: Audit unpublished recall cards in public build
         run: npm run auditar:bundle-pendiente
 
+      - name: Auditoría de fichas ejecutable y al día
+        run: npm run auditar:fichas && git diff --exit-code -- docs/AUDITORIA_FICHAS.md
+
       - name: Test
         run: npm run test
 
