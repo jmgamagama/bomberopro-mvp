@@ -1,6 +1,6 @@
 # Paquete · Tema 5 (Reglamento de Régimen Interno del CPEI), arts. 1-48 (completo)
 
-Estado: **LISTO para aprobar**. Va como una fila de `docs/LANZAMIENTO.md`. Fecha: 01/11/2026 (ampliado con los arts. 23-48).
+Estado: **LISTO para aprobar**. Va como una fila de `docs/LANZAMIENTO.md`. Fecha: 01/11/2026 (ampliado con los arts. 23-48); filtro de calidad aplicado el 23/12/2026.
 
 ## Qué cambia en producción
 - Se publican 259 conceptos y 777 preguntas nuevas (259 por nivel). Fuente: BOP de Badajoz n.º 149/2012.
@@ -29,11 +29,16 @@ Estado: **LISTO para aprobar**. Va como una fila de `docs/LANZAMIENTO.md`. Fecha
    - `python3 scripts/aplicar_vinculos.py data/rri-cpei/vinculos-produccion-cap-iii-arts-35-48.json`
 3. Comprobación (lectura). Debe dar exactamente:
    - 777 preguntas `RRI:%` publicadas y 259 conceptos `RRI-%` publicados.
-   - md5 de preguntas `790c335f7b2115dcff79c09e4ca758da` y md5 de conceptos `17ca49c8d765a2efe57e6b79960687d3` (consultas en «Huella»).
+   - md5 de preguntas `cfbb813dac5f04a17b318d8cb8579a1a` y md5 de conceptos `17ca49c8d765a2efe57e6b79960687d3` (consultas en «Huella»).
    - 154 preguntas antiguas con `concept_id like 'RRI-%'` y nivel 2.
    - 7 duplicadas con estado `duplicada`.
 
 ## Comprobado
+- 23/12: filtro de calidad de la ruta (fuente exacta, una sola respuesta válida, opciones creíbles).
+  - 43 preguntas de nivel 1 eran «¿…? Sí / No» con «Sí» correcto: se reformulan como afirmaciones falsas con la respuesta «No, <lo que dice el BOP>». El reparto Sí/No del banco pasa de 171/44 a 141/97, así que la forma ya no delata la respuesta.
+  - En el art. 35, la pregunta de nivel 1 cambia la categoría (muy grave preguntada como grave, grave como leve y leve como grave).
+  - Un distractor de nivel 2 (art. 22.1) se sustituye porque era absoluto.
+  - Validador OK, revisión ciega independiente de las preguntas cambiadas al 100 %. Staging actualizado (`UPDATE` por `hash_dedupe`, 0 filas nuevas): huella de preguntas `cfbb813d…`, igual que la carga en memoria; conceptos sin cambios.
 - 05/11: corrección de la revisión de Codex. Las etiquetas de capítulo pasan a «Caps. IV-VIII» (arts. 23-34) y «Caps. VIII-XI» (arts. 35-48); antes ponían «Cap. IV-VII» y «Cap. III». La pregunta de nivel 3 sobre el Parque Comarcal (art. 25.b) se reescribió porque el Central también podía defenderse; la revisión ciega la da por inequívoca. Huella de preguntas nueva.
 - Staging (`fxhvgvehhekqeqpkxtrm`), 31/10 y 01/11 (arts. 23-34 cargados el 01/11 en 7 tramos, misma huella que la carga entera en memoria):
   - Carga completa de los cinco bloques en estado publicado: 777/777 preguntas y 259 conceptos, sin órdenes repetidos.

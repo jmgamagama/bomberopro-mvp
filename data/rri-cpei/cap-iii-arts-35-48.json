@@ -136,10 +136,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El incumplimiento del deber de fidelidad a la Constitución en el ejercicio de las funciones públicas» entre las faltas muy graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El incumplimiento del deber de fidelidad a la Constitución en el ejercicio de las funciones públicas» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta muy grave",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas muy graves (n.º 1)."
@@ -234,10 +234,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El abandono de Servicio» entre las faltas muy graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El abandono de Servicio» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta muy grave",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas muy graves (n.º 3)."
@@ -332,10 +332,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La publicación o utilización indebida de secretos oficiales, así declarados por Ley o clasificados como tales» entre las faltas muy graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La publicación o utilización indebida de secretos oficiales, así declarados por Ley o clasificados como tales» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta muy grave",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas muy graves (n.º 5)."
@@ -430,10 +430,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La violación de la neutralidad o independencia política, utilizando las facultades atribuidas para influir en procesos electorales de cualquier naturaleza o ámbito» entre las faltas muy graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La violación de la neutralidad o independencia política, utilizando las facultades atribuidas para influir en procesos electorales de cualquier naturaleza o ámbito» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta muy grave",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas muy graves (n.º 7)."
@@ -528,10 +528,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La obstaculización al ejercicio de las libertades publicas y de derechos sindicales» entre las faltas muy graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La obstaculización al ejercicio de las libertades publicas y de derechos sindicales» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta muy grave",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas muy graves (n.º 9)."
@@ -624,10 +624,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La participación en huelgas, a los que la tenga expresamente prohibido por la Ley» entre las faltas muy graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La participación en huelgas, a los que la tenga expresamente prohibido por la Ley» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta muy grave",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas muy graves (n.º 11)."
@@ -720,10 +720,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Los actos limitativos de la libre expresión de pensamiento, ideas y opiniones» entre las faltas muy graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Los actos limitativos de la libre expresión de pensamiento, ideas y opiniones» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta muy grave",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas muy graves (n.º 13)."
@@ -818,10 +818,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La falta de obediencia debida a los superiores jerárquicos y a las autoridades» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La falta de obediencia debida a los superiores jerárquicos y a las autoridades» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 1)."
@@ -914,10 +914,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Las conductas constitutivas de delito doloso relacionadas con el servicio o que causen daño a la Administración o a los ciudadanos» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Las conductas constitutivas de delito doloso relacionadas con el servicio o que causen daño a la Administración o a los ciudadanos» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 3)."
@@ -1010,10 +1010,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La grave desconsideración con los superiores, compañeros y subordinados» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La grave desconsideración con los superiores, compañeros y subordinados» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 5)."
@@ -1108,10 +1108,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Intervenir en los procedimientos administrativos cuando se dé alguna de las causas de abstención legalmente señaladas» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Intervenir en los procedimientos administrativos cuando se dé alguna de las causas de abstención legalmente señaladas» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 7)."
@@ -1208,10 +1208,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La falta de rendimiento que efectúe al normal funcionamiento de los servicios y no constituya falta muy grave» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La falta de rendimiento que efectúe al normal funcionamiento de los servicios y no constituya falta muy grave» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 9)."
@@ -1306,10 +1306,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿es falta grave incumplir los plazos de procedimiento en materia de incompatibilidades sin mantener una situación de incompatibilidad?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿es falta leve incumplir los plazos de procedimiento en materia de incompatibilidades sin mantener una situación de incompatibilidad?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 11)."
@@ -1406,10 +1406,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La tercera falta injustificada de asistencia en un periodo de tres meses, cuando las dos anteriores hubieran sido objeto de sanción por falta leve» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «La tercera falta injustificada de asistencia en un periodo de tres meses, cuando las dos anteriores hubieran sido objeto de sanción por falta leve» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 13)."
@@ -1502,10 +1502,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El atentado grave a la dignidad de los funcionarios, del personal del Consorcio, o de la Administración» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El atentado grave a la dignidad de los funcionarios, del personal del Consorcio, o de la Administración» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 15)."
@@ -1598,10 +1598,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Las acciones u omisiones dirigidas a evadir los sistemas de control de horarios o a impedir que sean detectados los incumplimientos injustificados de la jornada de trabajo» entre las faltas graves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Las acciones u omisiones dirigidas a evadir los sistemas de control de horarios o a impedir que sean detectados los incumplimientos injustificados de la jornada de trabajo» entre las faltas leves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta grave",
+      "Sí, es falta leve"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas graves (n.º 17)."
@@ -1698,10 +1698,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El ligero retraso, negligencia o descuido en el cumplimiento de sus funciones» entre las faltas leves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El ligero retraso, negligencia o descuido en el cumplimiento de sus funciones» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta leve",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas leves (n.º 1)."
@@ -1796,10 +1796,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Las faltas no repetidas de asistencia sin causa de justificada» entre las faltas leves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «Las faltas no repetidas de asistencia sin causa de justificada» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta leve",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas leves (n.º 3)."
@@ -1894,10 +1894,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El incumplimiento del documento “cambio de turno”» entre las faltas leves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El incumplimiento del documento “cambio de turno”» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta leve",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas leves (n.º 5)."
@@ -1992,10 +1992,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El descuido en la conservación de los locales, el material y los documentos del servicio siempre que no se causen graves perjuicios» entre las faltas leves?",
+     "enunciado": "Según el art. 35 del Reglamento de Régimen Interno del CPEI, ¿figura «El descuido en la conservación de los locales, el material y los documentos del servicio siempre que no se causen graves perjuicios» entre las faltas graves?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es falta leve",
+      "Sí, es falta grave"
      ],
      "correcta": 0,
      "explicacion": "Art. 35: figura entre las faltas leves (n.º 7)."
@@ -2392,10 +2392,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 37.2 del Reglamento de Régimen Interno del CPEI, ¿corresponde la Medalla de servicios Distinguidos a quien resulte muerto o herido en acto de servicio?",
+     "enunciado": "Según el art. 37.2 del Reglamento de Régimen Interno del CPEI, ¿corresponde la Medalla de servicio a quien resulte muerto o herido en acto de servicio?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, le corresponde la Medalla de servicios Distinguidos",
+      "Sí, por el supuesto a)"
      ],
      "correcta": 0,
      "explicacion": "Art. 37.2: «Medalla de servicios Distinguidos: Supuesto a)», es decir, muertos o heridos en acto de servicio o como consecuencia de este."
@@ -2695,10 +2695,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 37.4 del Reglamento de Régimen Interno del CPEI, ¿concede la medalla de servicios distinguidos el Consejo de Administración?",
+     "enunciado": "Según el art. 37.4 del Reglamento de Régimen Interno del CPEI, ¿concede la medalla de servicios distinguidos el Presidente del Consorcio?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, la concede el Consejo de Administración",
+      "Sí, a propuesta del Gerente"
      ],
      "correcta": 0,
      "explicacion": "Art. 37.4: «será concedida por resolución del Consejo de Administración, con la instrucción del correspondiente expediente, a propuesta del Gerente»."
@@ -3198,10 +3198,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 42 del Reglamento de Régimen Interno del CPEI, ¿se crea un Departamento de Asuntos Generales para el control y gestión del Servicio?",
+     "enunciado": "Según el art. 42 del Reglamento de Régimen Interno del CPEI, ¿se crea un Departamento de Asuntos Generales para impartir la formación del personal?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es para el control y gestión del Servicio",
+      "Sí, junto al de Formación"
      ],
      "correcta": 0,
      "explicacion": "Art. 42: «se creará un Departamento de Asuntos Generales a los efectos de control y gestión del Servicio»."
@@ -3749,10 +3749,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 47.4 del Reglamento de Régimen Interno del CPEI, ¿debe informarse por escrito al personal del uso de los EPIs?",
+     "enunciado": "Según el art. 47.4 del Reglamento de Régimen Interno del CPEI, ¿basta con informar verbalmente al personal del uso de los EPIs?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, debe informarse por escrito",
+      "Sí, en la formación inicial"
      ],
      "correcta": 0,
      "explicacion": "Art. 47.4: «Se les informará detalladamente, por escrito, del uso de esos equipos»."

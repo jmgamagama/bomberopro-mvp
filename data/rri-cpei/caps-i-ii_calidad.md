@@ -55,3 +55,8 @@ Fecha: 31/10/2026. Autor: Claude (redacción propia). Estado: en borrador hasta 
 - `node supabase/tests/vinculos_rri_cpei.pglite.mjs` (nueva, en CI): 3/3. Carga en el tema 5 por número, cita el
   BOP y no el BOE, formato compacto idéntico, vínculos con registro.
 - `carga_conceptos`, `vinculos` y `carga_compacta` siguen pasando; el SQL de la Constitución no cambia (md5 igual).
+
+## Filtro de calidad (23/12/2026)
+- 2 preguntas de nivel 1 «¿…? Sí / No» que tenían «Sí» como correcta pasan a afirmación falsa con respuesta «No, <lo que dice el BOP>».
+- Ids: RRI-a1-3-principios N1, RRI-a9-traslado N1.
+- Validador OK. Revisión ciega independiente de las preguntas cambiadas: 100 % de coincidencia con la clave. Staging actualizado; huella de preguntas del tema 5 completo `cfbb813dac5f04a17b318d8cb8579a1a`.

@@ -46,3 +46,8 @@ comillas de las explicaciones se comprobaron por script contra el texto del BOP:
 ## Corrección tras la revisión de Codex (05/11/2026)
 - Art. 25, nivel 3 (Parque Comarcal): con el enunciado anterior («apoya a otros parques») también podía defenderse el Central, que acude en sucesos de extrema gravedad (25.a). Ahora pregunta por el apoyo a los parques locales, como dice el 25.b. Nueva revisión ciega: inequívoca.
 - La etiqueta de capítulo pasa a «Caps. IV-VIII»: el art. 34 está en el cap. VIII.
+
+## Filtro de calidad (23/12/2026)
+- 14 preguntas de nivel 1 «¿…? Sí / No» que tenían «Sí» como correcta pasan a afirmación falsa con respuesta «No, <lo que dice el BOP>».
+- Ids: RRI-a23-3-entrega N1, RRI-a25-central N1, RRI-a25-centrales N1, RRI-a25-clasificacion N1, RRI-a25-comarcales N1, RRI-a25-locales N1, RRI-a27-horario N1, RRI-a29-cuadrantes N1, RRI-a29-vacaciones N1, RRI-a31-1-reconocimiento N1, RRI-a32-informe N1, RRI-a32-interlocutor N1, RRI-a32-regreso N1, RRI-a32-transmisiones N1.
+- Validador OK. Revisión ciega independiente de las preguntas cambiadas: 100 % de coincidencia con la clave. Staging actualizado; huella de preguntas del tema 5 completo `cfbb813dac5f04a17b318d8cb8579a1a`.

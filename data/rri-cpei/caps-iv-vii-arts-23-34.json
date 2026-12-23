@@ -183,10 +183,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 23.3 del Reglamento de Régimen Interno del CPEI, ¿se entregan las prendas del uniforme de trabajo en dos periodos anuales?",
+     "enunciado": "Según el art. 23.3 del Reglamento de Régimen Interno del CPEI, ¿se entregan las prendas del uniforme de trabajo en un único periodo anual?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, en dos periodos anuales, abril y octubre",
+      "Sí, cada mes de enero"
      ],
      "correcta": 0,
      "explicacion": "Art. 23.3: «se entregará en dos periodos anuales, abril y octubre»."
@@ -635,10 +635,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es el «Parque Comarcal» una de las categorías de parque?",
+     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es el «Parque Regional» una de las categorías de parque?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, las categorías son Central, Comarcal y Local",
+      "Sí, junto a Central, Comarcal y Local"
      ],
      "correcta": 0,
      "explicacion": "Art. 25: se clasifican en Parque Central, Parque Comarcal y Parque Local."
@@ -685,10 +685,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿tiene el Parque Central un índice de riesgo alto?",
+     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿tiene el Parque Central un índice de riesgo medio?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, lo tiene alto",
+      "Sí, como los parques comarcales"
      ],
      "correcta": 0,
      "explicacion": "Art. 25.a): «Este parque tiene un índice de riesgo alto»."
@@ -836,10 +836,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es Don Benito-Villanueva de la Serena un Parque Central?",
+     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es Don Benito-Villanueva de la Serena un Parque Comarcal?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es un Parque Central",
+      "Sí, junto a Zafra y Llerena"
      ],
      "correcta": 0,
      "explicacion": "Art. 25: «Tendrán la categoría de Parque Central, los parques de Bomberos de Mérida y Don Benito-Villanueva de la Serena»."
@@ -887,10 +887,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es Llerena un Parque Comarcal?",
+     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es Llerena un Parque Local?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es un Parque Comarcal",
+      "Sí, dependiente del sector de Zafra"
      ],
      "correcta": 0,
      "explicacion": "Art. 25: Llerena figura entre los Parques Comarcales."
@@ -937,10 +937,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es Fregenal de la Sierra un Parque Local?",
+     "enunciado": "Según el art. 25 del Reglamento de Régimen Interno del CPEI, ¿es Fregenal de la Sierra un Parque Comarcal?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, es un Parque Local",
+      "Sí, con cobertura de su comarca"
      ],
      "correcta": 0,
      "explicacion": "Art. 25: «Tendrán la categoría de Parque Local los parques de Bomberos de Azuaga, Fregenal de la Sierra y Hornachos»."
@@ -1287,10 +1287,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 27 del Reglamento de Régimen Interno del CPEI, ¿se revisa trimestralmente el horario general de actividades de la guardia?",
+     "enunciado": "Según el art. 27 del Reglamento de Régimen Interno del CPEI, ¿revisa la Dirección anualmente el horario general de actividades de la guardia?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, lo revisa trimestralmente",
+      "Sí, al inicio de cada año"
      ],
      "correcta": 0,
      "explicacion": "Art. 27: el horario general de actividades «será revisado trimestralmente por la Dirección del Consorcio»."
@@ -1687,10 +1687,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 29 del Reglamento de Régimen Interno del CPEI, ¿confecciona el Jefe de Parque los cuadrantes mensuales de servicio?",
+     "enunciado": "Según el art. 29 del Reglamento de Régimen Interno del CPEI, ¿confecciona el Cabo Jefe de Turno los cuadrantes mensuales de servicio?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, los confecciona el Jefe de Parque",
+      "Sí, cada mes"
      ],
      "correcta": 0,
      "explicacion": "Art. 29: «El Jefe de Parque deberá confeccionar los cuadrantes mensuales de servicio para el personal del parque»."
@@ -2038,10 +2038,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 29 del Reglamento de Régimen Interno del CPEI, ¿se procura agrupar las vacaciones por quincenas completas?",
+     "enunciado": "Según el art. 29 del Reglamento de Régimen Interno del CPEI, ¿se procura agrupar las vacaciones por semanas completas?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, por quincenas completas",
+      "Sí, de lunes a domingo"
      ],
      "correcta": 0,
      "explicacion": "Art. 29: «se disfrutarán siempre tratando de agruparlas por quincenas completas»."
@@ -2189,10 +2189,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 31.1 del Reglamento de Régimen Interno del CPEI, ¿es obligatorio el reconocimiento médico anual?",
+     "enunciado": "Según el art. 31.1 del Reglamento de Régimen Interno del CPEI, ¿es obligatorio un reconocimiento médico semestral?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, el reconocimiento obligatorio es anual",
+      "Sí, cada seis meses"
      ],
      "correcta": 0,
      "explicacion": "Art. 31.1: «Dicho reconocimiento médico anual tendrá carácter obligatorio»."
@@ -2490,10 +2490,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿se regresa del servicio con las señales de emergencia sin sonido, salvo orden expresa?",
+     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿se regresa del servicio con las señales luminosas y acústicas en funcionamiento?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, con las señales de emergencia sin sonido, salvo orden expresa",
+      "Sí, para regresar cuanto antes"
      ],
      "correcta": 0,
      "explicacion": "Art. 32: «Al regreso del servicio se circulará con las señales de emergencia sin sonido, salvo orden expresa del responsable de guardia»."
@@ -2692,10 +2692,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿se avisa al personal de guardia preferentemente vía emisora?",
+     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿se avisa al personal de guardia preferentemente por teléfono móvil?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, preferentemente vía emisora",
+      "Sí, por llamada o mensaje"
      ],
      "correcta": 0,
      "explicacion": "Art. 32: «El aviso al personal de guardia se hará preferentemente vía emisora siguiendo el Protocolo de Transmisiones del Consorcio»."
@@ -2742,10 +2742,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿es el mando superior operativo el único interlocutor válido para comunicar novedades al CECOB?",
+     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿es el conductor del primer vehículo el único interlocutor válido para comunicar novedades al CECOB?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, lo es el mando superior operativo",
+      "Sí, por ir al frente de la dotación"
      ],
      "correcta": 0,
      "explicacion": "Art. 32: «sea el único interlocutor válido para comunicar las novedades a la CECOB»."
@@ -2943,10 +2943,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿se redacta el Informe de Actuación una vez el personal está aseado y en condiciones de actuación?",
+     "enunciado": "Según el art. 32 del Reglamento de Régimen Interno del CPEI, ¿se redacta el Informe de Actuación en el lugar del siniestro, antes de regresar al parque?",
      "opciones": [
-      "Sí",
-      "No"
+      "No, se redacta en el parque, una vez el personal está aseado",
+      "Sí, con los datos tomados allí"
      ],
      "correcta": 0,
      "explicacion": "Art. 32: «Una vez el personal aseado y en condiciones de actuación, se redactará el correspondiente Informe de Actuación»."

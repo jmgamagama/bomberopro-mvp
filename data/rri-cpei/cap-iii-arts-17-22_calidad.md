@@ -45,3 +45,8 @@ Además, todas las citas entre comillas de las explicaciones se comprobaron por 
 
 ## Pruebas
 - `vinculos_rri_cpei.pglite.mjs` carga ahora los tres bloques: 3/3 (incluye que el orden no se repita).
+
+## Filtro de calidad (23/12/2026)
+- 2 preguntas de nivel 1 «¿…? Sí / No» que tenían «Sí» como correcta pasan a afirmación falsa con respuesta «No, <lo que dice el BOP>», y 1 distractor(es) absoluto(s) de nivel 2 o 3 sustituido(s).
+- Ids: RRI-a17-4-formato N1, RRI-a17-8-circulares-formato N1, RRI-a22-1-novedades N2.
+- Validador OK. Revisión ciega independiente de las preguntas cambiadas: 100 % de coincidencia con la clave. Staging actualizado; huella de preguntas del tema 5 completo `cfbb813dac5f04a17b318d8cb8579a1a`.

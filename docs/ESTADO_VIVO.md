@@ -9,6 +9,7 @@
 - Staging igualado a producción en el motor: 56, 59 (sobre la 61) y 37 aplicadas; huellas idénticas de `_concept_session`, `get_topic_study_questions`, `get_topic_questions_v2`, `_record_attempt_v2_unfiltered`. Las demás diferencias son solo comentarios.
 - #342 (migración 64): «sí» de JM condicionado a re-ensayarla en staging sobre la base igualada; el ensayo espera a que JM acepte el aviso de Supabase.
 - Migración 65 (PR `claude/simulacro-fallos-a-repaso`): los fallos del simulacro programan repaso. Aplicada y ensayada en staging; producción espera «sí».
+- Temas 5 (RRI CPEI) y 30 (INUNCAEX, TRANSCAEX, RADIOCAEX, PLASISMEX): filtro de calidad aplicado. 406 preguntas de nivel 1 «Sí/No» (casi siempre «Sí») reescritas y 4 distractores absolutos cambiados; revisión ciega 410/410. Staging actualizado, huellas iguales a la carga local. Producción sin tocar: paquete en `docs/lanzamiento/tema5-rri-arts-1-16.md` (T5) y en la carpeta privada del proyecto (T30, fuera del repo). Espera «sí» de JM.
 
 ## Decisión de producto (JM, 04/11) — ÚNICAMENTE CPEI Badajoz
 - **Contenido equilibrado para beta:** los 40 temas conservan esquema oficial, cobertura por epígrafe visible y acceso solo a desarrollo, conceptos, preguntas y fichas editorialmente validados. «Parcial» nunca equivale a «completo».
