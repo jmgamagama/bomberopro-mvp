@@ -464,6 +464,601 @@ async function varianteStorage(browser) {
   }
 }
 
+// #339. La segunda pestaña comparte el almacenamiento, nunca el consentimiento.
+async function traspasoInvitado(browser, caso) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route =>
+      new URL(route.request().url()).origin === new URL(BASE).origin
+        ? route.continue() : route.abort());
+    const auth = installAuthRoutes(ctx, { hangEmails: [] });
+    await auth.ready;
+    const origen = await ctx.newPage();
+    const otra = await ctx.newPage();
+    await Promise.all([prepararPagina(origen), prepararPagina(otra)]);
+    await origen.addInitScript(() => {
+      localStorage.setItem('mira_demo_attempts_v2', '[{"id":339}]');
+    });
+    await abrirLogin(origen);
+    await abrirLogin(otra);
+    const pedir = origen.locator('#btn-login-pasar-progreso');
+    const aviso = origen.locator('#login-progreso-se-pasa');
+    if (caso === 'cuota') {
+      await origen.evaluate(id => {
+        const set = Storage.prototype.setItem;
+        window.restaurarEscritura = () => { Storage.prototype.setItem = set; };
+        let primera = true;
+        Storage.prototype.setItem = function (key, value) {
+          if (key === 'bomberopro:guest-signup-intent:v1' && primera) {
+            primera = false;
+            throw new DOMException('lleno', 'QuotaExceededError');
+          }
+          if (key === 'mira_attempts_v1:' + id) throw new DOMException('lleno', 'QuotaExceededError');
+          return set.call(this, key, value);
+        };
+      }, B.id);
+      await pedir.click();
+      await origen.getByText(/No se pudo solicitar la copia/).waitFor();
+      check('cuota: no promete una copia sin solicitud', !(await aviso.isVisible()));
+    }
+    await pedir.click();
+    await aviso.waitFor();
+    await otra.locator('#btn-login-pasar-progreso').waitFor();
+    const correo = origen.getByLabel(/correo electrónico/i);
+    if (caso === 'revocar') {
+      await correo.fill(B.email);
+      await otra.locator('#btn-login-seguir-invitado').click();
+      await pedir.waitFor();
+      check('revocar: conserva el formulario original', await correo.inputValue() === B.email);
+    } else if (caso !== 'cuota') {
+      // Una dirección ajena al mapa de usuarios sintéticos fuerza un 400.
+      const fallo = origen.waitForResponse(r => r.url().startsWith(AUTH + '/auth/v1/token') &&
+        r.request().method() === 'POST' && r.status() === 400);
+      await enviarLogin(origen, 'fallo@example.test');
+      await fallo;
+      await origen.getByRole('alert').first().waitFor();
+      await aviso.waitFor();
+      await correo.fill(B.email);
+      await pedir.waitFor();
+      if (caso === 'renovar') {
+        await pedir.click();
+        await aviso.waitFor();
+      }
+    }
+    await enviarLogin(origen, B.email);
+    await correo.waitFor({ state: 'detached' });
+    if (caso === 'cuota') {
+      const error = origen.getByText(/No se pudo completar la copia/);
+      await error.waitFor();
+      await origen.getByRole('alert').filter({ has: error }).getByRole('button', { name: 'Entendido' }).click();
+      await error.waitFor({ state: 'detached' });
+      check('cuota: avisa tras entrar y permite cerrar el aviso', !(await error.isVisible()));
+    }
+    const sesion = await sesionPersistida(origen);
+    check(caso + ': acceso efectivo con B', sesion.id === B.id);
+    const estado = await otra.evaluate(id => ({
+      original: localStorage.getItem('mira_demo_attempts_v2'),
+      copia: localStorage.getItem('mira_attempts_v1:' + id),
+      marca: localStorage.getItem('bomberopro:guest-migrated-to:v1:' + id),
+    }), B.id);
+    check(caso + ': conserva original', estado.original === '[{"id":339}]');
+    check(caso + ': copia solo con autorización renovada', caso === 'renovar'
+      ? estado.copia === estado.original && !!estado.marca
+      : !JSON.parse(estado.copia || '[]').some(x => x.id === 339) && estado.marca === null);
+    if (caso === 'cuota') {
+      // Repetir las instrucciones del aviso sin volver a sembrar el progreso.
+      await origen.evaluate(() => window.restaurarEscritura());
+      await origen.getByRole('button', { name: 'Salir (cerrar sesión)' }).click();
+      await pedir.waitFor();
+      check('reintento: sesión anterior cerrada', (await sesionPersistida(origen)).id === null);
+      await correo.fill(B.email);
+      await pedir.click();
+      await aviso.waitFor();
+      await enviarLogin(origen, B.email);
+      await correo.waitFor({ state: 'detached' });
+      check('reintento: entra de nuevo en B', (await sesionPersistida(origen)).id === B.id);
+      // Página limpia, sin addInitScript ni simulación de cuota.
+      const nueva = await ctx.newPage();
+      await nueva.goto(BASE + '/');
+      await nueva.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
+      const guardado = await nueva.evaluate(({ a, b }) => ({
+        original: localStorage.getItem('mira_demo_attempts_v2'),
+        copia: localStorage.getItem('mira_attempts_v1:' + b),
+        ajena: localStorage.getItem('mira_attempts_v1:' + a),
+        solicitud: localStorage.getItem('bomberopro:guest-signup-intent:v1'),
+        marca: localStorage.getItem('bomberopro:guest-migrated-to:v1:' + b),
+      }), { a: A.id, b: B.id });
+      check('reintento: una sola respuesta en B y original intacto',
+        guardado.original === estado.original && guardado.copia === estado.original);
+      check('reintento: sin copia en A y petición consumida',
+        guardado.ajena === null && guardado.solicitud === null && !!guardado.marca);
+    }
+  } finally {
+    await ctx.close();
+  }
+}
+
+// #339. Generar la posición desde la interfaz, sin inyectar fichas ni notas.
+async function retomarComoAlumno(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route =>
+      new URL(route.request().url()).origin === new URL(BASE).origin
+        ? route.continue() : route.abort());
+    await installAuthRoutes(ctx, { hangEmails: [] }).ready;
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    await page.goto(BASE + '/');
+    const abrir = async p => {
+      await p.locator('#mobile-tab-mas').click();
+      await p.locator('#mas-sesion_diaria').click();
+      // El contador también se muestra a cero mientras se carga el mazo.
+      await p.locator('#btn-start-daily-session:enabled').waitFor();
+    };
+    const responder = async (p, nota) => {
+      await p.locator('#btn-reveal-recall').click();
+      await p.locator('#btn-grade-' + nota).click();
+    };
+    await page.locator('#btn-exit-demo').waitFor();
+    await abrir(page);
+    await page.locator('#btn-start-daily-session').click();
+    const pregunta = p => p.locator('#daily-session-root h2').innerText();
+    const dudosa = await pregunta(page);
+    const atrasada = await ctx.newPage();
+    await atrasada.goto(BASE + '/');
+    await abrir(atrasada);
+    await atrasada.locator('#btn-start-daily-session').click();
+    await atrasada.locator('#btn-reveal-recall').click();
+    await responder(page, 1);
+    await page.locator('#btn-reveal-recall').waitFor();
+    const siguiente = await page.locator('#daily-session-root h2').innerText();
+    const posicion = await page.evaluate(() => localStorage.getItem('dailyRecallPending_v1:demo'));
+    const progreso = () => page.evaluate(() => JSON.stringify(
+      ['dailyRecallPending_v1', 'mira_recall_srs_v1', 'mira_recall_registro_v1']
+        .map(key => localStorage.getItem(key + ':demo'))));
+    const guardado = await progreso();
+    await atrasada.locator('#btn-grade-2').click();
+    await atrasada.getByText(/El progreso ha cambiado/).waitFor();
+    check('tanda: la pestaña atrasada no duplica la nota ni pisa la posición',
+      guardado === await progreso() && !(await atrasada.locator('#btn-grade-2').count()));
+    await atrasada.getByRole('button', { name: 'Volver a Inicio', exact: true }).click();
+    await abrir(atrasada);
+    await atrasada.locator('#btn-start-daily-session').click();
+    check('tanda: al volver a abrir recupera la siguiente ficha de la pestaña activa',
+      await pregunta(atrasada) === siguiente);
+    await atrasada.close();
+    const { total } = JSON.parse(posicion);
+    if (!Number.isInteger(total) || total < 2 || total > 100) throw Error('Tamaño inesperado de tanda');
+    await page.locator('#btn-exit-demo').click();
+    await page.locator('#btn-login-pasar-progreso').click();
+    await enviarLogin(page, B.email);
+    await page.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
+    const alumno = await ctx.newPage();
+    await alumno.goto(BASE + '/');
+    await abrir(alumno);
+    const iniciar = alumno.locator('#btn-start-daily-session');
+    check('tanda: ofrece retomar en B', (await iniciar.innerText()).includes('Retomar'));
+    await iniciar.click();
+    await alumno.locator('#btn-reveal-recall').waitFor();
+    check('tanda: misma segunda ficha', siguiente === await alumno.locator('#daily-session-root h2').innerText());
+    for (let i = 1; i < total; i++) await responder(alumno, 2);
+    const resumen = await alumno.locator('#daily-session-grades').innerText();
+    check('tanda: conserva la dudosa inicial y suma las demás una vez',
+      resumen.trim() === 'La sabías: ' + (total - 1) + ' · Dudosas: 1 · No la sabías: 0', String(total));
+    await alumno.reload();
+    await alumno.getByRole('button', { name: 'Salir (cerrar sesión)' }).waitFor();
+    const pendientes = await alumno.evaluate(ids => ids.map(id =>
+      localStorage.getItem('dailyRecallPending_v1:' + id)), ['demo', A.id, B.id]);
+    check('tanda: cierre persistente en B, A aislada e invitado intacto',
+      pendientes[0] === posicion && pendientes[1] === null && pendientes[2] === null);
+
+    // Avanzar el calendario del navegador, sin modificar la cola ni sembrar notas.
+    // Identificar la ficha por su clave en el historial y por su enunciado en pantalla.
+    await page.close();
+    const historial = id => alumno.evaluate(owner => {
+      const { d } = JSON.parse(localStorage.getItem('mira_recall_srs_v1:' + owner));
+      return Object.entries(d).flatMap(([deck, cards]) =>
+        Object.entries(cards).map(([card, v]) => ({
+          key: JSON.stringify([deck, card]), interval: v[0], due: v[2], grade: v[6], day: v[7],
+        })));
+    }, id);
+    const [primera] = await historial('demo');
+    const inicio = await historial(B.id);
+    check('repaso: la dudosa vence al día siguiente en B', inicio.length === total &&
+      inicio.some(c => c.key === primera.key && c.grade === 1 && c.due === primera.day + 1));
+    const avanzar = async dias => {
+      const fecha = await alumno.evaluate(day => {
+        const d = new Date(day * 86400000);
+        return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12).getTime();
+      }, primera.day + dias);
+      await alumno.clock.setFixedTime(new Date(fecha));
+      await abrir(alumno);
+      await iniciar.click();
+    };
+    await avanzar(1);
+    let veces = 0;
+    for (let i = 0; i < total; i++) {
+      await alumno.locator('#btn-reveal-recall').waitFor();
+      const repetir = await pregunta(alumno) === dudosa;
+      if (repetir) veces++;
+      await responder(alumno, repetir ? 1 : 2);
+    }
+    await alumno.locator('#daily-session-grades').waitFor();
+    const segundo = await historial(B.id);
+    check('repaso: D+1 recupera las mismas fichas y la dudosa una vez', veces === 1 &&
+      segundo.length === total && segundo.every(c => c.day === primera.day + 1 && inicio.some(x => x.key === c.key)));
+    check('repaso: dos dudas vencen en D+3 y dos aciertos en D+4',
+      segundo.every(c => c.key === primera.key
+        ? c.grade === 1 && c.interval === 2 && c.due === primera.day + 3
+        : c.grade === 2 && c.interval === 3 && c.due === primera.day + 4));
+    await avanzar(3);
+    await alumno.locator('#btn-reveal-recall').waitFor();
+    check('repaso: D+3 muestra primero la dudosa antes de introducir nuevas', await pregunta(alumno) === dudosa);
+    await responder(alumno, 2);
+    await alumno.locator('#btn-reveal-recall').waitFor();
+    const resuelta = (await historial(B.id)).find(c => c.key === primera.key);
+    check('repaso: acierto diferido alarga el intervalo solo en B', resuelta?.grade === 2 &&
+      resuelta.day === primera.day + 3 && resuelta.interval > 2 &&
+      JSON.stringify(await historial('demo')) === JSON.stringify([primera]));
+  } finally {
+    await ctx.close();
+  }
+}
+
+// #339. Del simulacro de muestra al repaso de un fallo, sin datos de cuenta.
+async function bienvenidaSinTema(browser, width) {
+  const ctx = await browser.newContext({
+    ...opts, viewport: { width, height: 800 }, isMobile: width === 360, hasTouch: width === 360,
+  });
+  try {
+    let denied = 0;
+    await ctx.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin === new URL(BASE).origin) return route.continue();
+      if (url.origin !== AUTH) return route.abort();
+      if (url.pathname === '/rest/v1/concepts') {
+        denied++;
+        return route.fulfill({ status: 403, json: { message: 'fictional permission denied', code: '42501' } });
+      }
+      if (url.pathname === '/rest/v1/rpc/get_recall_deck_cards') {
+        return route.fulfill({ status: 403, json: { message: 'not_authenticated', code: '42501' } });
+      }
+      return route.fulfill({ json: [] });
+    });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', err => errors.push(err.message));
+    const label = 'bienvenida ' + width + ' px · ';
+    await p.goto(BASE + '/');
+    const intro = p.locator('#onboarding-valor[aria-busy="false"]');
+    await intro.waitFor();
+    check(label + 'titular neutro con catálogo denegado', denied > 0 && (await intro.innerText()).includes('Fichas por temas'));
+    await p.locator('#onboarding-opcion-tema38').click();
+    await p.locator('#btn-onboarding-empezar').click();
+    await p.getByText(/El tema 38 no tiene fichas disponibles/).waitFor();
+    check(label + 'avisa antes de estudiar otro tema',
+      await p.locator('#daily-session-preferred option[value="tema38"]').isDisabled() &&
+      !(await p.locator('#btn-reveal-recall').count()));
+    await p.locator('#daily-session-preferred').selectOption('tema39');
+    await p.locator('#btn-start-daily-session').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    check(label + 'preferencia guardada y fuente visible al comenzar',
+      await p.evaluate(() => localStorage.getItem('mira_tema_preferido_v1:demo') === 'tema39') &&
+      await p.locator('#daily-session-root p').filter({ hasText: /Fuente:\s*\S/ }).first().isVisible());
+    await p.locator('#btn-reveal-recall').click();
+    await p.locator('#btn-grade-2').click();
+    await p.getByText(/Recuerdo · 2 \/ /).waitFor();
+    check(label + 'segunda ficha sin errores ni desbordamiento', !errors.length &&
+      await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function posicionInterrumpida(browser, primera = false) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route => new URL(route.request().url()).origin === new URL(BASE).origin
+      ? route.continue() : route.abort());
+    const p = await ctx.newPage();
+    const inicio = Date.UTC(2026, 11, 20, 12);
+    const tiempo = ms => p.clock.setFixedTime(new Date(inicio + ms));
+    await tiempo(0);
+    await p.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    const abrir = async () => {
+      await p.locator('#mobile-tab-mas').click();
+      await p.locator('#mas-sesion_diaria').click();
+      const boton = p.locator('#btn-start-daily-session:enabled');
+      await boton.waitFor();
+      return boton;
+    };
+    const responder = async nota => {
+      await p.locator('#btn-reveal-recall').click();
+      await p.locator('#btn-grade-' + nota).click();
+      await p.locator('#btn-reveal-recall').waitFor();
+    };
+    await p.goto(BASE + '/');
+    await (await abrir()).click();
+    if (!primera) await responder(1);
+    await p.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      window.restaurarPosicion = () => { Storage.prototype.setItem = original; };
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'dailyRecallPending_v1:demo') throw new DOMException('QA', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    });
+    await responder(2);
+    await p.getByRole('button', { name: 'Reintentar guardar la posición' }).waitFor();
+    const pregunta = () => p.locator('#daily-session-root h2').innerText();
+    const siguiente = await pregunta();
+    const historial = () => p.evaluate(() => localStorage.getItem('mira_recall_registro_v1:demo'));
+    const notas = await historial();
+    if (primera) {
+      await p.evaluate(() => new Promise(ready => {
+        window.restaurarPosicion();
+        navigator.locks.request('mira:daily-recall', () => new Promise(resolve => {
+          window.liberarPosicion = resolve;
+          ready();
+        }));
+      }));
+      const sesion = p.locator('#daily-session-root');
+      const salir = sesion.getByRole('button', { name: 'Salir', exact: true });
+      await salir.dblclick();
+      check('posición: el segundo toque en Salir no cancela la espera',
+        await salir.isDisabled() && await sesion.getByRole('status').isVisible());
+      await p.evaluate(() => window.liberarPosicion());
+      await sesion.waitFor({ state: 'detached' });
+    }
+    await p.reload();
+    const boton = await abrir();
+    check(primera ? 'posición: Salir recupera la primera posición pendiente y permite retomar' : 'posición: tras dos notas y fallo persistente ofrece retomar sin reintento manual',
+      (await boton.innerText()).includes('Retomar') && JSON.parse(notas).e.length === (primera ? 1 : 2));
+    await boton.click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    check(primera ? 'posición: abre la segunda ficha sin duplicar la nota' : 'posición: abre la tercera ficha sin reescribir el historial',
+      siguiente === await pregunta() && notas === await historial());
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function ritmoVisible(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route => new URL(route.request().url()).origin === new URL(BASE).origin
+      ? route.continue() : route.abort());
+    const p = await ctx.newPage();
+    const inicio = Date.UTC(2026, 11, 20, 12);
+    const tiempo = ms => p.clock.setFixedTime(new Date(inicio + ms));
+    await tiempo(0);
+    await p.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    const visibilidad = state => p.evaluate(value => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+    await p.goto(BASE + '/');
+    await p.locator('#mobile-tab-mas').click();
+    await p.locator('#mas-sesion_diaria').click();
+    await p.locator('#btn-start-daily-session:enabled').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    await tiempo(2000);
+    await p.locator('#btn-reveal-recall').click();
+    await visibilidad('hidden');
+    await tiempo(62000);
+    await visibilidad('visible');
+    await tiempo(64000);
+    await p.locator('#btn-grade-1').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    await tiempo(71000);
+    await p.locator('#btn-reveal-recall').click();
+    await p.locator('#btn-grade-2').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    await p.reload();
+    const medidas = await p.evaluate(() =>
+      JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo')).e.map(entry => entry[6]));
+    check('ritmo: pausa simulada de 60 s excluida y segunda ficha independiente tras recarga',
+      JSON.stringify(medidas) === '[4000,7000]', JSON.stringify(medidas));
+
+    // Terminar la tanda reanudada con un fallo selectivo al borrar la posición.
+    await p.locator('#mobile-tab-mas').click();
+    await p.locator('#mas-sesion_diaria').click();
+    const retomar = p.locator('#btn-start-daily-session:enabled');
+    await retomar.waitFor();
+    check('cierre: recupera la tanda tras las dos notas', (await retomar.innerText()).includes('Retomar'));
+    await retomar.click();
+    const total = await p.evaluate(() => {
+      const key = 'dailyRecallPending_v1:demo';
+      const original = Storage.prototype.removeItem;
+      Storage.prototype.removeItem = function (k) {
+        if (k === key) throw new DOMException('QA', 'SecurityError');
+        return original.call(this, k);
+      };
+      window.restaurarBorrado = () => { Storage.prototype.removeItem = original; };
+      return JSON.parse(localStorage.getItem(key)).total;
+    });
+    if (!Number.isInteger(total) || total < 3 || total > 90) throw Error('Tamaño de tanda inesperado');
+    for (let i = 2; i < total; i++) {
+      await p.locator('#btn-reveal-recall').click();
+      await p.locator('#btn-grade-2').click();
+    }
+    const aviso = p.getByRole('alert').filter({ hasText: 'última ficha' });
+    await aviso.waitFor();
+    const registro = () => p.evaluate(() => localStorage.getItem('mira_recall_registro_v1:demo'));
+    const notas = await registro();
+    check('cierre: avisa con todas las notas guardadas y una posición pendiente',
+      JSON.parse(notas).e.length === total && await p.evaluate(() =>
+        JSON.parse(localStorage.getItem('dailyRecallPending_v1:demo')).keys.length === 1));
+    // Antes del reintento, otra apertura debe ignorar el punto de reanudación obsoleto.
+    const nueva = await ctx.newPage();
+    await nueva.clock.setFixedTime(new Date(inicio + 71000));
+    await nueva.goto(BASE + '/');
+    await nueva.locator('#mobile-tab-mas').click();
+    await nueva.locator('#mas-sesion_diaria').click();
+    const inicioNuevo = nueva.locator('#btn-start-daily-session:enabled');
+    await inicioNuevo.waitFor();
+    check('cierre: otra pestaña ofrece empezar en vez de retomar la última ficha ya valorada',
+      (await inicioNuevo.innerText()).includes('Empezar') && notas === await registro());
+    await nueva.close();
+    await p.evaluate(() => window.restaurarBorrado());
+    await p.getByRole('button', { name: 'Reintentar cierre' }).click();
+    await aviso.waitFor({ state: 'detached' });
+    await p.reload();
+    check('cierre: tras reintento y recarga no queda posición ni se repite la nota',
+      notas === await registro() && await p.evaluate(() => localStorage.getItem('dailyRecallPending_v1:demo') === null));
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function notasSimultaneas(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route => new URL(route.request().url()).origin === new URL(BASE).origin
+      ? route.continue() : route.abort());
+    await ctx.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    const abrir = async () => {
+      const p = await ctx.newPage();
+      await p.goto(BASE + '/');
+      await p.locator('#mobile-tab-mas').click();
+      await p.locator('#mas-sesion_diaria').click();
+      await p.locator('#btn-start-daily-session:enabled').click();
+      await p.locator('#btn-reveal-recall').click();
+      return p;
+    };
+    const a = await abrir();
+    const b = await abrir();
+    // Retener el turno hasta que ambos intentos estén en la cola real del navegador.
+    const retenerTurno = p => p.evaluate(() => new Promise(ready => {
+      navigator.locks.request('mira:daily-recall', () => new Promise(release => {
+        window.liberarTurno = release;
+        ready(true);
+      }));
+    }));
+    await retenerTurno(a);
+    await a.locator('#btn-grade-1').click();
+    await a.locator('#btn-grade-1:disabled').waitFor({ timeout: 5000 });
+    await b.locator('#btn-grade-2').click();
+    await b.locator('#btn-grade-2:disabled').waitFor({ timeout: 5000 });
+    check('simultáneas: dos solicitudes pendientes y ninguna nota adelantada', await a.evaluate(async () =>
+      (await navigator.locks.query()).pending.filter(l => l.name === 'mira:daily-recall').length === 2 &&
+      !localStorage.getItem('mira_recall_registro_v1:demo')));
+    await a.evaluate(() => window.liberarTurno());
+    await a.locator('#btn-reveal-recall').waitFor();
+    await b.getByText(/El progreso ha cambiado/).waitFor();
+    check('simultáneas: una sola dudosa y una posición avanzada', await a.evaluate(() => {
+      const posicion = JSON.parse(localStorage.getItem('dailyRecallPending_v1:demo'));
+      const log = JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo'));
+      return log.e.length === 1 && posicion.grades.join() === '0,1,0' &&
+        posicion.keys.length === posicion.total - 1;
+    }));
+    await retenerTurno(b);
+    await a.locator('#btn-reveal-recall').click();
+    const ficha = await a.locator('#daily-session-root h2').innerText();
+    await a.locator('#btn-grade-2').click();
+    await a.getByText(/Guardando… Si sales/).waitFor();
+    await a.getByText(/La respuesta sigue sin guardarse/).waitFor({ timeout: 10000 });
+    check('espera: conserva la ficha y cancela el turno sin anotar',
+      ficha === await a.locator('#daily-session-root h2').innerText() &&
+      await a.evaluate(async () => !(await navigator.locks.query()).pending.some(l => l.name === 'mira:daily-recall') &&
+        JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo')).e.length === 1));
+    await b.evaluate(() => window.liberarTurno());
+    await a.getByRole('button', { name: 'Reintentar guardado' }).click();
+    await a.locator('#btn-reveal-recall').waitFor();
+    check('espera: reintentar guarda la nota elegida una sola vez', await a.evaluate(() => {
+      const posicion = JSON.parse(localStorage.getItem('dailyRecallPending_v1:demo'));
+      return JSON.parse(localStorage.getItem('mira_recall_registro_v1:demo')).e.length === 2 &&
+        posicion.grades.join() === '0,1,1' && posicion.keys.length === posicion.total - 2;
+    }));
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function delFalloAlRepaso(browser) {
+  const ctx = await browser.newContext(opts);
+  try {
+    await ctx.route('**/*', route =>
+      new URL(route.request().url()).origin === new URL(BASE).origin
+        ? route.continue() : route.abort());
+    await installAuthRoutes(ctx, { hangEmails: [] }).ready;
+    const p = await ctx.newPage();
+    await p.addInitScript(() => {
+      localStorage.setItem('mira_onboarding_v1', JSON.stringify({ outcome: 'skipped', at: new Date().toISOString() }));
+    });
+    await p.goto(BASE + '/');
+    await p.locator('#btn-exit-demo').waitFor();
+    await p.getByRole('navigation', { name: 'Navegación móvil' }).getByRole('button', { name: 'Simulacro' }).click();
+    await p.getByRole('button', { name: /comenzar simulacro/i }).click();
+    const total = Number((await p.getByText(/^Pregunta 1 de \d+$/).innerText()).split(' ').pop());
+    if (!Number.isInteger(total) || total < 1 || total > 55) throw Error('Tamaño de muestra inesperado');
+    for (let i = 1; i <= total; i++) {
+      await p.getByText('Pregunta ' + i + ' de ' + total, { exact: true }).waitFor();
+      // Elegir un distractor público del art. 1.1 independientemente del barajado.
+      const distractor = p.locator('[id^="mock-option-"]').filter({ hasText: /Estado social y liberal/i });
+      await (await distractor.count() ? distractor : p.locator('#mock-option-0')).click();
+      await p.getByRole('button', { name: /confianza media/i }).click();
+      await p.getByRole('button', { name: i === total ? /finalizar examen/i : /^siguiente/i }).click();
+    }
+    await p.getByRole('heading', { name: 'Simulacro terminado' }).waitFor();
+    const fallo = p.locator('#mock-fallos ol > li').filter({ hasText: /Estado social y liberal/i }).first();
+    const fichas = fallo.locator('[data-fallo-fichas]');
+    const marcar = fichas.getByRole('button', { name: 'Repasar estas fichas' });
+    await marcar.waitFor();
+    const fuente = await fichas.locator('a').first().getAttribute('href');
+    check('simulacro: corrección con referencia al art. 1 CE',
+      (await fallo.innerText()).includes('Correcta:') &&
+      fuente === 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a1');
+    const estado = () => p.evaluate(() => ({
+      respuestas: JSON.parse(localStorage.getItem('mira_demo_attempts_v2') || '[]').length,
+      prioridad: JSON.parse(localStorage.getItem('mira_plan_prioridad_v1:demo') || '{}'),
+      srs: JSON.parse(localStorage.getItem('mira_recall_srs_v1:demo') || '{"d":{}}').d,
+    }));
+    await marcar.click();
+    const antes = await estado();
+    const claves = Object.keys(antes.prioridad);
+    check('simulacro: guarda todas las respuestas y prioriza sin calificar fichas',
+      antes.respuestas === total && claves.length > 0 && !Object.keys(antes.srs).length, String(total));
+    const manana = await p.evaluate(() => {
+      const d = new Date();
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12).getTime();
+    });
+    await p.clock.setFixedTime(new Date(manana));
+    await p.reload();
+    await p.locator('#mobile-tab-mas').click();
+    await p.locator('#mas-sesion_diaria').click();
+    if (process.env.QA_PUBLIC_DECKS === '1') {
+      await p.locator('#btn-start-daily-session:enabled').waitFor();
+      const option = id => p.locator('#daily-session-preferred option[value="' + id + '"]');
+      check('prioridad: T38 y T40 sin fichas quedan desactivados, T39 público disponible',
+        await option('tema38').isDisabled() && await option('tema40').isDisabled() && await option('tema39').isEnabled());
+    }
+    await p.locator('#btn-start-daily-session').click();
+    await p.locator('#btn-reveal-recall').click();
+    await p.locator('#btn-grade-0').click();
+    await p.locator('#btn-reveal-recall').waitFor();
+    const despues = await estado();
+    const notas = Object.entries(despues.srs).flatMap(([deck, cards]) =>
+      Object.entries(cards).map(([id, v]) => ({ key: deck + '|' + id, v })));
+    check('simulacro: primera ficha D+1 corresponde al fallo y queda para el día siguiente',
+      notas.length === 1 && claves.includes(notas[0].key) && notas[0].v[6] === 0 &&
+      notas[0].v[7] === antes.prioridad[notas[0].key] && notas[0].v[2] === notas[0].v[7] + 1);
+    check('simulacro: consume solo esa prioridad y conserva las respuestas',
+      despues.respuestas === total && claves.filter(k => !(k in despues.prioridad)).length === 1 &&
+      !(notas[0]?.key in despues.prioridad));
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   console.log(`BASE=${BASE} head=#298 ${new Date().toISOString()}`);
   const browser = await chromium.launch();
@@ -472,6 +1067,16 @@ async function varianteStorage(browser) {
     await varianteInversa(browser);
     await varianteRecargaAntes(browser);
     await varianteStorage(browser);
+    for (const caso of ['revocar', 'cambiar', 'renovar', 'cuota']) await traspasoInvitado(browser, caso);
+    await retomarComoAlumno(browser);
+    await notasSimultaneas(browser);
+    await posicionInterrumpida(browser);
+    await posicionInterrumpida(browser, true);
+    await ritmoVisible(browser);
+    await delFalloAlRepaso(browser);
+    if (process.env.QA_PUBLIC_DECKS === '1') {
+      for (const width of [360, 1366]) await bienvenidaSinTema(browser, width);
+    }
   } finally {
     await browser.close();
   }

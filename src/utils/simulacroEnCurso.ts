@@ -16,8 +16,10 @@ export interface SimulacroEnCurso {
   confidences: Record<string, ConfidenceLevel>;
   responseTimes: Record<string, number>;
   answerChanges: Record<string, number>;
+  submitted?: boolean;
   currentIdx: number;
   startTime: number;
+  currentQuestionStart?: number;
   sampleMode: boolean;
   blueprintWarning: string | null;
   examSeed: number | null;

@@ -6,7 +6,7 @@
 import type { RecallCard } from '../data/recallCards';
 import { dayNumberFromKey, toLocalDateKey } from './localDate';
 import { ownedKey, readOwned, writeOwned } from './localOwner';
-import { classifyCard, getCardSrs, type RecallCardStatus, type SrsStore } from './recallSrs';
+import { GRADE_AGAIN, classifyCard, getCardSrs, type RecallCardStatus, type SrsStore } from './recallSrs';
 import { learningState } from './recallLearning';
 
 export const DAILY_SESSION_SIZE = 30;
@@ -147,7 +147,12 @@ export function pickDailyRecallSession(
   const preferred = options.preferredDeckId ?? null;
   const total = Math.min(maxSize, pool.length);
   const tiers: Record<RecallCardStatus, RecallCard[]> = { due: [], failed: [], new: [], scheduled: [] };
-  for (const card of pool) tiers[classifyCard(getCardSrs(srs, card.deckId, card.id), today)].push(card);
+  for (const card of pool) {
+    const state = getCardSrs(srs, card.deckId, card.id);
+    // El relleno adelantado también debe respetar el «mañana» prometido tras un fallo.
+    if (state?.lastGrade === GRADE_AGAIN && state.due > today) continue;
+    tiers[classifyCard(state, today)].push(card);
+  }
 
   // Desempates: tema prioritario primero y, después, orden de rotación del día.
   const prefRank = (c: RecallCard) => (preferred && c.deckId && matchesPreferred(c.deckId, preferred) ? 0 : 1);
@@ -160,7 +165,7 @@ export function pickDailyRecallSession(
   // quien lo falla todo veía siempre las mismas fichas y nunca entraba nada nuevo. En ese caso se
   // reserva una parte para fichas nuevas (si las hay). Fuera de ese caso, nada cambia.
   const stuckNew =
-    !options.finalStretch && tiers.failed.length >= total && tiers.new.length > 0
+    total > 1 && !options.finalStretch && tiers.failed.length >= total && tiers.new.length > 0
       ? Math.min(tiers.new.length, Math.max(1, Math.round(total * STUCK_NEW_SHARE)))
       : 0;
   // Vencidas y fallidas: si no caben todas, el tema prioritario se queda con ≈60 % (como las nuevas).
@@ -169,7 +174,10 @@ export function pickDailyRecallSession(
   // Presentación: se mantiene el orden de siempre (vencidas más antiguas, luego fallidas).
   const dueSorted = [...tiers.due].sort(by((c) => st(c).due));
   const failedSorted = [...tiers.failed].sort(by((c) => st(c).lastReview));
-  const chosen = new Set(takeWithPreferredShare([...failedSorted, ...dueSorted], total - stuckNew, preferred));
+  // Con un solo hueco, redondear el 60 % a uno podría dejar fuera todos los fallos vencidos.
+  const slots = total - stuckNew;
+  const candidates = slots === 1 && failedSorted.length ? failedSorted : [...failedSorted, ...dueSorted];
+  const chosen = new Set(takeWithPreferredShare(candidates, slots, preferred));
   const picked: RecallCard[] = [...dueSorted, ...failedSorted].filter((c) => chosen.has(c));
   if (options.finalStretch) {
     // Tramo final: pocas nuevas; el resto, repaso adelantado de lo visto (no consolidado primero).

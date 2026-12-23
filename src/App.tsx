@@ -66,7 +66,7 @@ import SesionHoyCard from './components/SesionHoyCard';
 import { AbrirMaterialContext, type AbrirMaterial } from './components/abrirMaterial';
 import type { DestinoMaterial } from './utils/materialEnContexto';
 import { comprobarRecordatorio } from './lib/recordatorio';
-import { clearPreferLogin, hasGuestSignupIntent, markGuestSignupIntent, markPreferLogin, migrateGuestProgress, prefersLogin } from './utils/guestProgress';
+import { clearPreferLogin, markGuestSignupIntent, markPreferLogin, transferGuestProgressForSession, prefersLogin } from './utils/guestProgress';
 import { precargarTemas } from './lib/temasCache';
 import Skeleton from './components/Skeleton';
 import AppShell from './components/AppShell';
@@ -108,12 +108,16 @@ const TuProgreso = lazy(() => import('./components/TuProgreso'));
 
   const syncAttemptToSupabase = (userId, questionId, isCorrect, answer, confidence, responseTimeSeconds: number | null, modo: 'adaptativo' | 'simulacro' = 'adaptativo', nivel: unknown = 1, sessionId: string | null = null) => {
       if (!supabase || !userId) return;
+      // Postgres usa bigint. Una conversión imprecisa registraría el intento en otra pregunta.
+      if (typeof questionId === 'string') {
+        if (!/^-?[0-9]+$/.test(questionId)) return;
+      } else if (!Number.isSafeInteger(questionId)) return;
       const numericQuestionId = Number(questionId);
-      if (!Number.isFinite(numericQuestionId)) return;
+      const exactQuestionId = Number.isSafeInteger(numericQuestionId) ? numericQuestionId : questionId;
       // Si falla, saveAttemptToServer muestra el aviso visible (SaveFailureBanner); no se bloquea la UI.
       void saveAttemptToServer({
             p_user_id: userId,
-            p_question_id: numericQuestionId,
+            p_question_id: exactQuestionId,
             p_acierto: isCorrect,
             p_respuesta: answer,
             // null = sin dato fiable: no se guarda un tiempo inventado.
@@ -207,8 +211,8 @@ export default function App() {
     if (!examInProgress.current) return true;
     if (!window.confirm(EXAM_LEAVE_CONFIRM)) return false;
     examInProgress.current = false;
-    // Salida voluntaria: el intento no se recupera después (solo tras una pérdida de sesión).
-    descartarSimulacroEnCurso();
+    // Otra cuenta puede tener un intento pendiente tras perder la sesión en esta pestaña.
+    if (!isDemoMode && session?.user?.id) descartarSimulacroEnCurso(session.user.id);
     return true;
   };
   const trainingSessionOpened = useRef(false);
@@ -239,6 +243,7 @@ export default function App() {
     document.title = `${SCREEN_TITLES[currentScreen]} | BomberoPro`;
   }, [currentScreen]);
 
+  const [copyFailureOwner, setCopyFailureOwner] = useState<string | null>(null);
   // Initial load
   useEffect(() => {
     const states = getSafeMemoryStates();
@@ -255,6 +260,7 @@ export default function App() {
     const acceptSession = (nextSession: any) => {
       const nextId = nextSession?.user?.id ?? null;
       if (authUserId.current !== nextId) {
+        setCopyFailureOwner(null);
         authUserId.current = nextId;
         questionsRequest.current += 1;
         trainingRequest.current += 1;
@@ -264,9 +270,9 @@ export default function App() {
       // useLayoutEffect posterior llega tarde si el árbol se remonta con la cuenta nueva.
       if (nextId) {
         markPreferLogin();
-        const wasGuest = hasGuestSignupIntent();
-        migrateGuestProgress(nextId);
-        if (wasGuest) trackFunnel('signup_complete');
+        if (transferGuestProgressForSession(nextId, nextSession?.user?.email, () => setCopyFailureOwner(nextId))) {
+          trackFunnel('signup_complete');
+        }
       }
       setLocalDataOwner(nextId);
       setSession(nextSession);
@@ -310,13 +316,7 @@ export default function App() {
   useLayoutEffect(() => {
     if (loadingAuth) return;
     const userId = session?.user?.id ?? null;
-    // Embudo: el invitado que pidió crear cuenta conserva su progreso (fichas, racha, simulacro).
-    if (userId) {
-      markPreferLogin();
-      const wasGuest = hasGuestSignupIntent();
-      migrateGuestProgress(userId);
-      if (wasGuest) trackFunnel('signup_complete');
-    }
+    // acceptSession ya resolvió la copia antes de mostrar la cuenta.
     const request = ++questionsRequest.current;
     trainingRequest.current += 1;
     setProgressOwner(userId);
@@ -364,8 +364,12 @@ export default function App() {
     setAccountErrors({ status: 'loading' });
     try {
       if (!supabase) throw new Error('backend_not_configured');
-      // Migración 52: las claves solo se corrigen para preguntas de una sesión emitida.
-      const questions = await fetchQuestionSession(supabase, 'begin_error_session_v3', { p_limit: 50 });
+      if (!owner) throw new Error('missing_error_session_owner');
+      // La corrección puede verse antes de que el registro actualice la lista de fallos.
+      const questions = await loadStudySessionAfterSync(owner, async () => {
+        if (request !== accountErrorsRequest.current || owner !== authUserId.current) return [];
+        return fetchQuestionSession(supabase, 'begin_error_session_v3', { p_limit: 50 });
+      });
       if (request !== accountErrorsRequest.current || owner !== authUserId.current) return;
       setAccountErrors({ status: 'ready', questions });
     } catch (err) {
@@ -712,9 +716,12 @@ export default function App() {
       confidence: ConfidenceLevel;
       responseTime: number;
       answerChanges: number;
+      level: Question['level'] | number;
     }[],
     totalQuestions?: number
   ) => {
+    // La sesión puede haber cambiado antes de que React desmonte el examen anterior.
+    if ((session?.user?.id ?? null) !== authUserId.current) return;
     const now = getCurrentDate();
     const currentStates = getSafeMemoryStates();
     const examSessionId = newStudySessionId();
@@ -744,7 +751,7 @@ export default function App() {
         created_at: now.toISOString()
       };
       saveAttempt(attemptRecord);
-            syncAttemptToSupabase(session?.user?.id, res.questionId, res.correct, res.answer, res.confidence, res.responseTime, 'simulacro', 1, examSessionId);
+            syncAttemptToSupabase(session?.user?.id, res.questionId, res.correct, res.answer, res.confidence, res.responseTime, 'simulacro', res.level, examSessionId);
     });
     if (recordExamSession) {
       void finishStudySession(examSessionId, 'simulacro');
@@ -791,11 +798,14 @@ export default function App() {
   const autoGuestDone = useRef(false);
   const autoGuestPending = !loadingAuth && !session && (!!supabase || GUEST_SIN_BACKEND) && !isDemoMode && !prefersLogin() && !llegaPorInvitacion && !retornoAuthInicial && !autoGuestDone.current;
   useEffect(() => {
-    if (!autoGuestPending) return;
+    // Decidir una sola vez al terminar la carga. Si ya mostramos el acceso,
+    // otra pestaña que quite prefer-login no debe desmontar este formulario.
+    if (loadingAuth || autoGuestDone.current) return;
     autoGuestDone.current = true;
+    if (!autoGuestPending) return;
     trackFunnel('landing_view');
     handleStartDemo();
-  }, [autoGuestPending]);
+  }, [loadingAuth, autoGuestPending]);
 
   // El invitado entra en la bienvenida salvo que elija la muestra desde el acceso.
   const handleStartDemo = (directo = false) => {
@@ -941,6 +951,12 @@ export default function App() {
       <UpdateBanner />
       <SaveFailureBanner />
       <SaveStatus />
+      {copyFailureOwner && session?.user?.id === copyFailureOwner && !isDemoMode && (
+        <div role="alert" className="bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p>No se pudo completar la copia. Tu progreso de invitado sigue en este navegador. Comprueba el espacio disponible sin borrar los datos del sitio. Para reintentarlo, cierra sesión y pulsa «Pasarlo a mi cuenta al entrar».</p>
+          <button type="button" className="min-h-11 font-bold underline" onClick={() => setCopyFailureOwner(null)}>Entendido</button>
+        </div>
+      )}
       {session && !isDemoMode && showLegacyImport && (
         <div role="region" aria-label="Progreso antiguo" className="border-b border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-slate-800">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
@@ -1173,7 +1189,8 @@ export default function App() {
             isDemoMode={isDemoMode}
             loggedIn={!!session?.user?.id}
             onSignup={handleDemoSignup}
-            onHome={() => handleNavigate('dashboard')}
+            onHome={() => handleNavigate(trainingFromFixedPool.current ? 'errors' : 'dashboard')}
+            returnLabel={trainingFromFixedPool.current ? 'Ver errores pendientes' : undefined}
           />
         )}
 

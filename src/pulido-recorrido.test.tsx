@@ -43,7 +43,10 @@ describe('4 · «Tu progreso» explica por qué aún no hay dominadas', () => {
     const today = localDayNumber();
     localStorage.setItem('mira_recall_srs_v1:demo', JSON.stringify({ v: 1, d: { tema40: { x: [1, 250, today + 1, 1, 1, 0, 2, today] } } }));
     render(<TuProgreso onNavigateHome={vi.fn()} />);
-    expect(document.querySelector('#progreso-resumen')).toHaveTextContent('Aún ninguna: una ficha cuenta como dominada cuando la recuerdas al menos 3 veces en días distintos y su repaso queda a 7 días o más.');
+    const resumen = document.querySelector('#progreso-resumen');
+    expect(resumen).toHaveTextContent('Aún ninguna: una ficha cuenta como dominada cuando la última valoración fue «La sabía» y el intervalo de repaso es de 7 días o más.');
+    expect(resumen).toHaveTextContent('Tras una duda, espera al repaso previsto para recuperar el dominio.');
+    expect(resumen).not.toHaveTextContent('al menos 3 veces');
   });
   it('sin nada visto no añade la explicación', () => {
     render(<TuProgreso onNavigateHome={vi.fn()} />);

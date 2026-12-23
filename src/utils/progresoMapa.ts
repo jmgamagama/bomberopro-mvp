@@ -2,14 +2,14 @@
  * «Tu progreso» (01/11/2026): mapa de temas y evolución semanal con datos reales del dispositivo.
  *
  * - % dominado de un tema = fichas visibles con CardSrs madura (isMastered: intervalo ≥ 7 días y
- *   última nota distinta de «No la sabía») / fichas visibles del tema.
+ *   última nota «La sabía») / fichas visibles del tema.
  * - Aciertos de test por tema: respuestas guardadas en este dispositivo (mira_attempts_v1) de
  *   preguntas con tema conocido. Se muestran aparte, NO se mezclan con el % de fichas.
  * - Evolución semanal (semanas de lunes a domingo): fichas repasadas y % recordadas (registro local
  *   de repasos), respuestas de test y % de aciertos, y fichas dominadas al cierre de cada semana.
  *   Las dominadas se reconstruyen reproduciendo el registro con scheduleReview (misma función, sin
  *   cambios), solo para fichas cuyo historial completo está en el registro (primer repaso con
- *   hueco -1); las demás no se cuentan en la serie y se dice cuántas son.
+ *   hueco -1 y recuento compatible con el estado guardado). Se indica cuántas quedan fuera.
  * No hay «nota estimada»: no hay base honesta para convertir esto en una nota del examen.
  * Solo lectura: no escribe nada ni toca Supabase.
  */
@@ -128,11 +128,17 @@ export function evolucionSemanal(
   for (const [k, entries] of porFicha) {
     const ordered = [...entries].sort((a, b) => a.day - b.day);
     if (ordered[0].gap !== -1) continue;
+    // El estado se escribe antes que el registro. Si falta una nota, incluso
+    // entre dos escrituras correctas, la reproducción puede inventar dominio.
+    const saved = srs[ordered[0].deckId]?.[ordered[0].cardId];
+    if (saved && saved.correct + saved.wrong !== ordered.length) continue;
     completas.add(k);
     let s: CardSrs | undefined;
     const estados: { day: number; s: CardSrs }[] = [];
     for (const e of ordered) {
       s = scheduleReview(s, e.grade, e.day);
+      // En v1 incluso un acierto adelantado sustituía la última duda en el estado guardado.
+      if (e.planner === 'sm2-3notas-v1') s.lastGrade = e.grade;
       estados.push({ day: e.day, s });
     }
     for (const sem of out) {

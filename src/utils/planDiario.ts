@@ -19,7 +19,7 @@ import { localDayNumber } from './localDate';
 import { readOwned, writeOwned } from './localOwner';
 import { classifyCard, getCardSrs, GRADE_AGAIN, type SrsStore } from './recallSrs';
 
-/** Minutos estimados por ficha y por pregunta para «unos N min» (constantes, no medidas). */
+/** Segundos por ficha si el alumno no ha elegido una sesión por minutos. */
 export const SEGUNDOS_POR_FICHA_PLAN = 30;
 /** Una pregunta de test: el examen da 60 min para 50 preguntas (≈72 s); se redondea a 60 s. */
 export const SEGUNDOS_POR_PREGUNTA_PLAN = 60;
@@ -143,8 +143,8 @@ export interface PlanDiarioOpciones {
   preguntasPendientes?: number;
 }
 
-export function minutosPlan(fichas: number, preguntas: number): number {
-  const s = fichas * SEGUNDOS_POR_FICHA_PLAN + preguntas * SEGUNDOS_POR_PREGUNTA_PLAN;
+export function minutosPlan(fichas: number, preguntas: number, segundosPorFicha = SEGUNDOS_POR_FICHA_PLAN): number {
+  const s = fichas * segundosPorFicha + preguntas * SEGUNDOS_POR_PREGUNTA_PLAN;
   return s === 0 ? 0 : Math.max(1, Math.round(s / 60));
 }
 
@@ -162,7 +162,12 @@ export function construirPlanDiario(pool: readonly RecallCard[], o: PlanDiarioOp
   const size = Math.max(0, o.size);
   const prioridad = o.prioridad ?? {};
   const prio = pool
-    .filter((c) => c.deckId && (prioridad[cardKey(c.deckId, c.id)] ?? Infinity) <= today)
+    .filter((c) => {
+      if (!c.deckId || !((prioridad[cardKey(c.deckId, c.id)] ?? Infinity) <= today)) return false;
+      // Una prioridad anterior al fallo no debe saltarse el día de espera.
+      const state = getCardSrs(o.srs, c.deckId, c.id);
+      return state?.lastGrade !== GRADE_AGAIN || state.due <= today;
+    })
     .slice(0, size);
   const prioSet = new Set(prio);
   const rest = pool.filter((c) => !prioSet.has(c));

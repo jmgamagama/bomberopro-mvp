@@ -31,7 +31,8 @@ describe('evolucionSemanal', () => {
     const d0 = lunes - 14;
     const log = [e(d0, 'a', 2, -1), e(d0 + 1, 'a', 2, 1), e(d0 + 4, 'a', 2, 3), e(lunes, 'b', 0, -1), e(lunes, 'z', 2, 5)];
     const at = [{ correct: true, created_at: date.toISOString() }, { correct: false, created_at: date.toISOString() }] as Attempt[];
-    const srs = { tema1: { a: st(8), b: st(1, 0), z: st(3) } };
+    // b tiene un único fallo en el registro, sin aciertos previos.
+    const srs = { tema1: { a: st(8), b: { ...st(1, 0), reps: 0, correct: 0, wrong: 1 }, z: st(3) } };
     const r = evolucionSemanal(log, at, srs, date, 3);
     expect(r.semanas.map((s) => s.repasos)).toEqual([3, 0, 2]);
     expect(r.semanas[2]).toMatchObject({ recordadas: 1, testRespondidas: 2, testAciertos: 1 });

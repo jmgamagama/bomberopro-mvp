@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GRADE_AGAIN,
   GRADE_GOOD,
@@ -20,6 +20,8 @@ import {
   type CardSrs,
 } from './recallSrs';
 import { localDayNumber } from './localDate';
+import { evolucionSemanal } from './progresoMapa';
+import { loadReviewLog, reviewLogStorageKey } from './recallReviewLog';
 
 const D = 20000; // día local de referencia
 
@@ -88,6 +90,47 @@ describe('algoritmo de repaso espaciado (SM-2, 3 notas)', () => {
 
 describe('persistencia en localStorage (mira_recall_srs_v1)', () => {
   beforeEach(() => window.localStorage.clear());
+
+  it('no atribuye dominio semanal si se pierde una duda al guardar el registro', () => {
+    const day = (offset: number) => new Date(2026, 10, 2 + offset, 12);
+    for (const n of [0, 1, 4]) recordRecallGrade('d', 'a', GRADE_GOOD, day(n));
+    const realSet = Storage.prototype.setItem;
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === reviewLogStorageKey()) throw new DOMException('lleno', 'QuotaExceededError');
+      realSet.call(this, key, value);
+    });
+    try {
+      recordRecallGrade('d', 'a', GRADE_HARD, day(5));
+    } finally {
+      write.mockRestore();
+    }
+    for (const n of [5, 6]) {
+      if (n === 6) recordRecallGrade('d', 'a', GRADE_GOOD, day(n));
+      expect(isMastered(loadSrs().d.a)).toBe(false);
+      const evo = evolucionSemanal(loadReviewLog(), [], loadSrs(), day(n), 1);
+      expect(evo.semanas[0]).toMatchObject({ repasos: n - 2, dominadasAlCierre: 0 });
+      expect(evo.sinHistorialCompleto).toBe(1);
+    }
+  });
+
+  it('reconstruye el dominio según la versión del reintento y conserva la nota literal', () => {
+    const day = (offset: number) => new Date(2026, 10, 2 + offset, 12);
+    for (const n of [0, 1, 4]) recordRecallGrade('d', 'a', GRADE_GOOD, day(n));
+    recordRecallGrade('d', 'a', GRADE_HARD, day(5));
+    recordRecallGrade('d', 'a', GRADE_GOOD, day(5));
+    const log = loadReviewLog();
+    expect(log[4]).toMatchObject({ grade: GRADE_GOOD, gap: 0 });
+    expect(isMastered(loadSrs().d.a)).toBe(false);
+    const legacy = log.map(e => ({ ...e, planner: 'sm2-3notas-v1' }));
+    const old: CardSrs = { ...loadSrs().d.a, lastGrade: GRADE_GOOD };
+    expect(isMastered(old)).toBe(true);
+    expect(evolucionSemanal(legacy, [], { d: { a: old } }, day(6), 1).semanas[0].dominadasAlCierre).toBe(1);
+    const mixed = [...legacy.slice(0, 4), log[4]];
+    expect(evolucionSemanal(mixed, [], loadSrs(), day(6), 1).semanas[0].dominadasAlCierre).toBe(0);
+    recordRecallGrade('d', 'a', GRADE_GOOD, day(12));
+    expect(isMastered(loadSrs().d.a)).toBe(true);
+    expect(evolucionSemanal(loadReviewLog(), [], loadSrs(), day(13), 2).semanas.map(s => s.dominadasAlCierre)).toEqual([0, 1]);
+  });
 
   it('guarda por mazo en formato compacto y versionado, y lo recupera', () => {
     const date = new Date(2026, 9, 6, 10);
