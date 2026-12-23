@@ -6,7 +6,8 @@
  * `CardSrs` ni `RecallGrade`: las cifras son las mismas que usa la sesión diaria
  * (`classifyCard`: vencidas + fallidas = «para repasar hoy», como `computeDeckProgress`).
  */
-import { getAccessibleDecks, isCardVisible } from '../data/recallRegistry';
+import { getAccessibleDecks, INTERNAL_DECK_IDS, isCardVisible, isServerServedDeck } from '../data/recallRegistry';
+import { DEMO_OWNER, getLocalDataOwner } from './localOwner';
 import { getDailySessionSize, getPlan } from './plan';
 import { limitesPorPlanActivos } from '../config/features';
 import { classifyCard, loadSrs, type SrsStore } from './recallSrs';
@@ -38,6 +39,25 @@ function yesterdayKey(now: Date): string {
   return toLocalDateKey(d);
 }
 
+// Una actualización puede dejar valoraciones antiguas en el dispositivo.
+// Conservamos el historial, pero el invitado solo puede repasar la parte pública.
+function disponible(deckId: string, cardId: string): boolean {
+  if (!isCardVisible(deckId, cardId)) return false;
+  if (getLocalDataOwner() !== DEMO_OWNER || !INTERNAL_DECK_IDS.includes(deckId) || !isServerServedDeck(deckId)) return true;
+  return deckId === 'tema39' && cardId.startsWith('CPEI-T39-MOV-');
+}
+
+/** Vista de lectura para el progreso actual. Nunca se persiste el subconjunto. */
+export function progresoDisponible(store: SrsStore = loadSrs()): SrsStore {
+  if (getLocalDataOwner() !== DEMO_OWNER) return store;
+  const vista = { ...store };
+  for (const id of INTERNAL_DECK_IDS) {
+    if (!store[id] || !isServerServedDeck(id)) continue;
+    vista[id] = Object.fromEntries(Object.entries(store[id]).filter(([card]) => disponible(id, card)));
+  }
+  return vista;
+}
+
 export function resumenSesionHoy(
   now: Date = new Date(),
   store: SrsStore = loadSrs(),
@@ -50,7 +70,7 @@ export function resumenSesionHoy(
   let manana = 0;
   for (const deck of getAccessibleDecks()) {
     for (const [cardId, s] of Object.entries(store[deck.id] ?? {})) {
-      if (!isCardVisible(deck.id, cardId)) continue;
+      if (!disponible(deck.id, cardId)) continue;
       vistas++;
       const status = classifyCard(s, today);
       if (status === 'due' || status === 'failed') hoy++;
@@ -62,7 +82,7 @@ export function resumenSesionHoy(
   for (const [k, day] of Object.entries(loadPrioridad())) {
     if (day > today + 1) continue;
     const [deckId, cardId] = k.split('|');
-    if (!isCardVisible(deckId, cardId)) continue;
+    if (!disponible(deckId, cardId)) continue;
     const s = store[deckId]?.[cardId];
     if (!s || s.due > today + 1) manana++;
   }

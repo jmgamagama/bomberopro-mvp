@@ -8,11 +8,15 @@ import { INITIAL_MICROCONCEPTS_INTERNOS, INITIAL_QUESTIONS_INTERNOS } from './in
 
 /**
  * Las preguntas de muestra de T38, SOS (T39) y T40 salen de material interno del CPEI y viven en
- * ./initialDataInterno (mismo orden). Con VITE_INTERNAL_DECKS_FROM_SERVER (o la bandera Pro) no entran
- * en el build: la muestra de invitado se queda con las de fuente pública. Ver docs/MAZOS_INTERNOS_SERVIDOR.md.
+ * ./initialDataInterno (mismo orden), pero no entran en el build público: la muestra de invitado se
+ * queda siempre con las de fuente pública. Vitest conserva fixtures para las pruebas históricas no
+ * relacionadas con seguridad. Ver docs/MAZOS_INTERNOS_SERVIDOR.md.
  */
-const INTERNAL_FROM_SERVER =
-  import.meta.env.VITE_PRO_DECKS_FROM_SERVER === 'true' || import.meta.env.VITE_INTERNAL_DECKS_FROM_SERVER === 'true';
+const INTERNAL_FROM_SERVER = !(
+  !import.meta.env.PROD &&
+  import.meta.env.MODE === 'test' &&
+  import.meta.env.VITE_INTERNAL_DECKS_TEST_FIXTURE !== 'false'
+);
 
 export const INITIAL_TOPICS = [
   { id: 'T-CE', name: 'Constitución Española - Título Preliminar' },

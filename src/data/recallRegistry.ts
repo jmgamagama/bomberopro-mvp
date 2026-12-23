@@ -21,7 +21,7 @@ import { canAccessDeck, getPlan, PLAN_LIMITS, type Plan } from '../utils/plan';
 import { getDeckRevision, type RecallRevision } from './recallReview';
 import { canSeePendingDecks, pendingDecksBundled } from '../utils/revisionAccess';
 import { clearServerDeckCache, readServerDeckCache, saveServerDeckCache } from './serverDeckCache';
-import { getLocalDataOwner } from '../utils/localOwner';
+import { getLocalOwnerRevision } from '../utils/localOwner';
 import { isCardOutOfSyllabus, isCardReviewedInPendingDeck, outOfSyllabusCount, reviewedCardCount } from './recallCardReview';
 
 /**
@@ -35,12 +35,16 @@ const PRO_DECKS_FROM_SERVER = import.meta.env.VITE_PRO_DECKS_FROM_SERVER === 'tr
 
 /**
  * Material interno del CPEI (no publicado en boletín): T38 (ITF), la parte SOS del T39 y T40 (PT01, PT03).
- * Con VITE_INTERNAL_DECKS_FROM_SERVER=true (o con la bandera Pro, que la implica) esas fichas NO entran
- * en el bundle: Vite sustituye la bandera por una constante y Rollup elimina sus `import()`. Las 107
- * fichas públicas del T39 (protocolo del BOP 224/2025) siguen en el cliente. Desactivada por defecto.
- * Activación y carga de `recall_cards`: docs/MAZOS_INTERNOS_SERVIDOR.md.
+ * Esas fichas NO entran en el bundle público: Rollup elimina sus `import()`. Las 107 fichas públicas
+ * del T39 (protocolo del BOP 224/2025) siguen en el cliente. Solo Vitest puede habilitar los fixtures
+ * históricos para pruebas no relacionadas con seguridad; ningún build puede hacerlo. La autorización
+ * real se decide en la RPC y en el plan del servidor. Carga: docs/MAZOS_INTERNOS_SERVIDOR.md.
  */
-const INTERNAL_DECKS_FROM_SERVER = PRO_DECKS_FROM_SERVER || import.meta.env.VITE_INTERNAL_DECKS_FROM_SERVER === 'true';
+const USE_INTERNAL_TEST_FIXTURES =
+  !import.meta.env.PROD &&
+  import.meta.env.MODE === 'test' &&
+  import.meta.env.VITE_INTERNAL_DECKS_TEST_FIXTURE !== 'false';
+const INTERNAL_DECKS_FROM_SERVER = !USE_INTERNAL_TEST_FIXTURES;
 
 /** Mazos cuyo contenido (todo o en parte) es material interno; ver INTERNAL_DECKS_FROM_SERVER. */
 export const INTERNAL_DECK_IDS: readonly string[] = ['tema38', 'tema39', 'tema40'];
@@ -54,20 +58,35 @@ function serverOnlyDeck(): Promise<readonly RecallSourceCard[]> {
 /** Cargas incompletas (p. ej. solo la parte pública del T39 sin conexión): no se cachean ni se cuentan. */
 const INCOMPLETE_LOADS = new WeakSet<readonly RecallSourceCard[]>();
 
+function assertCurrentOwner(revision: number): void {
+  if (revision !== getLocalOwnerRevision()) throw new Error('Cambió la cuenta durante la descarga.');
+}
+
 /**
  * Fichas de un mazo desde el servidor (el servidor decide si el plan da acceso). Si la petición falla
  * (sin red, sesión caducada…), se usa la última copia descargada por ESTA cuenta en este dispositivo.
  */
 export async function loadServerDeckCards(deckId: string): Promise<readonly RecallSourceCard[]> {
+  const revision = getLocalOwnerRevision();
   try {
     const { supabase } = await import('../lib/supabase');
+    assertCurrentOwner(revision);
     if (!supabase) throw new Error('Sin conexión con el servidor: los mazos Pro no están disponibles sin conexión.');
     const { data, error } = await supabase.rpc('get_recall_deck_cards', { p_deck_id: deckId });
+    assertCurrentOwner(revision);
     if (error) throw error;
-    const cards = (data ?? []) as RecallSourceCard[];
+    // Validar antes de guardar o combinar con la parte pública de T39.
+    if (!Array.isArray(data) || data.some(card => !card || typeof card.id !== 'string'
+      || typeof card.concepto !== 'string' || typeof card.respuesta !== 'string'
+      || typeof card.fuente !== 'string' || !Number.isFinite(card.orden))) {
+      throw new Error('Respuesta de fichas no válida');
+    }
+    const cards = data as RecallSourceCard[];
     saveServerDeckCache(deckId, cards);
     return cards;
   } catch (err) {
+    // Un error tardío tampoco debe leer o borrar la copia de otra cuenta.
+    assertCurrentOwner(revision);
     // QA #333: si el servidor dice que la cuenta ya no tiene plan, su copia offline deja de valer.
     if (isPlanRequired(err)) {
       clearServerDeckCache(deckId);
@@ -83,12 +102,14 @@ function isPlanRequired(err: unknown): boolean {
   return !!err && typeof err === 'object' && /plan_required/.test(String((err as { message?: unknown }).message ?? ''));
 }
 
-/** T39 con la bandera de mazos internos: parte pública del bundle + parte SOS del servidor (o de la caché). */
+/** T39: parte pública del bundle + parte SOS del servidor (o de la caché). */
 async function loadPartialInternalDeck(
   deckId: string,
   loadPublic: () => Promise<readonly RecallSourceCard[]>,
 ): Promise<readonly RecallSourceCard[]> {
+  const revision = getLocalOwnerRevision();
   const publicCards = await loadPublic();
+  assertCurrentOwner(revision);
   let serverCards: readonly RecallSourceCard[] = [];
   let complete = true;
   try {
@@ -961,14 +982,14 @@ export function canAccessTopic(topic: RecallTopic, plan: Plan = getPlan()): bool
 }
 
 const cardCache = new Map<string, readonly RecallSourceCard[]>();
-/** Cuenta que descargó cada mazo servido (isServerServedDeck); los del bundle no la necesitan. */
-const cacheOwner = new Map<string, string>();
+/** Revisión del propietario al descargar el mazo. Los del bundle no la necesitan. */
+const cacheOwner = new Map<string, number>();
 const pending = new Map<string, Promise<readonly RecallSourceCard[]>>();
 
 /** Fichas en memoria de un mazo, solo si pertenecen al propietario actual cuando vienen del servidor. */
 function cachedCards(id: string): readonly RecallSourceCard[] | undefined {
   const cards = cardCache.get(id);
-  if (cards && isServerServedDeck(id) && cacheOwner.get(id) !== getLocalDataOwner()) {
+  if (cards && isServerServedDeck(id) && cacheOwner.get(id) !== getLocalOwnerRevision()) {
     cardCache.delete(id);
     cacheOwner.delete(id);
     return undefined;
@@ -987,7 +1008,7 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
   const cached = cachedCards(id);
   if (cached) return Promise.resolve(cached);
   const served = isServerServedDeck(id);
-  const owner = getLocalDataOwner();
+  const owner = getLocalOwnerRevision();
   const pendingKey = served ? `${id}\u0000${owner}` : id;
   const inFlight = pending.get(pendingKey);
   if (inFlight) return inFlight;
@@ -996,6 +1017,7 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
   const deck = getRecallDeck(id);
   const promise = load()
     .then((cards) => {
+      if (served) assertCurrentOwner(owner);
       // Build de producción: de un mazo pendiente solo viajan sus fichas revisadas sueltas (excluir-mazos-pendientes).
       if (INCOMPLETE_LOADS.has(cards)) return cards; // parte pública sin la del servidor: se reintenta luego
       const esperadas = deck.revision !== 'revisado' && !pendingDecksBundled() ? reviewedCardCount(id) : deck.count;
@@ -1003,8 +1025,6 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
         throw new Error(`Mazo ${deck.label}: se esperaban ${deck.count} fichas y hay ${cards.length}`);
       }
       if (served) {
-        // La respuesta llegó tras cambiar de cuenta: no se entrega ni se guarda para la siguiente.
-        if (getLocalDataOwner() !== owner) throw new Error(`Mazo ${deck.label}: cambió la cuenta durante la descarga.`);
         cacheOwner.set(id, owner);
       }
       cardCache.set(id, cards);

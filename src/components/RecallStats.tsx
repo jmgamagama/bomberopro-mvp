@@ -7,7 +7,8 @@ import { limitesPorPlanActivos } from '../config/features';
 import { canAccessDeck, canSeeStats, getPlan, PLAN_COPY } from '../utils/plan';
 import { localDayNumber } from '../utils/localDate';
 import { loadDailyStreak } from '../utils/dailySession';
-import { computeDeckProgress, loadSrs, sumProgress, type DeckProgress } from '../utils/recallSrs';
+import { computeDeckProgress, sumProgress, type DeckProgress } from '../utils/recallSrs';
+import { progresoDisponible } from '../utils/sesionHoy';
 import { loadReviewLog } from '../utils/recallReviewLog';
 import { LEARNING_STATES, LEARNING_STATE_LABELS, countLearningStates, delayedRecall, type DelayedRecall } from '../utils/recallLearning';
 
@@ -100,7 +101,7 @@ export default function RecallStats({ onBack, onOpenPlanes, date }: RecallStatsP
     );
   }
 
-  const store = loadSrs();
+  const store = progresoDisponible();
   const today = localDayNumber(date);
   const streak = loadDailyStreak();
   const RECALL_TOTAL_CARDS = getVisibleTotalCards();
