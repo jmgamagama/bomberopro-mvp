@@ -48,6 +48,17 @@ export interface ConceptProgress {
   consolidado: number;
   vencidos: number;
   dominio_ponderado: number | null;
+  /** Solo en el resumen de todos los temas (migración 66). Ausente si el servidor aún no la tiene. */
+  examen?: ExamCoverage | null;
+}
+
+/** «Examen cubierto» (migración 66), en preguntas de un examen de 50 (orientativo).
+ *  cubierto: lo que el alumno sabe ahora, ponderado por lo que suele caer de cada tema.
+ *  disponible: el techo con el contenido publicado hoy. total: suma de pesos (≈ 50). */
+export interface ExamCoverage {
+  total: number;
+  cubierto: number;
+  disponible: number;
 }
 
 export interface ConceptEvent {
