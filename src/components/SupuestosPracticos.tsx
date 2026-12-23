@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, ClipboardList, ExternalLink, Lock, RotateCcw, Trash2, Upload, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, ExternalLink, Lightbulb, Lock, RotateCcw, Trash2, Upload, XCircle } from 'lucide-react';
 import { getVisibleSupuestos, loadSupuestos } from '../data/supuestos/supuestosRegistry';
 import type { PreguntaSupuesto, Supuesto } from '../data/supuestos/supuestosTypes';
 import {
@@ -19,9 +19,69 @@ import {
 } from '../data/supuestos/supuestosPrivados';
 import { MAX_BYTES_IMPORT, validarArchivoSupuestos } from '../data/supuestos/supuestosImport';
 import { tipoFuente } from '../data/supuestos/supuestosAudit';
+import { getVisibleTopics, isCardVisible, RECALL_TOPICS } from '../data/recallRegistry';
+import { isMastered, loadSrs } from '../utils/recallSrs';
 
 interface SupuestosPracticosProps {
   onNavigateHome: () => void;
+  onOpenTopic?: (topicId: string) => void;
+}
+
+export type ModoSupuesto = 'guiado' | 'examen';
+
+export interface ProgresoTemaSupuesto {
+  tema: number;
+  topicId: string | null;
+  nombre: string;
+  vistas: number;
+  dominadas: number;
+  total: number;
+  porcentaje: number;
+}
+
+/** Lee el progreso real local (solo lectura) en los temas de un supuesto. */
+export function progresoTemasSupuesto(temas: readonly number[]): ProgresoTemaSupuesto[] {
+  const srs = loadSrs();
+  const visibles = getVisibleTopics();
+  return temas.map((tema) => {
+    const visible = visibles.find((t) => t.tema === tema);
+    const fallback = visible ?? RECALL_TOPICS.find((t) => t.tema === tema);
+    let vistas = 0;
+    let dominadas = 0;
+    if (visible) {
+      for (const d of visible.decks) {
+        for (const [cardId, s] of Object.entries(srs[d.id] ?? {})) {
+          if (!isCardVisible(d.id, cardId)) continue;
+          vistas++;
+          if (isMastered(s)) dominadas++;
+        }
+      }
+    }
+    const total = visible ? Math.max(visible.count, vistas) : 0;
+    const porcentaje = total > 0 ? Math.floor((dominadas / total) * 100) : 0;
+    return {
+      tema,
+      topicId: visible?.id ?? null,
+      nombre: fallback?.name ?? `Tema ${tema}`,
+      vistas,
+      dominadas,
+      total,
+      porcentaje,
+    };
+  });
+}
+
+function pistaPregunta(p: PreguntaSupuesto): string {
+  if (p.pista) return p.pista;
+  if (p.tipo === 'calculo') {
+    return p.unidad
+      ? `Anota los datos del enunciado en unidades coherentes (SI), sustituye paso a paso en la fórmula y expresa el resultado final en ${p.unidad}.`
+      : 'Anota los datos del enunciado en unidades coherentes (SI) y sustituye paso a paso en la fórmula.';
+  }
+  if (p.tipo === 'test') {
+    return `Antes de elegir opción, recuerda qué establece ${p.localizacion} y descarta las opciones que contradigan el enunciado o la norma.`;
+  }
+  return `Estructura tu respuesta apoyándote en ${p.localizacion} y justifica cada paso con los datos del caso.`;
 }
 
 const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
@@ -43,7 +103,7 @@ function formatNumero(n: number): string {
 type Activo = { origen: 'app' | 'privado' | 'cuenta'; id: string };
 type ImportEstado = { tipo: 'ok'; texto: string } | { tipo: 'error'; errores: string[] } | null;
 
-export default function SupuestosPracticos({ onNavigateHome }: SupuestosPracticosProps) {
+export default function SupuestosPracticos({ onNavigateHome, onOpenTopic }: SupuestosPracticosProps) {
   const visibles = useMemo(() => getVisibleSupuestos(), []);
   const [contenido, setContenido] = useState<readonly Supuesto[] | null>(visibles.length ? null : []);
   const [error, setError] = useState(false);
@@ -57,6 +117,8 @@ export default function SupuestosPracticos({ onNavigateHome }: SupuestosPractico
   const [ultimos, setUltimos] = useState(() => leerUltimosResultados());
   const [importEstado, setImportEstado] = useState<ImportEstado>(null);
   const [confirmarBorrar, setConfirmarBorrar] = useState<string | null>(null);
+  const [modo, setModo] = useState<ModoSupuesto>('guiado');
+  const [guiaAbierta, setGuiaAbierta] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -92,6 +154,15 @@ export default function SupuestosPracticos({ onNavigateHome }: SupuestosPractico
       : contenido?.find((s) => s.id === activo.id && visibles.some((v) => v.id === s.id)) ?? null;
 
   const resultado = supuesto && corregido ? corregirSupuesto(supuesto, respuestas, autoeval) : null;
+  const progresoTemas = useMemo(() => (supuesto ? progresoTemasSupuesto(supuesto.temas) : []), [supuesto]);
+  const tienePocoProgreso = progresoTemas.length > 0 && progresoTemas.some((t) => t.porcentaje < 50);
+
+  useEffect(() => {
+    if (!supuesto) return;
+    const poco = progresoTemas.length > 0 && progresoTemas.some((t) => t.porcentaje < 50);
+    setModo(poco ? 'guiado' : 'examen');
+    setGuiaAbierta(poco);
+  }, [supuesto?.id]);
   const claveResultado = (a: Activo) => (a.origen === 'app' ? a.id : `${a.origen}:${a.id}`);
 
   // Guarda el último resultado (también al cambiar la autoevaluación de una pregunta de desarrollo).
@@ -393,8 +464,172 @@ export default function SupuestosPracticos({ onNavigateHome }: SupuestosPractico
     ? supuesto.preguntas.filter((p) => p.tipo === 'desarrollo' && autoeval[p.id] === undefined).length
     : 0;
 
+  const temasRepasables = progresoTemas.filter((t): t is ProgresoTemaSupuesto & { topicId: string } => t.topicId !== null);
+  const temasBajoProgreso = progresoTemas.filter((t) => t.porcentaje < 50);
+  const falladas = resultado ? resultado.total - resultado.aciertos : 0;
+
   return (
-    <div className="mx-auto mt-4 max-w-3xl space-y-5 sm:mt-8" id="supuestos-root">
+    <div className="mx-auto mt-4 max-w-3xl space-y-4 sm:mt-8 sm:space-y-5" id="supuestos-root">
+      <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1" role="group" aria-label="Modo de práctica">
+          <button
+            type="button"
+            aria-pressed={modo === 'guiado'}
+            onClick={() => setModo('guiado')}
+            className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              modo === 'guiado'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Modo guiado
+          </button>
+          <button
+            type="button"
+            aria-pressed={modo === 'examen'}
+            onClick={() => setModo('examen')}
+            className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              modo === 'examen'
+                ? 'bg-orange-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Modo examen
+          </button>
+        </div>
+        <p className="text-xs leading-snug text-slate-600">
+          {modo === 'guiado'
+            ? 'Puedes consultar la guía, fórmulas y pistas antes de responder.'
+            : 'Sin pistas ni fórmulas hasta corregir, como en el examen real.'}
+        </p>
+      </div>
+
+      {(supuesto.guiaDidactica || progresoTemas.length > 0) && (
+        <section
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+          aria-labelledby="antes-de-empezar-titulo"
+          id="antes-de-empezar"
+        >
+          <button
+            type="button"
+            aria-expanded={guiaAbierta}
+            onClick={() => setGuiaAbierta((v) => !v)}
+            className="flex min-h-12 w-full items-center justify-between gap-3 bg-slate-900 px-4 py-3 text-left text-white transition hover:bg-slate-800"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <BookOpen className="h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
+              <span id="antes-de-empezar-titulo" className="text-sm font-bold">
+                Antes de empezar
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              {progresoTemas.length > 0 && (
+                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-orange-200">
+                  {progresoTemas.map((t) => `T${t.tema}: ${t.porcentaje} %`).join(' · ')}
+                </span>
+              )}
+              {guiaAbierta ? (
+                <ChevronUp className="h-4 w-4 text-slate-300" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-slate-300" aria-hidden="true" />
+              )}
+            </span>
+          </button>
+
+          {guiaAbierta && (
+            <div className="space-y-4 p-4 sm:p-6">
+              {progresoTemas.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap gap-2">
+                    {progresoTemas.map((t) => (
+                      <div
+                        key={t.tema}
+                        className="flex min-w-0 flex-1 basis-40 flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-slate-800">Tema {t.tema}</span>
+                          <span className="font-bold text-slate-700">{t.porcentaje} % dominado</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+                          <div
+                            className="h-full rounded-full bg-orange-500 transition-all"
+                            style={{ width: `${Math.min(100, Math.max(0, t.porcentaje))}%` }}
+                          />
+                        </div>
+                        {t.total > 0 && (
+                          <span className="text-[11px] text-slate-500">
+                            {t.vistas}/{t.total} fichas vistas · {t.dominadas} dominadas
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {tienePocoProgreso && (
+                    <div className="space-y-2.5 rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs leading-relaxed text-slate-800">
+                      <p>
+                        {temasBajoProgreso.every((t) => t.vistas === 0)
+                          ? `Aún no has repasado ${temasBajoProgreso.map((t) => `el Tema ${t.tema}`).join(' ni ')}: conviene hacer unas fichas antes de atacar el caso.`
+                          : `Llevas poco progreso en ${temasBajoProgreso.map((t) => `el Tema ${t.tema} (${t.porcentaje} %)`).join(' y ')}: repasar sus fichas te ayudará a resolverlo con soltura.`}
+                      </p>
+                      {onOpenTopic && temasRepasables.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {temasRepasables.map((t) => (
+                            <button
+                              key={t.tema}
+                              type="button"
+                              onClick={() => onOpenTopic(t.topicId)}
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-orange-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-orange-700"
+                            >
+                              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                              Repasar fichas del Tema {t.tema}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {supuesto.guiaDidactica && (
+                <div className="space-y-3 text-sm">
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Qué leer primero</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700 break-words">
+                      {supuesto.guiaDidactica.queLeerPrimero}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Conceptos y fórmulas a memorizar
+                    </h3>
+                    <ul className="mt-1.5 space-y-1.5">
+                      {supuesto.guiaDidactica.conceptosClave.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-sm leading-snug text-slate-700">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" aria-hidden="true" />
+                          <span className="min-w-0 break-words">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      Primer paso para plantearlo
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700 break-words">
+                      {supuesto.guiaDidactica.primerPaso}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       <section className="space-y-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-8">
         <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
           {esPrivado ? 'Mi supuesto (privado)' : 'Supuesto práctico'}
@@ -434,6 +669,28 @@ export default function SupuestosPracticos({ onNavigateHome }: SupuestosPractico
           <p className="text-[11px] text-slate-500">
             No es la nota oficial: el tribunal califica de 0 a 10 la respuesta razonada.
           </p>
+          {onOpenTopic && temasRepasables.length > 0 && (
+            <div className="mt-3 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left">
+              <p className="text-xs leading-relaxed text-slate-700">
+                {falladas > 0
+                  ? `Has fallado ${falladas} ${falladas === 1 ? 'pregunta' : 'preguntas'}. Refuerza los conceptos con el repaso espaciado antes de repetir el caso:`
+                  : 'Buen resultado. Consolida lo aprendido en tu memoria a largo plazo con las fichas del tema:'}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {temasRepasables.map((t) => (
+                  <button
+                    key={t.tema}
+                    type="button"
+                    onClick={() => onOpenTopic(t.topicId)}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 text-orange-400" aria-hidden="true" />
+                    Repasar fichas del Tema {t.tema}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
@@ -448,6 +705,7 @@ export default function SupuestosPracticos({ onNavigateHome }: SupuestosPractico
             acierto={resultado?.porPregunta[p.id] ?? false}
             autoevaluacion={autoeval[p.id]}
             privado={esPrivado}
+            modo={modo}
             onResponder={(r) => setRespuestas((prev) => ({ ...prev, [p.id]: r }))}
             onAutoevaluar={(ok) => setAutoeval((prev) => ({ ...prev, [p.id]: ok }))}
           />
@@ -495,20 +753,26 @@ interface PreguntaViewProps {
   autoevaluacion: boolean | undefined;
   /** Supuesto privado: su enlace no se presenta como «oficial». */
   privado: boolean;
+  modo: ModoSupuesto;
   onResponder: (r: RespuestaSupuesto) => void;
   onAutoevaluar: (ok: boolean) => void;
 }
 
-function PreguntaView({ numero, pregunta: p, respuesta, corregida, acierto, autoevaluacion, privado, onResponder, onAutoevaluar }: PreguntaViewProps) {
+function PreguntaView({ numero, pregunta: p, respuesta, corregida, acierto, autoevaluacion, privado, modo, onResponder, onAutoevaluar }: PreguntaViewProps) {
   const url = enlace(p.fuente);
   const inputId = `${p.id}-valor`;
+  const [pistaAbierta, setPistaAbierta] = useState(false);
+
+  useEffect(() => {
+    setPistaAbierta(false);
+  }, [p.id, modo]);
   return (
     <li className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm" data-pregunta-id={p.id}>
       <fieldset className="min-w-0 space-y-3" disabled={corregida}>
         <legend className="text-sm font-semibold leading-snug text-slate-800 break-words">
           <span className="mr-1 text-orange-600">{numero}.</span>
-          {p.tipo === 'calculo' && <span className="mr-1 rounded bg-indigo-100 px-1.5 text-[11px] font-bold text-indigo-800">Cálculo</span>}
-          {p.tipo === 'desarrollo' && <span className="mr-1 rounded bg-indigo-100 px-1.5 text-[11px] font-bold text-indigo-800">Desarrollo</span>}
+          {p.tipo === 'calculo' && <span className="mr-1 rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-bold text-white">Cálculo</span>}
+          {p.tipo === 'desarrollo' && <span className="mr-1 rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-bold text-white">Desarrollo</span>}
           {p.enunciado}
         </legend>
 
@@ -582,12 +846,62 @@ function PreguntaView({ numero, pregunta: p, respuesta, corregida, acierto, auto
         )}
       </fieldset>
 
+      {modo === 'guiado' && !corregida && (
+        <div className="mt-3 border-t border-slate-100 pt-3">
+          <button
+            type="button"
+            aria-expanded={pistaAbierta}
+            onClick={() => setPistaAbierta((v) => !v)}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-800 transition hover:bg-orange-100"
+          >
+            <Lightbulb className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden="true" />
+            {p.tipo === 'calculo'
+              ? pistaAbierta
+                ? 'Ocultar pista y fórmula'
+                : 'Ver pista / fórmula'
+              : pistaAbierta
+                ? 'Ocultar pista'
+                : 'Ver pista / referencia'}
+          </button>
+
+          {pistaAbierta && (
+            <div className="mt-2.5 space-y-1.5 rounded-xl border border-orange-200 bg-orange-50/70 p-3 text-xs leading-relaxed text-slate-800">
+              {p.tipo === 'calculo' ? (
+                <>
+                  <p className="break-words">
+                    <span className="font-bold text-slate-900">Fórmula:</span>{' '}
+                    <span className="font-mono font-semibold text-slate-900">{p.formula}</span>
+                  </p>
+                  <p className="break-words">
+                    <span className="font-bold text-slate-900">Planteamiento:</span> {pistaPregunta(p)}
+                  </p>
+                  {p.localizacion && (
+                    <p className="text-[11px] text-slate-600 break-words">Referencia: {p.localizacion}</p>
+                  )}
+                </>
+              ) : (
+                <>
+                  {p.localizacion && (
+                    <p className="break-words">
+                      <span className="font-bold text-slate-900">Referencia:</span> {p.localizacion}
+                    </p>
+                  )}
+                  <p className="break-words">
+                    <span className="font-bold text-slate-900">Pista:</span> {pistaPregunta(p)}
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {corregida && (
         <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-sm">
           {p.tipo === 'desarrollo' ? (
             <>
-              <div className="rounded-xl bg-indigo-50 p-3 text-slate-800">
-                <p className="text-xs font-semibold text-indigo-900">Respuesta modelo</p>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-800">
+                <p className="text-xs font-semibold text-slate-900">Respuesta modelo</p>
                 <p className="mt-1 whitespace-pre-line break-words">{p.respuestaModelo}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Autoevaluación de la pregunta ${numero}`}>
@@ -623,8 +937,8 @@ function PreguntaView({ numero, pregunta: p, respuesta, corregida, acierto, auto
             </p>
           )}
           {p.tipo === 'calculo' && (p.formula || p.pasos.length > 0) && (
-            <div className="rounded-xl bg-indigo-50 p-3 text-slate-700">
-              {p.formula && <p className="text-xs font-semibold text-indigo-900">Fórmula: {p.formula}</p>}
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-700">
+              {p.formula && <p className="text-xs font-semibold text-slate-900">Fórmula: {p.formula}</p>}
               {p.pasos.length > 0 && (
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs">
                   {p.pasos.map((paso, i) => (
@@ -647,7 +961,7 @@ function PreguntaView({ numero, pregunta: p, respuesta, corregida, acierto, auto
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 font-semibold text-indigo-600 underline"
+                  className="inline-flex min-h-11 items-center gap-1 font-semibold text-orange-700 underline"
                 >
                   {privado ? 'Fuente' : etiquetaFuente(url)}{' '}
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />

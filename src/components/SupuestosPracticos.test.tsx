@@ -154,3 +154,77 @@ describe('Mis supuestos (privado)', () => {
     expect(screen.queryByRole('list', { name: 'Mis supuestos privados' })).toBeNull();
   });
 });
+
+describe('metodología didáctica en supuestos', () => {
+  it('los 10 supuestos tienen guía didáctica completa (qué leer, 3-5 conceptos y primer paso)', () => {
+    expect(SUPUESTOS).toHaveLength(10);
+    for (const s of SUPUESTOS) {
+      expect(s.guiaDidactica, `${s.id} sin guiaDidactica`).toBeDefined();
+      expect(s.guiaDidactica!.queLeerPrimero.trim().length).toBeGreaterThan(20);
+      expect(s.guiaDidactica!.conceptosClave.length).toBeGreaterThanOrEqual(3);
+      expect(s.guiaDidactica!.conceptosClave.length).toBeLessThanOrEqual(5);
+      expect(s.guiaDidactica!.primerPaso.trim().length).toBeGreaterThan(20);
+    }
+  });
+
+  it('muestra «Antes de empezar» desplegado con 0 % de progreso, botón a fichas, modo guiado/examen y pista de fórmula', async () => {
+    vi.stubEnv('VITE_FEATURE_REVISION_ADMIN', 'true');
+    const user = userEvent.setup();
+    const onOpenTopic = vi.fn();
+    render(<SupuestosPracticos onNavigateHome={() => {}} onOpenTopic={onOpenTopic} />);
+
+    const s = SUPUESTOS.find((x) => x.id === 'supuesto-t9-hidrostatica-01')!;
+    const abrir = await screen.findByRole('button', { name: new RegExp(s.titulo) });
+    await waitFor(() => expect(abrir).toBeEnabled());
+    await user.click(abrir);
+
+    // Arranca en Modo guiado por tener 0 % de progreso y con «Antes de empezar» desplegado
+    const btnGuiado = screen.getByRole('button', { name: 'Modo guiado' });
+    const btnExamen = screen.getByRole('button', { name: 'Modo examen' });
+    expect(btnGuiado).toHaveAttribute('aria-pressed', 'true');
+    expect(btnExamen).toHaveAttribute('aria-pressed', 'false');
+
+    const antes = document.querySelector<HTMLElement>('#antes-de-empezar')!;
+    expect(antes).toHaveTextContent('Antes de empezar');
+    expect(antes).toHaveTextContent('0 % dominado');
+    expect(antes).toHaveTextContent('Aún no has repasado el Tema 9');
+    expect(antes).toHaveTextContent('Qué leer primero');
+    expect(antes).toHaveTextContent('Conceptos y fórmulas a memorizar');
+    expect(antes).toHaveTextContent('Primer paso para plantearlo');
+
+    // Botón directo a repasar las fichas del Tema 9
+    await user.click(within(antes).getByRole('button', { name: /Repasar fichas del Tema 9/ }));
+    expect(onOpenTopic).toHaveBeenCalledWith('tema9');
+
+    // Plegar y desplegar «Antes de empezar»
+    const toggleGuia = within(antes).getByRole('button', { name: /Antes de empezar/ });
+    expect(toggleGuia).toHaveAttribute('aria-expanded', 'true');
+    await user.click(toggleGuia);
+    expect(toggleGuia).toHaveAttribute('aria-expanded', 'false');
+    expect(antes).not.toHaveTextContent('Qué leer primero');
+    await user.click(toggleGuia);
+    expect(toggleGuia).toHaveAttribute('aria-expanded', 'true');
+
+    // En Modo guiado, una pregunta de cálculo ofrece «Ver pista / fórmula» antes de responder
+    const pCalc = s.preguntas.find((p) => p.tipo === 'calculo')!;
+    const liCalc = document.querySelector<HTMLElement>(`[data-pregunta-id="${pCalc.id}"]`)!;
+    const btnPista = within(liCalc).getByRole('button', { name: 'Ver pista / fórmula' });
+    await user.click(btnPista);
+    expect(liCalc).toHaveTextContent(pCalc.tipo === 'calculo' ? pCalc.formula : '');
+    expect(liCalc).toHaveTextContent('Planteamiento:');
+
+    // Al cambiar a Modo examen, se ocultan todas las pistas y fórmulas antes de corregir
+    await user.click(btnExamen);
+    expect(btnExamen).toHaveAttribute('aria-pressed', 'true');
+    expect(within(liCalc).queryByRole('button', { name: /pista/i })).toBeNull();
+    expect(liCalc).not.toHaveTextContent('Planteamiento:');
+
+    // Al corregir, aparece el puente al repaso espaciado en el resumen final
+    await user.click(screen.getByRole('button', { name: /Corregir/ }));
+    const resumen = document.querySelector<HTMLElement>('#supuesto-resultado')!;
+    const btnPuente = within(resumen).getByRole('button', { name: /Repasar fichas del Tema 9/ });
+    await user.click(btnPuente);
+    expect(onOpenTopic).toHaveBeenCalledTimes(2);
+    expect(onOpenTopic).toHaveBeenLastCalledWith('tema9');
+  });
+});
