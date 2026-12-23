@@ -10,6 +10,7 @@ import FuenteOficial from './FuenteOficial';
 import { solicitarAlmacenamientoPersistente } from '../lib/almacenamientoPersistente';
 import VerEnEsquema from './VerEnEsquema';
 import ReportCardButton from './ReportCardButton';
+import AvisoRevisionTema from './AvisoRevisionTema';
 
 interface RecallDeckProps {
   deck: RecallDeckData;
@@ -138,6 +139,7 @@ function RecallDeckViewer({
           <p className="mt-1 text-sm text-slate-600">
             {deck.count} fichas de repaso con su fuente oficial.
           </p>
+          <AvisoRevisionTema tema={deck.tema} className="mt-2" />
         </div>
         <button
           type="button"

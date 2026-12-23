@@ -282,6 +282,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 25,
+      lote: 'lote03',
+      title: 'Tema 25 · lote 3: almacenamiento de productos químicos (RD 656/2017 ITC MIE APQ-1)',
+      count: 3,
+      source: 'RD 656/2017 ITC MIE APQ-1 art. 24 (BOE-A-2017-8755); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema25Lote03Recall').then((m) => m.TEMA25_LOTE03_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 28,
       lote: 'lote02',
       title: "Tema 28 · lote 2: alumbrado público, puesta a tierra, contactos, alta tensión y efectos de la corriente (REBT, RD 337/2014, RD 614/2001 y NTP 400)",
@@ -379,6 +389,24 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 11,
+      title: 'Tema 11 · Instalaciones de extinción con espuma (RIPCI, APQ-1 y RSCIEI)',
+      count: 44,
+      source: 'RD 513/2017 RIPCI (BOE-A-2017-6606), RD 656/2017 ITC MIE APQ-1 (BOE-A-2017-8755) y RD 164/2025 RSCIEI (BOE-A-2025-7190); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema11Recall').then((m) => m.TEMA11_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 18,
+      title: 'Tema 18 · Incendios estructurales (CTE DB SI)',
+      count: 48,
+      source: 'CTE DB SI (codigotecnico.org, versión de 4 de marzo de 2025, RD 164/2025); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema18Recall').then((m) => m.TEMA18_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 10,
       title: "Tema 10 · Abastecimiento de agua, hidrantes, BIE y columnas secas (RIPCI)",
       count: 34,
@@ -397,6 +425,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 8,
+      lote: 'lote02',
+      title: 'Tema 8 · lote 2: inflamabilidad, líquidos combustibles e incendios forestales (BOE y MITECO)',
+      count: 17,
+      source: 'RD 656/2017 ITC MIE APQ-0 y APQ-1 (BOE-A-2017-8755), Ley 43/2003 de Montes (BOE-A-2003-21339) y MITECO; fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema8Lote02Recall').then((m) => m.TEMA8_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 9,
       title: "Tema 9 · Hidráulica: fluidos, Bernoulli, descarga, pérdidas de carga y bombas centrífugas (BOE, INSST, IDAE/MITECO, CTE, UE)",
       count: 84,
@@ -412,6 +450,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
       source: "Fase 3 · RGC (BOE-A-2003-23514) y RGV (BOE-A-1999-1826), últ. act. publicada 26/06/2026; RD 159/2021 (BOE-A-2021-4194), últ. act. publicada 21/12/2022",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema14Recall').then((m) => m.TEMA14_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 14,
+      lote: 'lote02',
+      title: 'Tema 14 · lote 2: vehículos prioritarios, señales V, auxilio en vías, terminología y permisos C1/C/C+E (BOE)',
+      count: 88,
+      source: 'BOE, textos consolidados vigentes: RDL 6/2015 (Ley sobre Tráfico), RD 1428/2003 (Reglamento General de Circulación), RD 2822/1998 (Reglamento General de Vehículos), RD 159/2021 (auxilio en vías públicas) y RD 818/2009 (Reglamento General de Conductores); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema14Lote02Recall').then((m) => m.TEMA14_LOTE02_RECALL_CARDS),
   },
   {
     meta: {
@@ -452,12 +500,32 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 24,
+      lote: 'lote02',
+      title: 'Tema 24 · lote 2: enjambres, avispa velutina, intervención y marco legal (MITECO, DOE, BOE y EUR-Lex)',
+      count: 79,
+      source: 'MITECO (Estrategia estatal del avispón asiático y memoria técnica de Vespa spp.), DOE (Orden de 29/04/2021), BOE (RD 209/2002, Ley 42/2007 y Resolución de 7/11/2024) y EUR-Lex (Reglamento (UE) 2016/1141); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema24Lote02Recall').then((m) => m.TEMA24_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 20,
       title: "Tema 20 · Incendios forestales: Plan INFOEX (Decreto 132/2022, mod. 136/2024)",
       count: 24,
       source: "Fase 3 · Plan INFOEX: artículos 6, 7, 10-13 y 16 del Decreto 132/2022 en la redacción del Decreto 136/2024 (DOE nº 215, 05/11/2024)",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema20Recall').then((m) => m.TEMA20_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 20,
+      lote: 'lote02',
+      title: 'Tema 20 · lote 2: comportamiento, seguridad, autoprotección, táctica y herramientas (MITECO-CLIF, BOE y DOE)',
+      count: 87,
+      source: 'MITECO (documentos del CLIF: protocolo OACEL, normas de combate, situaciones de atención, fichas STOP y catálogo de herramientas), BOE (Ley 43/2003 de Montes, RD 38/2026 y Directriz básica de 2026) y DOE (Plan INFOEX consolidado); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema20Lote02Recall').then((m) => m.TEMA20_LOTE02_RECALL_CARDS),
   },
   {
     meta: {
