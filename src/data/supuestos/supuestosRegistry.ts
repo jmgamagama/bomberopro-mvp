@@ -7,7 +7,7 @@
  *
  * Revisión: cada supuesto se trata como un mazo más (`getDeckRevision(id)`), así que es
  * 'pendiente' mientras no figure en REVIEWED_DECKS y el alumno no lo ve. Es un filtro de
- * interfaz: el chunk con el contenido sigue en el build (docs/REVISION_MAZOS.md).
+ * interfaz; además, la build de producción quita los pendientes del artefacto (scripts/excluir-mazos-pendientes.ts).
  */
 import { getDeckRevision, type RecallRevision } from '../recallReview';
 import { canSeePendingDecks } from '../../utils/revisionAccess';

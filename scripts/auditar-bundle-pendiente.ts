@@ -4,7 +4,9 @@ import { REVIEWED_CARDS_IN_PENDING_DECKS } from '../src/data/recallCardReview';
 import { getDeckRevision } from '../src/data/recallReview';
 import { RECALL_DECKS } from '../src/data/recallRegistry';
 import { deckModulesFromRegistry } from './excluir-mazos-pendientes';
-import { findPendingCardLeaks, type RecallCardPayload } from './auditar-bundle-pendiente-lib';
+import { SUPUESTOS } from '../src/data/supuestos/supuestosData';
+import { SUPUESTOS_INDEX } from '../src/data/supuestos/supuestosRegistry';
+import { findPendingCardLeaks, findPendingSupuestoLeaks, type RecallCardPayload } from './auditar-bundle-pendiente-lib';
 
 interface PublicAsset {
   path: string;
@@ -108,7 +110,18 @@ async function main(): Promise<void> {
     throw new Error(`${leaks.length} fichas pendientes completas aparecen en dist:\n${examples}`);
   }
 
-  console.log(`Auditoría de bundle correcta: ${pendingCards.length} fichas de ${pendingDecks.length} mazos pendientes comprobadas; ninguna ficha completa aparece en dist.`);
+  // Los supuestos sin revisión tampoco pueden estar en dist (chunks perezosos incluidos).
+  const sinRevisar = new Set(SUPUESTOS_INDEX.filter((s) => s.revision !== 'revisado').map((s) => s.id));
+  const supuestosPendientes = SUPUESTOS.filter((s) => sinRevisar.has(s.id));
+  const supuestosLeaks = findPendingSupuestoLeaks(supuestosPendientes, assets);
+  if (supuestosLeaks.length > 0) {
+    const examples = supuestosLeaks.slice(0, 5)
+      .map(({ supuestoId, coincidencias, assetPaths }) => `${supuestoId} (${coincidencias} textos) → ${assetPaths.join(', ')}`)
+      .join('\n');
+    throw new Error(`${supuestosLeaks.length} supuestos pendientes aparecen en dist:\n${examples}`);
+  }
+
+  console.log(`Auditoría de bundle correcta: ${pendingCards.length} fichas de ${pendingDecks.length} mazos pendientes comprobadas; ninguna ficha completa aparece en dist. Supuestos sin revisar comprobados: ${supuestosPendientes.length}, ninguno en dist.`);
 }
 
 main().catch((error: unknown) => {
