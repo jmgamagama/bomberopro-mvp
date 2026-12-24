@@ -109,8 +109,8 @@ describe('registro central de recuerdo', () => {
     expect(RECALL_DECKS.some((d) => d.tema === 37)).toBe(true);
     // Temas sin permiso de uso de su fuente (docs/PERMISOS_FUENTES.md): no se cargan.
     // El tema 15 solo se carga desde fuentes oficiales gratuitas (INSST, BOE), nunca desde manuales.
-    // El tema 19 solo tiene un lote del BOE, pendiente de revisión: no se publica.
-    expect(RECALL_DECKS.filter((d) => d.tema === 19).map((d) => d.revision)).toEqual(['pendiente']);
+    // El tema 19 solo tiene un lote del BOE (aprobado el 24/12/2026).
+    expect(RECALL_DECKS.filter((d) => d.tema === 19).map((d) => d.revision)).toEqual(['revisado']);
   });
 
   it('agrupa los lotes del tema 36 en un único tema', () => {

@@ -1,4 +1,4 @@
-/** GENERADO por data/tema19/fichas_tema19_lote01.py desde el XML oficial. No editar a mano. Pendiente de revisión humana. */
+/** GENERADO por data/tema19/fichas_tema19_lote01.py desde el XML oficial. No editar a mano. Aprobado por JM el 24/12/2026. */
 
 export type Tema19RecallCard = {
   id: string;

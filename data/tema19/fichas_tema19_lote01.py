@@ -59,9 +59,9 @@ for n, (s, g, a, col, desc) in enumerate(SEL, 1):
 
 meta = {'tema': 19, 'lote': 'lote01', 'title': 'Tema 19 · lote 1: carga de fuego por sector industrial (RSCIEI, anexo I, tabla 1.3.5)',
         'count': len(fichas), 'source': 'BOE-A-2025-7190, anexo I, tabla 1.3.5. Parcial: no cubre estrategia ni táctica'}
-(ROOT / 'data/tema19/tema19_lote01_fichas.json').write_text(json.dumps({'tema': 19, 'estado': 'pendiente_revision', 'fichas': fichas}, ensure_ascii=False, indent=2) + '\n')
+(ROOT / 'data/tema19/tema19_lote01_fichas.json').write_text(json.dumps({'tema': 19, 'estado': 'revisado', 'fichas': fichas}, ensure_ascii=False, indent=2) + '\n')
 (ROOT / 'src/data/tema19Lote01Recall.ts').write_text(
-    '/** GENERADO por data/tema19/fichas_tema19_lote01.py desde el XML oficial. No editar a mano. Pendiente de revisión humana. */\n\n'
+    '/** GENERADO por data/tema19/fichas_tema19_lote01.py desde el XML oficial. No editar a mano. Aprobado por JM el 24/12/2026. */\n\n'
     'export type Tema19RecallCard = {\n  id: string;\n  orden: number;\n  concepto: string;\n  respuesta: string;\n  fuente: string;\n  localizacion: string;\n  apartado: string;\n};\n\n'
     f'export const TEMA19_LOTE01_RECALL_META = {json.dumps(meta, ensure_ascii=False, indent=2)} as const;\n\n'
     f'export const TEMA19_LOTE01_RECALL_CARDS: Tema19RecallCard[] = {json.dumps(fichas, ensure_ascii=False, indent=2)};\n')

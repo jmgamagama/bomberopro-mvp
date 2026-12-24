@@ -48,7 +48,7 @@ describe('INSST por lotes: se abren solo las fichas literales en la página cita
 
   it('cuántas se abren: T8 25 de 25, T9 25 de 84 (8 de la NTP 362 abiertas el 02/11/2026), T12-lote02 23, T13-lote02 47, T22-lote02 27', () => {
     expect((Object.keys(MAZOS) as Mazo[]).map(vistas)).toEqual([25, 81, 23, 47, 27]);
-    expect(getVisibleTotalCards()).toBe(3450);
+    expect(getVisibleTotalCards()).toBe(3460);
     expect(['tema8', 'tema12-lote02', 'tema13-lote02', 'tema22-lote02'].map(getDeckRevision)).toEqual(['revisado', 'revisado', 'revisado', 'revisado']);
     expect(getDeckRevision('tema9')).toBe('pendiente');
   });

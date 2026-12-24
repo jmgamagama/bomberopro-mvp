@@ -54,7 +54,7 @@ describe('MaterialTema', () => {
   });
 
   it('tema sin material: dice qué tiene y qué no, sin pantalla vacía', async () => {
-    render(<MaterialTema userId="u" onExit={() => {}} tema={19} />);
+    render(<MaterialTema userId="u" onExit={() => {}} tema={21} />);
     const estado = screen.getByTestId('estado-tema');
     expect(await within(estado).findByText(/Conceptos: ninguno publicado/)).toBeInTheDocument();
     expect(within(estado).getByText(/Esquema: todavía no/)).toBeInTheDocument();

@@ -60,6 +60,6 @@ describe('T9 · NTP 362 (INSST): solo se abren las fichas literales con página 
   it('T9 sigue pendiente (25 de 84 visibles); total visible 2.878 → 2.886', () => {
     expect(getDeckRevision('tema9')).toBe('pendiente');
     expect(TEMA9_RECALL_CARDS.filter((c) => isCardVisible('tema9', c.id))).toHaveLength(81);
-    expect(getVisibleTotalCards()).toBe(3450);
+    expect(getVisibleTotalCards()).toBe(3460);
   });
 });

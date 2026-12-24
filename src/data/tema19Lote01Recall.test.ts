@@ -7,8 +7,8 @@ import { getDeckRevision } from './recallReview';
 const xml = readFileSync(resolve(__dirname, '../../data/fuentes/BOE-A-2025-7190/texto.xml'), 'utf8');
 
 describe('tema 19 · lote 1 (RSCIEI, tabla 1.3.5)', () => {
-  it('sigue pendiente de revisión humana: el alumno no lo ve', () => {
-    expect(getDeckRevision('tema19-lote01')).toBe('pendiente');
+  it('está publicado tras la aprobación de JM del 24/12/2026', () => {
+    expect(getDeckRevision('tema19-lote01')).toBe('revisado');
   });
 
   it('cada cifra está en el texto oficial y cita la fuente', () => {
