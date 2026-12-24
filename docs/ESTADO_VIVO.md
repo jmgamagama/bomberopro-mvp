@@ -3,12 +3,11 @@
 > Todo chat/agente lee este fichero primero y lo actualiza al cerrar (máx. 60 líneas; lo viejo va a `docs/ESTADO_PROYECTO.md`, que es histórico).
 > Última revisión estratégica: 2026-11-04 (JM). Equipo de agentes revisado por Claude el 08/11 (etiquetas y PR abiertas, el 10/11). Datos operativos de entornos/BD siguientes verificados por Claude el 02/11; **no se han vuelto a verificar contra producción**. Si tienen más de 7 días, desconfía y verifica.
 
-## Verificado por Claude el 23/12 (manda sobre lo de abajo si choca)
-- Producción (lectura): bomberopro.com 200, mismo bundle que bomberopro-mvp.vercel.app. Registro cerrado (`piloto_config.registro_cerrado`, código con cupo 10, 1 usado). 23 cuentas confirmadas, **ninguna entrada desde el 22/11**: piloto parado. Migraciones aplicadas hasta la 61 + `catalogo_publico_totales`.
-- Fusionadas con «sí» de JM (23/12): #340 (mazos internos fuera de todo build; bundle publicado auditado sin material interno) y #341. CI de main en verde.
-- Staging igualado a producción en el motor: 56, 59 (sobre la 61) y 37 aplicadas; huellas idénticas de `_concept_session`, `get_topic_study_questions`, `get_topic_questions_v2`, `_record_attempt_v2_unfiltered`. Las demás diferencias son solo comentarios.
-- #342 (migración 64): «sí» de JM condicionado a re-ensayarla en staging sobre la base igualada; el ensayo espera a que JM acepte el aviso de Supabase.
-- Migración 65 (PR `claude/simulacro-fallos-a-repaso`): los fallos del simulacro programan repaso. Aplicada y ensayada en staging; producción espera «sí».
+## Verificado por Claude el 23-24/12 (manda sobre lo de abajo si choca)
+- Producción (lectura): bomberopro.com 200. Registro cerrado (invitados o código del piloto, cupo 10, 1 usado). 23 cuentas, **ninguna entrada desde el 22/11**: piloto parado.
+- Fusionadas con «sí» de JM: #340, #341 (23/12) y #345 (migración 65 aplicada en producción, huella `9a479923`): los fallos del simulacro programan repaso.
+- Staging igualado a producción en el motor (56, 59 sobre la 61, 37, 65). Además tiene la 66 (#346, sin producción), que no toca las funciones que parchea la 64 (huellas `905f5f06` / `ed6553ef` iguales en staging y producción el 24/12).
+- #342 (migración 64): «sí» de JM condicionado al ensayo en staging. Script para el editor SQL: `revisiones/342/ensayo-64-staging.sql` (archivos del proyecto). No aplicada.
 
 ## Decisión de producto (JM, 04/11) — ÚNICAMENTE CPEI Badajoz
 - **Contenido equilibrado para beta:** los 40 temas conservan esquema oficial, cobertura por epígrafe visible y acceso solo a desarrollo, conceptos, preguntas y fichas editorialmente validados. «Parcial» nunca equivale a «completo».
