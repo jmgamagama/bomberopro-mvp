@@ -66,6 +66,8 @@
 
 12. Claude → inicio con un solo cuadro «Tu progreso» (informe de Roberto 18/11): PR en borrador desde `claude/project-thread-0wewrc`, solo cliente, sin migración. Los otros 3 puntos del informe (botones 10/25/60/ilimitado, temas 39+40 con 10 preguntas repetidas, simulacro como herramienta del profesor) siguen sin hilo.
 
+15. Claude → ruta de estudio por peso en examen (23/12): migración 66 (orden de conceptos nuevos por nivel y, dentro, por turnos según `topics.peso_examen`; indicador «Examen cubierto» en `get_concept_progress(NULL)`) + cuadro en el inicio. Aplicada y comprobada en staging; PR en borrador `claude/project-thread-nd81ni`. Producción espera «sí» de JM. Independiente de la 64 (no tocan las mismas funciones).
+
 ## Decisiones cerradas (no reabrir sin dato nuevo)
 - Paleta A «Brasa y Noche»; estado = icono + texto + contorno, relleno sólido solo en acciones. Marca: gota azul marino, blanca y amarilla en todas partes.
 - WhatsApp como tutor IA descartado (restricciones Meta 2026); Telegram o app de Claude.

@@ -4,11 +4,45 @@
  * «Tu progreso» al final del inicio (RemoteDashboard).
  */
 import type { RemoteConceptState } from '../lib/useRemoteConceptProgress';
+import type { ExamCoverage } from '../lib/conceptEngine';
 import { STATE_LABELS } from '../lib/conceptStateLabels';
 import Skeleton from './Skeleton';
 
 const ORDEN = ['por_aprender', 'aprendiendo', 'debil', 'dominado', 'consolidado'] as const;
 const miles = (n: number) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions).format(n);
+const decimal = (n: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+
+/** Datos utilizables del indicador; si el servidor no los manda (o vienen mal), no se muestra nada. */
+function examenValido(e: ExamCoverage | null | undefined): e is ExamCoverage {
+  return !!e && [e.total, e.cubierto, e.disponible].every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0) && e.total > 0;
+}
+
+/**
+ * «Examen cubierto» (migración 66): un único número que traduce el estudio a lo que importa,
+ * las preguntas del examen. Es orientativo (pesos de cinco exámenes) y no es una nota.
+ */
+export function ExamenCubierto({ examen }: { examen: ExamCoverage }) {
+  const total = Math.round(examen.total);
+  const pct = (n: number) => Math.min(100, Math.max(0, (n / examen.total) * 100));
+  return (
+    <div id="examen-cubierto" className="mt-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5">
+      <p className="text-xs font-semibold text-slate-700">Examen cubierto</p>
+      <p className="mt-0.5 text-slate-900">
+        <strong className="text-2xl font-black tabular-nums" data-cubierto>{decimal(examen.cubierto)}</strong>
+        <span className="text-sm"> de {total} preguntas</span>
+      </p>
+      <div className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+        <div className="absolute inset-y-0 left-0 bg-slate-300" style={{ width: `${pct(examen.disponible)}%` }} />
+        <div className="absolute inset-y-0 left-0 bg-[#C2410C]" style={{ width: `${pct(examen.cubierto)}%` }} />
+      </div>
+      <p className="mt-1.5 text-xs text-slate-700">
+        Lo que ya sabes, según lo que suele caer de cada tema. Con el temario disponible hoy puedes llegar a{' '}
+        <strong className="text-slate-900" data-disponible>{decimal(examen.disponible)}</strong>.
+        Es orientativo: sale de cinco exámenes anteriores, no es una nota.
+      </p>
+    </div>
+  );
+}
 
 export default function ProgresoCuenta({ state, onRetry }: { state: RemoteConceptState; onRetry?: () => void }) {
   if (state.status === 'loading') return <Skeleton label="Cargando el progreso de tu cuenta…" className="mt-2" />;
@@ -24,6 +58,7 @@ export default function ProgresoCuenta({ state, onRetry }: { state: RemoteConcep
   if (!p || p.total === 0) return <p className="mt-2 text-sm text-slate-600">Todavía no hay conceptos disponibles para estudiar. Puedes practicar por temas.</p>;
   return (
     <div id="progreso-cuenta">
+      {examenValido(p.examen) && <ExamenCubierto examen={p.examen} />}
       <dl className="mt-2 grid grid-cols-2 gap-2 min-[400px]:grid-cols-3 sm:grid-cols-5" id="progreso-estados">
         {ORDEN.map((name) => (
           <div key={name} className="rounded-xl bg-slate-50 px-2.5 py-2" data-estado={name}>
