@@ -219,13 +219,17 @@ export interface RecallTopic {
 /** Nombre de los temas que se cargan por lotes (bloque del temario, tema36_lotes.md). */
 // Nombre corto (del Anexo I de las bases, data/temario/cpei-badajoz-2026-anexo1.md) para los temas con varios lotes.
 const TOPIC_NAMES: Record<number, string> = {
+  8: 'Teoría del fuego y explosiones',
   10: 'El agua: abastecimiento, hidrantes, BIE, mangueras y lanzas',
   12: 'Mecanismos de extinción, agentes extintores y extintores portátiles',
   13: 'Equipos de protección individual para bomberos',
+  14: 'Vehículos contra incendios y de servicios auxiliares',
   16: 'Material de comunicaciones y fundamentos de las comunicaciones',
+  20: 'Incendios forestales',
   21: 'Accidentes de tráfico y excarcelación',
   22: 'Rescate en altura y espacios confinados',
   23: 'Intervención en inundaciones, ríos y riadas',
+  24: 'Intervenciones con himenópteros',
   25: 'Mercancías peligrosas (ADR)',
   27: 'Edificios y construcciones: elementos estructurales y cargas',
   28: 'Electricidad',
