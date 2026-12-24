@@ -22,22 +22,27 @@ function examenValido(e: ExamCoverage | null | undefined): e is ExamCoverage {
  * las preguntas del examen. Es orientativo (pesos de cinco exámenes) y no es una nota.
  */
 export function ExamenCubierto({ examen }: { examen: ExamCoverage }) {
+  // Los pesos suman 50,1 y no 50 justo: se escala todo al total que se muestra, para que nunca
+  // aparezca «50,1 de 50» (revisión del 24/12/2026).
   const total = Math.round(examen.total);
-  const pct = (n: number) => Math.min(100, Math.max(0, (n / examen.total) * 100));
+  const escala = total / examen.total;
+  const cubierto = Math.min(examen.cubierto * escala, total);
+  const disponible = Math.min(examen.disponible * escala, total);
+  const pct = (n: number) => Math.min(100, Math.max(0, (n / total) * 100));
   return (
     <div id="examen-cubierto" className="mt-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5">
       <p className="text-xs font-semibold text-slate-700">Examen cubierto</p>
       <p className="mt-0.5 text-slate-900">
-        <strong className="text-2xl font-black tabular-nums" data-cubierto>{decimal(examen.cubierto)}</strong>
+        <strong className="text-2xl font-black tabular-nums" data-cubierto>{decimal(cubierto)}</strong>
         <span className="text-sm"> de {total} preguntas</span>
       </p>
       <div className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
-        <div className="absolute inset-y-0 left-0 bg-slate-300" style={{ width: `${pct(examen.disponible)}%` }} />
-        <div className="absolute inset-y-0 left-0 bg-[#C2410C]" style={{ width: `${pct(examen.cubierto)}%` }} />
+        <div className="absolute inset-y-0 left-0 bg-slate-300" style={{ width: `${pct(disponible)}%` }} />
+        <div className="absolute inset-y-0 left-0 bg-[#C2410C]" style={{ width: `${pct(cubierto)}%` }} />
       </div>
       <p className="mt-1.5 text-xs text-slate-700">
         Lo que ya sabes, según lo que suele caer de cada tema. Con el temario disponible hoy puedes llegar a{' '}
-        <strong className="text-slate-900" data-disponible>{decimal(examen.disponible)}</strong>.
+        <strong className="text-slate-900" data-disponible>{decimal(disponible)}</strong>.
         Es orientativo: sale de cinco exámenes anteriores, no es una nota.
       </p>
     </div>

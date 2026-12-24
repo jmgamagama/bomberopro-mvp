@@ -67,7 +67,7 @@
 
 12. Claude → inicio con un solo cuadro «Tu progreso» (informe de Roberto 18/11): PR en borrador desde `claude/project-thread-0wewrc`, solo cliente, sin migración. Los otros 3 puntos del informe (botones 10/25/60/ilimitado, temas 39+40 con 10 preguntas repetidas, simulacro como herramienta del profesor) siguen sin hilo.
 
-15. Claude → ruta de estudio por peso en examen (23/12): migración 66 (orden de conceptos nuevos por nivel y, dentro, por turnos según `topics.peso_examen`; indicador «Examen cubierto» en `get_concept_progress(NULL)`) + cuadro en el inicio. Aplicada y comprobada en staging; PR en borrador `claude/project-thread-nd81ni`. Producción espera «sí» de JM. Independiente de la 64 (no tocan las mismas funciones).
+15. Claude → ruta de estudio por peso en examen: migración 66 + cuadro «Examen cubierto» EN PRODUCCIÓN desde el 24/12 (PR #346, «sí» de JM). La revisión independiente (Codex sin cupo) halló que, a un alumno sin plan pro, la sesión de todos los temas se quedaba casi sin conceptos nuevos (hoy las 23 cuentas son pro). Arreglo y 4 ajustes menores en la migración 67 (PR en borrador `claude/ruta-peso-examen-ajustes`), aplicada en staging; producción espera «sí».
 
 ## Decisiones cerradas (no reabrir sin dato nuevo)
 - Paleta A «Brasa y Noche»; estado = icono + texto + contorno, relleno sólido solo en acciones. Marca: gota azul marino, blanca y amarilla en todas partes.
