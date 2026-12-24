@@ -54,6 +54,7 @@ const EXPECTED_DECKS: Array<[string, string, number]> = [
   ['tema16-lote02', 'T16·2', 21],
   ['tema17', 'T17', 14],
   ['tema18', 'T18', 48],
+  ['tema19-lote01', 'T19·1', 28],
   ['tema20', 'T20', 24],
   ['tema20-lote02', 'T20·2', 87],
   ['tema21', 'T21', 42],
@@ -95,10 +96,10 @@ const EXPECTED_DECKS: Array<[string, string, number]> = [
   ['tema39', 'T39', 149],
   ['tema40', 'T40', 213],
 ];
-const EXPECTED_TOPICS = ["tema1", "tema2", "tema3", "tema4", "tema5", "tema6", "tema7", "tema8", "tema9", "tema10", "tema11", "tema12", "tema13", "tema14", "tema15", "tema16", "tema17", "tema18", "tema20", "tema21", "tema22", "tema23", "tema24", "tema25", "tema26", "tema27", "tema28", "tema29", "tema30", "tema31", "tema32", "tema33", "tema34", "tema35", "tema36", "tema37", "tema38", "tema39", "tema40"];
+const EXPECTED_TOPICS = ["tema1", "tema2", "tema3", "tema4", "tema5", "tema6", "tema7", "tema8", "tema9", "tema10", "tema11", "tema12", "tema13", "tema14", "tema15", "tema16", "tema17", "tema18", "tema19", "tema20", "tema21", "tema22", "tema23", "tema24", "tema25", "tema26", "tema27", "tema28", "tema29", "tema30", "tema31", "tema32", "tema33", "tema34", "tema35", "tema36", "tema37", "tema38", "tema39", "tema40"];
 const EXPECTED_BLOQUES = [["comun", "Parte común"], ["especifica", "Parte específica"]];
-const EXPECTED_TOTAL = 3808;
-const EXPECTED_COVERAGE = '1, 2, 3, 4, 5, 6, 7, 8 (lote 02), 9, 10 (lote 02), 11, 12 (lote 02), 13 (lote 02), 14 (lote 02), 15, 16 (lote 02), 17, 18, 20 (lote 02), 21 (lote 02), 22 (lote 02), 23 (lote 02), 24 (lote 02), 25 (lotes 02 a 03), 26, 27 (lote 02), 28 (lote 02), 29, 30, 31, 32, 33 (lote 02), 34 (lotes 01 a 03), 35, 36 (lotes 01 a 08), 37, 38, 39 y 40';
+const EXPECTED_TOTAL = 3836;
+const EXPECTED_COVERAGE = '1, 2, 3, 4, 5, 6, 7, 8 (lote 02), 9, 10 (lote 02), 11, 12 (lote 02), 13 (lote 02), 14 (lote 02), 15, 16 (lote 02), 17, 18, 19 (lote 01), 20 (lote 02), 21 (lote 02), 22 (lote 02), 23 (lote 02), 24 (lote 02), 25 (lotes 02 a 03), 26, 27 (lote 02), 28 (lote 02), 29, 30, 31, 32, 33 (lote 02), 34 (lotes 01 a 03), 35, 36 (lotes 01 a 08), 37, 38, 39 y 40';
 // </generado:fase2>
 
 describe('registro central de recuerdo', () => {
@@ -108,7 +109,8 @@ describe('registro central de recuerdo', () => {
     expect(RECALL_DECKS.some((d) => d.tema === 37)).toBe(true);
     // Temas sin permiso de uso de su fuente (docs/PERMISOS_FUENTES.md): no se cargan.
     // El tema 15 solo se carga desde fuentes oficiales gratuitas (INSST, BOE), nunca desde manuales.
-    expect(RECALL_DECKS.some((d) => [19].includes(d.tema))).toBe(false);
+    // El tema 19 solo tiene un lote del BOE, pendiente de revisión: no se publica.
+    expect(RECALL_DECKS.filter((d) => d.tema === 19).map((d) => d.revision)).toEqual(['pendiente']);
   });
 
   it('agrupa los lotes del tema 36 en un único tema', () => {
@@ -120,7 +122,7 @@ describe('registro central de recuerdo', () => {
     expect(getRecallTopic('tema40')!.title).toBe(getRecallDeck('tema40').title);
     expect(toTopicId('tema36-lote02')).toBe('tema36');
     expect(toTopicId('tema40')).toBe('tema40');
-    expect(toTopicId('tema19')).toBeNull();
+    expect(toTopicId('tema99')).toBeNull();
   });
 
   it('agrupa los temas por bloque del temario (1-7 común, 8-40 específica)', () => {
