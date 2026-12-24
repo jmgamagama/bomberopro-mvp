@@ -57,6 +57,7 @@ export const REVIEWED_DECKS: Readonly<Record<string, DeckReview>> = {
   'tema8-lote02': revisado('17 fichas de fuentes oficiales públicas (BOE y MITECO); las 63 fichas INSST del lote se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
   'tema11': revisado('44 fichas de fuentes oficiales públicas (RIPCI, APQ-1 y RSCIEI en BOE); las 13 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
   'tema14-lote02': revisado('88 fichas de normativa de tráfico y vehículos prioritarios (BOE)', 'docs/REVISION_MAZOS.md'),
+  'tema19-lote01': revisado('10 fichas de la tabla 1.3.5 del anexo I del RSCIEI (BOE-A-2025-7190), aprobadas por JM el 24/12/2026; cobertura parcial del tema', 'data/tema19/tema19_lote01_calidad.md'),
   'tema18': revisado('48 fichas del CTE DB SI (codigotecnico.org); las 39 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
   'tema20-lote02': revisado('87 fichas de incendios forestales (MITECO-CLIF, BOE y DOE); las 3 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
   'tema24-lote02': revisado('79 fichas sobre avispa velutina y enjambres (MITECO, DOE, BOE y EUR-Lex); las 2 fichas INSST se reservan en bomberopro-editorial', 'docs/REVISION_MAZOS.md'),
