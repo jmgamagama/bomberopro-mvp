@@ -47,6 +47,9 @@ jobs:
       - name: Audit unpublished recall cards in public build
         run: npm run auditar:bundle-pendiente
 
+      - name: Auditoría de fichas ejecutable y al día
+        run: npm run auditar:fichas && git diff --exit-code -- docs/AUDITORIA_FICHAS.md
+
       - name: Test
         run: npm run test
 
@@ -65,3 +68,4 @@ jobs:
           node supabase/tests/question_delivery_sessions_52.pglite.mjs
           node supabase/tests/cross_mode_recency_299.pglite.mjs
           node supabase/tests/solape_modos_64.pglite.mjs
+          node supabase/tests/simulacro_fallos_65.pglite.mjs

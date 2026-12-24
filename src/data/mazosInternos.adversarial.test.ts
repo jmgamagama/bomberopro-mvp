@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * QA adversarial de la bandera VITE_INTERNAL_DECKS_FROM_SERVER (issue #333, tras #329).
+ * QA adversarial de los mazos internos servidos desde el servidor (issue #333, tras #329).
  * La RPC get_recall_deck_cards se simula con los mismos errores que la migración 38 (42501
  * not_authenticated / plan_required): nunca se llama a Supabase real. Informe:
  * docs/QA_BANDERA_MAZOS_INTERNOS_2026-11-20.md.
@@ -31,9 +31,9 @@ function instalarServidor() {
   });
 }
 
-async function app(env: { internal?: boolean } = { internal: true }) {
+async function app() {
   vi.resetModules();
-  vi.stubEnv('VITE_INTERNAL_DECKS_FROM_SERVER', env.internal ? 'true' : '');
+  vi.stubEnv('VITE_INTERNAL_DECKS_TEST_FIXTURE', 'false');
   vi.stubEnv('VITE_PRO_DECKS_FROM_SERVER', '');
   const owner = await import('../utils/localOwner');
   const registry = await import('./recallRegistry');
@@ -96,6 +96,76 @@ describe('red caída con la copia offline de otra cuenta', () => {
 });
 
 describe('cambio de cuenta en el mismo navegador (sin recargar la pestaña)', () => {
+  const ficha = { id: 'demo-1', orden: 1, concepto: 'Prueba', respuesta: 'A', fuente: 'Ficticia' };
+  it('al volver a A pide otra descarga y conserva la nueva aunque la anterior llegue después', async () => {
+    const r = await app();
+    sesion(r, 'a');
+    let soltar!: () => void;
+    const lote = (respuesta: string) => Array.from({ length: 198 }, (_, i) =>
+      ({ ...ficha, id: 'demo-' + i, orden: i + 1, respuesta }));
+    rpc.mockImplementationOnce(() => new Promise(resolve => {
+      soltar = () => resolve({ data: lote('anterior'), error: null });
+    })).mockResolvedValueOnce({ data: lote('actual'), error: null });
+    const anterior = r.loadRawRecallDeckCards('tema38');
+    await vi.waitFor(() => expect(rpc).toHaveBeenCalledOnce());
+    sesion(r, 'b');
+    sesion(r, 'a');
+    const actual = r.loadRawRecallDeckCards('tema38');
+    expect(actual).not.toBe(anterior);
+    expect((await actual)[0].respuesta).toBe('actual');
+    soltar();
+    await expect(anterior).rejects.toThrow();
+    expect(r.getLoadedDeckCards('tema38')?.[0].respuesta).toBe('actual');
+    const cache = await import('./serverDeckCache');
+    expect(cache.readServerDeckCache('tema38')?.[0].respuesta).toBe('actual');
+  });
+
+  async function prepararRespuesta() {
+    const r = await app();
+    sesion(r, 'a');
+    let responder!: (result: unknown) => void;
+    rpc.mockImplementationOnce(() => new Promise(resolve => { responder = resolve; }));
+    const solicitud = r.loadServerDeckCards('tema38');
+    await vi.waitFor(() => expect(rpc).toHaveBeenCalled());
+    return { r, responder, solicitud };
+  }
+
+  it('no escribe la respuesta de A en la copia persistente de B', async () => {
+    const { r, responder, solicitud } = await prepararRespuesta();
+    sesion(r, 'b');
+    responder({ data: [ficha], error: null });
+    await solicitud.catch(() => undefined);
+    expect(localStorage.getItem(`${KEY}:tema38:b`) === null).toBe(true);
+    await expect(solicitud).rejects.toThrow();
+  });
+
+  it.each(['plan_required', 'sin red'])('un error tardío de A no borra ni devuelve la copia de B (%s)', async (message) => {
+    const { r, responder, solicitud } = await prepararRespuesta();
+    sesion(r, 'b');
+    const cache = await import('./serverDeckCache');
+    cache.saveServerDeckCache('tema38', [{ ...ficha, respuesta: 'B', localizacion: '', apartado: '' }]);
+    responder({ data: null, error: { message } });
+    await solicitud.catch(() => undefined);
+    expect(cache.readServerDeckCache('tema38')?.[0].respuesta).toBe('B');
+    await expect(solicitud).rejects.toBeTruthy();
+  });
+
+  it('descarta la descarga anterior aunque se vuelva a A', async () => {
+    const { r, responder, solicitud } = await prepararRespuesta();
+    sesion(r, null);
+    sesion(r, 'a');
+    responder({ data: [ficha], error: null });
+    await expect(solicitud).rejects.toThrow();
+    expect(localStorage.getItem(`${KEY}:tema38:a`)).toBeNull();
+  });
+
+  it('renovar la misma cuenta conserva la descarga en curso', async () => {
+    const { r, responder, solicitud } = await prepararRespuesta();
+    sesion(r, 'a');
+    responder({ data: [ficha], error: null });
+    await expect(solicitud).resolves.toEqual([ficha]);
+  });
+
   it('tras cerrar sesión, el invitado no recibe de memoria los mazos internos de la cuenta anterior', async () => {
     const r = await app();
     sesion(r, 'pro-a@example.com');
@@ -205,7 +275,7 @@ describe('Sesión diaria y simulacro con T38-40 fuera del bundle', () => {
 
   it('simulacro de muestra (invitado): 9 preguntas sin T38-40 y el reparto 30 % no lanza', async () => {
     vi.resetModules();
-    vi.stubEnv('VITE_INTERNAL_DECKS_FROM_SERVER', 'true');
+    vi.stubEnv('VITE_INTERNAL_DECKS_TEST_FIXTURE', 'false');
     const { INITIAL_QUESTIONS } = await import('./initialData');
     const { arrangeBlueprint, isLocalTopic } = await import('../utils/examBlueprint');
     expect(INITIAL_QUESTIONS).toHaveLength(9);

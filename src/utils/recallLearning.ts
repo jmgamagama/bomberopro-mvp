@@ -5,9 +5,9 @@
  * Estados por ficha:
  * - NO_EVALUADO: nunca autoevaluada.
  * - REFORZAR: la última vez no la sabía.
- * - EN_PROGRESO: la última vez fue «Dudosa» y aún no tiene dos recuerdos espaciados.
+ * - EN_PROGRESO: la última vez fue «Dudosa».
  * - COMPROBAR: la recordó, pero todavía sin confirmar en otro día (un solo recuerdo espaciado).
- * - CONSOLIDADO: al menos dos recuerdos espaciados seguidos (días distintos) y el último no fallado.
+ * - CONSOLIDADO: al menos dos recuerdos espaciados seguidos (días distintos) y la última nota «Bien».
  *   Repasar antes de tiempo o repetir el mismo día no suma (scheduleReview no aumenta `reps`).
  *   «Consolidado» es un estado de trabajo, no una garantía: se vuelve a comprobar en cada repaso.
  *
@@ -33,8 +33,8 @@ export const LEARNING_STATE_LABELS: Record<LearningState, string> = {
 export function learningState(s: CardSrs | undefined): LearningState {
   if (!s) return 'NO_EVALUADO';
   if (s.lastGrade === GRADE_AGAIN) return 'REFORZAR';
-  if (s.reps >= 2) return 'CONSOLIDADO';
   if (s.lastGrade === GRADE_HARD) return 'EN_PROGRESO';
+  if (s.reps >= 2) return 'CONSOLIDADO';
   return 'COMPROBAR';
 }
 

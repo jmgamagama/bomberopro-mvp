@@ -25,7 +25,7 @@ import { trackFunnel } from '../lib/funnel';
 import { countAnswerChange } from '../utils/attempt';
 import { optionLetter, shuffleAllOptions } from '../utils/shuffleOptions';
 import { descartarSimulacroEnCurso, guardarSimulacroEnCurso, recuperarSimulacroEnCurso } from '../utils/simulacroEnCurso';
-import { describeCheckError, fetchQuestionSession, gradeExam, isAnswerLimitError, withRevealedKey, type AnswerCheck } from '../lib/secureQuestions';
+import { describeCheckError, fetchQuestionSession, gradeExam, isAnswerLimitError, isQuestionSessionExpired, withRevealedKey, type AnswerCheck } from '../lib/secureQuestions';
 
 interface MockExamProps {
   microconcepts: Microconcept[];
@@ -38,6 +38,7 @@ interface MockExamProps {
       confidence: ConfidenceLevel;
       responseTime: number;
       answerChanges: number;
+      level: Question['level'] | number;
     }[],
     totalQuestions?: number
   ) => void;
@@ -137,11 +138,16 @@ export default function MockExam({
   ownerId = null
 }: MockExamProps) {
   // Intento a medias de esta cuenta que se quedó sin sesión (solo con preguntas del servidor).
-  const [recuperado] = useState(() => (ownerId && useServerQuestions ? recuperarSimulacroEnCurso(ownerId) : null));
+  const [recuperado, setRecuperado] = useState(() => (ownerId && useServerQuestions ? recuperarSimulacroEnCurso(ownerId) : null));
   const [examStarted, setExamStarted] = useState(() => recuperado !== null);
   const [examFinished, setExamFinished] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [questions, setQuestions] = useState<Question[]>(() => recuperado?.questions ?? []);
+  // grade_exam_v3 solo admite reintentos con las mismas respuestas.
+  const [submission, setSubmission] = useState<'editing' | 'grading' | 'retry'>(
+    recuperado?.submitted ? 'retry' : 'editing'
+  );
+  const submitted = submission !== 'editing';
   const [gradeError, setGradeError] = useState<string | null>(null);
   const [sampleMode, setSampleMode] = useState(() => recuperado?.sampleMode ?? false);
   const [blueprintWarning, setBlueprintWarning] = useState<string | null>(() => recuperado?.blueprintWarning ?? null);
@@ -155,7 +161,7 @@ export default function MockExam({
   
   // Time keeping
   const [startTime, setStartTime] = useState<number>(() => recuperado?.startTime ?? 0);
-  const [currentQuestionStart, setCurrentQuestionStart] = useState<number>(() => (recuperado ? Date.now() : 0));
+  const [currentQuestionStart, setCurrentQuestionStart] = useState<number>(() => (recuperado?.currentQuestionStart ?? (recuperado ? Date.now() : 0)));
   const [totalElapsedTime, setTotalElapsedTime] = useState(0);
   const [remainingTime, setRemainingTime] = useState(EXAM_DURATION_SECONDS);
   // Tiempo agotado: se congelan las respuestas y la corrección automática se intenta una sola vez.
@@ -177,9 +183,9 @@ export default function MockExam({
     }
     guardarSimulacroEnCurso(ownerId, {
       questions, answers, confidences, responseTimes, answerChanges: { ...answerChangesRef.current },
-      currentIdx, startTime, sampleMode, blueprintWarning, examSeed,
+      submitted, currentIdx, startTime, currentQuestionStart, sampleMode, blueprintWarning, examSeed,
     });
-  }, [ownerId, useServerQuestions, hasExamInProgress, examFinished, questions, answers, confidences, responseTimes, currentIdx, startTime, sampleMode, blueprintWarning, examSeed]);
+  }, [ownerId, useServerQuestions, hasExamInProgress, examFinished, questions, answers, confidences, responseTimes, submitted, currentIdx, startTime, currentQuestionStart, sampleMode, blueprintWarning, examSeed]);
   // Fichas para enlazar cada fallo con las suyas (se cargan al ver el resultado).
   const [recallPool, setRecallPool] = useState<RecallCard[]>([]);
   useEffect(() => {
@@ -189,8 +195,40 @@ export default function MockExam({
     return () => { alive = false; };
   }, [examFinished]);
   const finishStartedRef = useRef(false);
+  // Una corrección puede llegar después de abandonar el examen o cambiar de cuenta.
+  const mountedRef = useRef(false);
+  React.useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   const answerChangesRef = useRef<Record<string, number>>(recuperado?.answerChanges ?? {});
   const resultsSummaryRef = useRef<HTMLDivElement>(null);
+  const retryButtonRef = useRef<HTMLButtonElement>(null);
+  // Tras volver a entrar o fallar la entrega, las respuestas ya están cerradas.
+  React.useLayoutEffect(() => {
+    if (submission === 'retry') retryButtonRef.current?.focus();
+  }, [submission]);
+
+  const questionTitleRef = useRef<HTMLHeadingElement>(null);
+  // Al volver a entrar en la misma pestaña, la pregunta ya está montada
+  // sin pasar por el inicio de examen. No enfocar intentos ya enviados.
+  const focusQuestionRef = useRef(recuperado !== null && !recuperado.submitted);
+
+  React.useLayoutEffect(() => {
+    if (!focusQuestionRef.current) return;
+    focusQuestionRef.current = false;
+    const title = questionTitleRef.current;
+    if (!title) return;
+    title.focus({ preventScroll: true });
+    // Al avanzar desde opciones largas, recuperar el inicio sin moverlo en cada tick.
+    const top = title.getBoundingClientRect().top;
+    const header = document.getElementById('mira-header');
+    const inset = header && getComputedStyle(header).position === 'sticky'
+      ? header.getBoundingClientRect().bottom : 0;
+    if (top < inset || top >= window.innerHeight) {
+      title.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    }
+  }, [examStarted, currentIdx]);
 
   // Results cache for the local review screen
   const [testResults, setTestResults] = useState<{
@@ -244,6 +282,7 @@ export default function MockExam({
         setBlueprintWarning(bp.complete ? null : `El banco solo permite ${selected.length} preguntas y ${bp.localScored} de los temas 35-40 entre las puntuables (las bases piden ${bp.localRequired}).`);
       }
 
+      setRecuperado(null);
       setQuestions(shuffleAllOptions(selected));
       trackFunnel('exam_start');
       setCurrentIdx(0);
@@ -253,7 +292,10 @@ export default function MockExam({
       answerChangesRef.current = {};
       finishStartedRef.current = false;
       autoFinishTriedRef.current = false;
+      setSubmission('editing');
+      setGradeError(null);
       setTimeUp(false);
+      focusQuestionRef.current = true;
       setExamStarted(true);
       setExamFinished(false);
       setTestResults(null);
@@ -267,8 +309,21 @@ export default function MockExam({
     }
   };
 
+  // Al volver de segundo plano puede llegar un toque antes del siguiente intervalo.
+  const tick = () => {
+    const remaining = getRemainingExamSeconds(startTime, Date.now());
+    setRemainingTime(remaining);
+    if (remaining > 0) return false;
+    setTimeUp(true);
+    if (!autoFinishTriedRef.current) {
+      autoFinishTriedRef.current = true;
+      finishAndEvaluate();
+    }
+    return true;
+  };
+
   const handleSelectAnswer = (option: string) => {
-    if (timeUp) return;
+    if (timeUp || submitted || finishStartedRef.current || tick()) return;
     const questionId = questions[currentIdx].id;
     answerChangesRef.current[questionId] = (answerChangesRef.current[questionId] || 0)
       + countAnswerChange(answers[questionId] ?? null, option);
@@ -276,7 +331,7 @@ export default function MockExam({
   };
 
   const handleSelectConfidence = (conf: ConfidenceLevel) => {
-    if (timeUp) return;
+    if (timeUp || submitted || finishStartedRef.current || tick()) return;
     setConfidences(prev => ({ ...prev, [questions[currentIdx].id]: conf }));
   };
 
@@ -294,16 +349,22 @@ export default function MockExam({
     onNavigateHome();
   };
 
+  // El reloj del examen sigue corriendo al recuperar la sesión, hasta el límite oficial.
+  const elapsedForCurrent = () => {
+    const end = Math.min(Date.now(), startTime + EXAM_DURATION_SECONDS * 1000);
+    return Math.max(0, Math.round((end - currentQuestionStart) / 1000));
+  };
+
   const handleNext = () => {
-    if (timeUp) {
+    if (timeUp || submitted) {
       finishAndEvaluate();
       return;
     }
-    // Record time taken for current question
-    const elapsed = Math.round((Date.now() - currentQuestionStart) / 1000);
-    setResponseTimes(prev => ({ ...prev, [questions[currentIdx].id]: elapsed }));
-
+    if (finishStartedRef.current || tick()) return;
     if (currentIdx < questions.length - 1) {
+      const elapsed = elapsedForCurrent();
+      setResponseTimes(prev => ({ ...prev, [questions[currentIdx].id]: elapsed }));
+      focusQuestionRef.current = true;
       setCurrentIdx(prev => prev + 1);
       setCurrentQuestionStart(Date.now());
     } else {
@@ -317,33 +378,63 @@ export default function MockExam({
   const finishAndEvaluate = async () => {
     if (finishStartedRef.current) return;
     finishStartedRef.current = true;
+    setSubmission('grading');
+    setGradeError(null);
+
+    // Congelar antes de esperar al servidor. Un reintento conserva incluso un tiempo de 0 s.
+    const currentId = questions[currentIdx].id;
+    const times = { ...responseTimes, [currentId]: responseTimes[currentId] ?? elapsedForCurrent() };
+    setResponseTimes(times);
 
     // C2: corrección en el servidor (grade_exam); la muestra local se corrige en el navegador.
     let checks: Record<string, AnswerCheck>;
     try {
       checks = await gradeExam(supabase, questions, answers);
     } catch (err) {
+      if (!mountedRef.current) return;
       console.error('No se pudo corregir el simulacro:', err);
       finishStartedRef.current = false;
-      setGradeError(isAnswerLimitError(err) ? describeCheckError(err) : 'No se pudo corregir el simulacro. Revisa la conexión y vuelve a pulsar «Finalizar».');
+      // grade_exam_v3 devuelve duplicate para la misma entrega, incluso caducada.
+      // Si ya corrigió otras respuestas, reenviar estas nunca podrá sustituirlas.
+      const rpc = err as { code?: string; message?: string } | null;
+      const conflict = rpc?.code === '23505' && rpc.message === 'exam_already_submitted';
+      if (conflict || isQuestionSessionExpired(err)) {
+        if (ownerId) descartarSimulacroEnCurso(ownerId);
+        setRecuperado(null);
+        setExamStarted(false);
+        setSubmission('editing');
+        setGradeError(conflict
+          ? 'El servidor ya corrigió este simulacro con otras respuestas. No podemos sustituirlas ni mostrar aquí su nota. Puedes comenzar uno nuevo.'
+          : 'Este simulacro ha caducado y no se ha podido calcular la nota. Puedes comenzar uno nuevo.');
+        return;
+      }
+      setSubmission('retry');
+      if (rpc?.code === '22023' && rpc.message === 'answer_not_a_unique_option') {
+        setGradeError('El servidor no puede validar una pregunta o su respuesta. Puedes conservar la entrega y reintentar más tarde o elegir «Volver al inicio» para abandonar este intento.');
+        return;
+      }
+      setGradeError(isAnswerLimitError(err) ? describeCheckError(err) : 'No se pudo corregir el simulacro. Revisa la conexión y pulsa «Reintentar corrección». Se enviarán las mismas respuestas.');
       return;
     }
+    if (!mountedRef.current) return;
     setGradeError(null);
     setQuestions(prev => prev.map(q => (checks[q.id] ? withRevealedKey(q, checks[q.id]) : q)));
 
     // Evaluate results
-    const submissionResults = questions.map((q, index) => {
+    const submissionResults = questions.map((q: Question & { nivel?: number }, index) => {
       const ans = answers[q.id] || '';
       const correct = ans !== '' && Boolean(checks[q.id]?.correct);
       // If blank, confidence doesn't really matter, but default to 'media' if absent to avoid type errors
       const confidence = confidences[q.id] || 'media';
-      const rTime = responseTimes[q.id] || Math.round((Date.now() - currentQuestionStart) / 1000);
+      const rTime = times[q.id] ?? 0;
       const isSpecific = q.tema ? q.tema.numero >= 35 : false;
       const isReserve = index >= 50; // questions 51-55 are reserve
 
       return {
         questionId: q.id,
         microconceptId: q.microconcept_id,
+        // El selector de simulacro devuelve nivel numérico y la muestra local usa level.
+        level: q.nivel ?? q.level,
         answered: ans !== '',
         answer: ans,
         correct,
@@ -428,26 +519,12 @@ export default function MockExam({
   };
 
   useEffect(() => {
-    if (!examStarted || examFinished || startTime === 0) return;
-
-    const tick = () => {
-      const remaining = getRemainingExamSeconds(startTime, Date.now());
-      setRemainingTime(remaining);
-
-      if (remaining === 0) {
-        setTimeUp(true);
-        // Sin red no se reintenta cada segundo: el alumno vuelve a pulsar «Finalizar».
-        if (!autoFinishTriedRef.current) {
-          autoFinishTriedRef.current = true;
-          finishAndEvaluate();
-        }
-      }
-    };
+    if (!examStarted || examFinished || submitted || startTime === 0) return;
 
     const timerId = window.setInterval(tick, 1_000);
     tick();
     return () => window.clearInterval(timerId);
-  }, [examStarted, examFinished, startTime, answers, confidences, responseTimes, questions, currentQuestionStart]);
+  }, [examStarted, examFinished, submitted, startTime, answers, confidences, responseTimes, questions, currentQuestionStart]);
 
   useEffect(() => {
     if (!hasExamInProgress) return;
@@ -496,6 +573,12 @@ export default function MockExam({
           defaultReason="Tests y simulacros"
         />
       </div>
+
+      {gradeError && !examFinished && (
+        <div role="alert" id="mock-exam-grade-error" className="p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-sm">
+          {gradeError}
+        </div>
+      )}
 
       {/* BEFORE START SCREEN */}
       {!examStarted && (
@@ -553,17 +636,12 @@ export default function MockExam({
       )}
 
       {/* ACTIVE EXAM RUNNING */}
-      {recuperado && examStarted && !examFinished && (
+      {recuperado && examStarted && !examFinished && !submitted && (
         <p role="status" id="mock-recuperado" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
           Se cerró tu sesión durante el simulacro. Hemos recuperado tu simulacro en curso con tus respuestas; el tiempo ha seguido corriendo.
         </p>
       )}
 
-      {gradeError && !examFinished && (
-        <div role="alert" id="mock-exam-grade-error" className="p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-sm">
-          {gradeError}
-        </div>
-      )}
       {examStarted && !examFinished && questions.length > 0 && sampleMode && (
         <p role="note" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {useServerQuestions
@@ -579,14 +657,16 @@ export default function MockExam({
           {/* Progress bar and counter */}
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-sm text-slate-600">
             <span>Pregunta {currentIdx + 1} de {questions.length}</span>
-            <span
+            {submitted && !timeUp ? (
+              <span aria-live="polite">{submission === 'grading' ? 'Corrigiendo el simulacro…' : 'Respuestas cerradas. Falta confirmar la corrección.'}</span>
+            ) : <span
               role="timer"
               aria-live={remainingTime <= 300 ? 'polite' : 'off'}
               aria-atomic="true"
               className={remainingTime <= 300 ? 'font-bold text-rose-600' : ''}
             >
               Tiempo restante: {formatExamTime(remainingTime)}
-            </span>
+            </span>}
           </div>
           <div
             className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"
@@ -604,7 +684,7 @@ export default function MockExam({
 
           {/* Question layout */}
           <div className="p-4 sm:p-6 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-6">
-            <h3 id="mock-question-text" className="text-lg font-bold text-slate-900 leading-snug">
+            <h3 ref={questionTitleRef} tabIndex={-1} id="mock-question-text" className="scroll-mt-28 text-lg font-bold text-slate-900 leading-snug">
               {questions[currentIdx].question}
             </h3>
 
@@ -617,7 +697,7 @@ export default function MockExam({
                     key={idx}
                     id={`mock-option-${idx}`}
                     onClick={() => handleSelectAnswer(option)}
-                    disabled={timeUp}
+                    disabled={timeUp || submitted}
                     aria-pressed={isSelected}
                     className={`w-full min-h-12 text-left px-4 py-3 text-base rounded-xl border transition flex items-center justify-between leading-snug ${
                       isSelected
@@ -652,7 +732,7 @@ export default function MockExam({
                       key={lvl}
                       id={`mock-conf-btn-${lvl}`}
                       onClick={() => handleSelectConfidence(lvl as ConfidenceLevel)}
-                      disabled={timeUp}
+                      disabled={timeUp || submitted}
                       aria-pressed={isSelected}
                       aria-label={`Confianza ${lvl}`}
                       className={`min-h-12 p-3 text-base font-semibold rounded-xl border transition text-center capitalize ${selectedStyle}`}
@@ -666,12 +746,14 @@ export default function MockExam({
 
             {/* Next Button */}
             <button
+              ref={retryButtonRef}
               id="btn-mock-next"
-              disabled={!timeUp && !!answers[questions[currentIdx].id] && !confidences[questions[currentIdx].id]}
+              disabled={submission === 'grading' || (!submitted && !timeUp && !!answers[questions[currentIdx].id] && !confidences[questions[currentIdx].id])}
               onClick={handleNext}
               className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-100 text-white disabled:text-slate-500 rounded-xl font-semibold text-base transition shadow-sm text-center flex items-center justify-center gap-1"
             >
-              {timeUp || currentIdx === questions.length - 1 ? 'Finalizar Examen' : 'Siguiente'}
+              {submission === 'grading' ? 'Corrigiendo…' : submitted ? 'Reintentar corrección'
+                : timeUp || currentIdx === questions.length - 1 ? 'Finalizar Examen' : 'Siguiente'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

@@ -26,7 +26,7 @@ export interface SaveAttemptParams {
   /** Clave de idempotencia: una por respuesta, estable en todos los reintentos. */
   p_client_attempt_id: string;
   p_user_id: string;
-  p_question_id: number;
+  p_question_id: number | string;
   p_acierto: boolean;
   p_respuesta: string | null;
   /** Milisegundos de tiempo activo de respuesta; null si no hubo una medición fiable. */

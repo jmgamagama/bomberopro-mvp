@@ -1,5 +1,5 @@
 /**
- * npm run auditar:bundle-interno            → comprueba dist/ (construido con VITE_INTERNAL_DECKS_FROM_SERVER=true)
+ * npm run auditar:bundle-interno            → comprueba el dist/ público predeterminado
  * npm run auditar:bundle-interno -- --generar → regenera scripts/centinelas-mazos-internos.json (solo huellas)
  *
  * Falla si en dist/ aparece una frase de los módulos internos (huellas en centinelas-mazos-internos.json)
@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   }
   const c = JSON.parse(await readFile(CENTINELAS, 'utf8')) as Centinelas;
   const dist = path.join(root, 'dist');
-  if (!existsSync(dist)) throw new Error('No hay dist/: ejecuta VITE_INTERNAL_DECKS_FROM_SERVER=true npm run build.');
+  if (!existsSync(dist)) throw new Error('No hay dist/: ejecuta npm run build.');
   const files = await walk(dist, (p) => TEXTO.has(path.extname(p).toLowerCase()));
   const ficheros = await Promise.all(files.map(async (p) => ({ path: path.relative(root, p), content: await readFile(p, 'utf8') })));
   const fugas = buscarFugas(ficheros, c);

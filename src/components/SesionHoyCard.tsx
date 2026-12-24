@@ -2,9 +2,14 @@ import { useEffect, useState } from 'react';
 import { CalendarCheck, ListChecks, Play } from 'lucide-react';
 import { resumenSesionHoy, textoSesionHoy, type SesionHoyResumen } from '../utils/sesionHoy';
 import { loadRecallPoolForPlan } from '../data/recallCards';
-import { loadSrs } from '../utils/recallSrs';
-import { planHoyDelDispositivo } from '../utils/planHoy';
+import { ownedKey } from '../utils/localOwner';
+import { streakStorageKey } from '../utils/dailySession';
+import { loadSrs, srsStorageKey } from '../utils/recallSrs';
+import { pendingKey, planDesdeInicio } from '../utils/planHoy';
 import { frasePlan, type PlanDiario } from '../utils/planDiario';
+import { localDayNumber } from '../utils/localDate';
+import { preferredDeckStorageKey } from '../utils/studyPreferences';
+import { dailyMinutesStorageKey, examDateStorageKey } from '../utils/studyPlan';
 import { textoRacha } from '../utils/racha';
 
 interface Props {
@@ -27,24 +32,59 @@ interface Props {
  * (DailySession usa la misma selección, src/utils/planHoy.ts). Cifras: solo datos del dispositivo.
  */
 export default function SesionHoyCard({ onOpen, preguntasPendientes = 0, onOpenPreguntas, resumen, plan: planProp }: Props) {
+  // El día local puede cambiar mientras Inicio permanece abierto o en segundo plano.
+  const [day, setDay] = useState(() => localDayNumber());
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setDay(localDayNumber(now));
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = window.setTimeout(refresh, midnight.getTime() - now.getTime());
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, []);
+  // Otra pestaña puede iniciar o terminar una tanda sin cambiar el tamaño del plan.
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const onStorage = ({ key }: StorageEvent) => {
+      if (
+        key === null || key === ownedKey(pendingKey) || key === srsStorageKey() || key === streakStorageKey() ||
+        key === preferredDeckStorageKey() || key === dailyMinutesStorageKey() || key === examDateStorageKey()
+      ) {
+        setRevision(v => v + 1);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   const r = resumen ?? resumenSesionHoy();
   const t = textoSesionHoy(r);
-  const [plan, setPlan] = useState<PlanDiario | null>(planProp ?? null);
+  const [loaded, setLoaded] = useState<{ day: number; revision: number; plan: PlanDiario } | null>(null);
+  const plan = planProp !== undefined ? planProp : loaded?.day === day && loaded.revision === revision ? loaded.plan : null;
   useEffect(() => {
     if (planProp !== undefined || r.hechaHoy) return;
     let alive = true;
     loadRecallPoolForPlan().then(
-      (pool) => alive && setPlan(planHoyDelDispositivo(pool, { size: r.tamanoSesion, srs: loadSrs(), preguntasPendientes })),
+      (pool) => alive && setLoaded({ day, revision, plan: planDesdeInicio(pool, r.tamanoSesion, loadSrs(), preguntasPendientes) }),
       () => undefined,
     );
     return () => { alive = false; };
-  }, [planProp, r.hechaHoy, r.tamanoSesion, preguntasPendientes]);
+  }, [day, revision, planProp, r.hechaHoy, r.tamanoSesion, preguntasPendientes]);
 
   const frase = !r.hechaHoy && plan ? frasePlan(plan) : '';
   const texto = frase ? `${frase.charAt(0).toUpperCase()}${frase.slice(1)}` : t.frase;
   const racha = !r.hechaHoy && r.racha > 0 ? ` Llevas ${textoRacha(r.racha)}: haz la de hoy para que siga.` : '';
   const conFichas = !r.hechaHoy && (plan ? plan.cards.length > 0 : true);
-  const boton = r.hechaHoy ? t.boton : plan ? 'Empezar mi plan de hoy' : t.boton;
+  const boton = r.hechaHoy ? t.boton : plan && 'retomar' in plan && plan.retomar ? 'Retomar mi plan de hoy' : plan ? 'Empezar mi plan de hoy' : t.boton;
   return (
     <section aria-labelledby="sesion-hoy-title" id="sesion-hoy" className="mb-4 space-y-3 rounded-2xl border-2 border-[#1E3A5F] bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-start gap-3">

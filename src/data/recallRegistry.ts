@@ -21,7 +21,7 @@ import { canAccessDeck, getPlan, PLAN_LIMITS, type Plan } from '../utils/plan';
 import { getDeckRevision, type RecallRevision } from './recallReview';
 import { canSeePendingDecks, pendingDecksBundled } from '../utils/revisionAccess';
 import { clearServerDeckCache, readServerDeckCache, saveServerDeckCache } from './serverDeckCache';
-import { getLocalDataOwner } from '../utils/localOwner';
+import { getLocalOwnerRevision } from '../utils/localOwner';
 import { isCardOutOfSyllabus, isCardReviewedInPendingDeck, outOfSyllabusCount, reviewedCardCount } from './recallCardReview';
 
 /**
@@ -35,12 +35,16 @@ const PRO_DECKS_FROM_SERVER = import.meta.env.VITE_PRO_DECKS_FROM_SERVER === 'tr
 
 /**
  * Material interno del CPEI (no publicado en boletín): T38 (ITF), la parte SOS del T39 y T40 (PT01, PT03).
- * Con VITE_INTERNAL_DECKS_FROM_SERVER=true (o con la bandera Pro, que la implica) esas fichas NO entran
- * en el bundle: Vite sustituye la bandera por una constante y Rollup elimina sus `import()`. Las 107
- * fichas públicas del T39 (protocolo del BOP 224/2025) siguen en el cliente. Desactivada por defecto.
- * Activación y carga de `recall_cards`: docs/MAZOS_INTERNOS_SERVIDOR.md.
+ * Esas fichas NO entran en el bundle público: Rollup elimina sus `import()`. Las 107 fichas públicas
+ * del T39 (protocolo del BOP 224/2025) siguen en el cliente. Solo Vitest puede habilitar los fixtures
+ * históricos para pruebas no relacionadas con seguridad; ningún build puede hacerlo. La autorización
+ * real se decide en la RPC y en el plan del servidor. Carga: docs/MAZOS_INTERNOS_SERVIDOR.md.
  */
-const INTERNAL_DECKS_FROM_SERVER = PRO_DECKS_FROM_SERVER || import.meta.env.VITE_INTERNAL_DECKS_FROM_SERVER === 'true';
+const USE_INTERNAL_TEST_FIXTURES =
+  !import.meta.env.PROD &&
+  import.meta.env.MODE === 'test' &&
+  import.meta.env.VITE_INTERNAL_DECKS_TEST_FIXTURE !== 'false';
+const INTERNAL_DECKS_FROM_SERVER = !USE_INTERNAL_TEST_FIXTURES;
 
 /** Mazos cuyo contenido (todo o en parte) es material interno; ver INTERNAL_DECKS_FROM_SERVER. */
 export const INTERNAL_DECK_IDS: readonly string[] = ['tema38', 'tema39', 'tema40'];
@@ -54,20 +58,35 @@ function serverOnlyDeck(): Promise<readonly RecallSourceCard[]> {
 /** Cargas incompletas (p. ej. solo la parte pública del T39 sin conexión): no se cachean ni se cuentan. */
 const INCOMPLETE_LOADS = new WeakSet<readonly RecallSourceCard[]>();
 
+function assertCurrentOwner(revision: number): void {
+  if (revision !== getLocalOwnerRevision()) throw new Error('Cambió la cuenta durante la descarga.');
+}
+
 /**
  * Fichas de un mazo desde el servidor (el servidor decide si el plan da acceso). Si la petición falla
  * (sin red, sesión caducada…), se usa la última copia descargada por ESTA cuenta en este dispositivo.
  */
 export async function loadServerDeckCards(deckId: string): Promise<readonly RecallSourceCard[]> {
+  const revision = getLocalOwnerRevision();
   try {
     const { supabase } = await import('../lib/supabase');
+    assertCurrentOwner(revision);
     if (!supabase) throw new Error('Sin conexión con el servidor: los mazos Pro no están disponibles sin conexión.');
     const { data, error } = await supabase.rpc('get_recall_deck_cards', { p_deck_id: deckId });
+    assertCurrentOwner(revision);
     if (error) throw error;
-    const cards = (data ?? []) as RecallSourceCard[];
+    // Validar antes de guardar o combinar con la parte pública de T39.
+    if (!Array.isArray(data) || data.some(card => !card || typeof card.id !== 'string'
+      || typeof card.concepto !== 'string' || typeof card.respuesta !== 'string'
+      || typeof card.fuente !== 'string' || !Number.isFinite(card.orden))) {
+      throw new Error('Respuesta de fichas no válida');
+    }
+    const cards = data as RecallSourceCard[];
     saveServerDeckCache(deckId, cards);
     return cards;
   } catch (err) {
+    // Un error tardío tampoco debe leer o borrar la copia de otra cuenta.
+    assertCurrentOwner(revision);
     // QA #333: si el servidor dice que la cuenta ya no tiene plan, su copia offline deja de valer.
     if (isPlanRequired(err)) {
       clearServerDeckCache(deckId);
@@ -83,12 +102,14 @@ function isPlanRequired(err: unknown): boolean {
   return !!err && typeof err === 'object' && /plan_required/.test(String((err as { message?: unknown }).message ?? ''));
 }
 
-/** T39 con la bandera de mazos internos: parte pública del bundle + parte SOS del servidor (o de la caché). */
+/** T39: parte pública del bundle + parte SOS del servidor (o de la caché). */
 async function loadPartialInternalDeck(
   deckId: string,
   loadPublic: () => Promise<readonly RecallSourceCard[]>,
 ): Promise<readonly RecallSourceCard[]> {
+  const revision = getLocalOwnerRevision();
   const publicCards = await loadPublic();
+  assertCurrentOwner(revision);
   let serverCards: readonly RecallSourceCard[] = [];
   let complete = true;
   try {
@@ -261,6 +282,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 25,
+      lote: 'lote03',
+      title: 'Tema 25 · lote 3: almacenamiento de productos químicos (RD 656/2017 ITC MIE APQ-1)',
+      count: 3,
+      source: 'RD 656/2017 ITC MIE APQ-1 art. 24 (BOE-A-2017-8755); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema25Lote03Recall').then((m) => m.TEMA25_LOTE03_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 28,
       lote: 'lote02',
       title: "Tema 28 · lote 2: alumbrado público, puesta a tierra, contactos, alta tensión y efectos de la corriente (REBT, RD 337/2014, RD 614/2001 y NTP 400)",
@@ -358,6 +389,24 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 11,
+      title: 'Tema 11 · Instalaciones de extinción con espuma (RIPCI, APQ-1 y RSCIEI)',
+      count: 44,
+      source: 'RD 513/2017 RIPCI (BOE-A-2017-6606), RD 656/2017 ITC MIE APQ-1 (BOE-A-2017-8755) y RD 164/2025 RSCIEI (BOE-A-2025-7190); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema11Recall').then((m) => m.TEMA11_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 18,
+      title: 'Tema 18 · Incendios estructurales (CTE DB SI)',
+      count: 48,
+      source: 'CTE DB SI (codigotecnico.org, versión de 4 de marzo de 2025, RD 164/2025); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema18Recall').then((m) => m.TEMA18_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 10,
       title: "Tema 10 · Abastecimiento de agua, hidrantes, BIE y columnas secas (RIPCI)",
       count: 34,
@@ -376,6 +425,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 8,
+      lote: 'lote02',
+      title: 'Tema 8 · lote 2: inflamabilidad, líquidos combustibles e incendios forestales (BOE y MITECO)',
+      count: 17,
+      source: 'RD 656/2017 ITC MIE APQ-0 y APQ-1 (BOE-A-2017-8755), Ley 43/2003 de Montes (BOE-A-2003-21339) y MITECO; fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema8Lote02Recall').then((m) => m.TEMA8_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 9,
       title: "Tema 9 · Hidráulica: fluidos, Bernoulli, descarga, pérdidas de carga y bombas centrífugas (BOE, INSST, IDAE/MITECO, CTE, UE)",
       count: 84,
@@ -391,6 +450,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
       source: "Fase 3 · RGC (BOE-A-2003-23514) y RGV (BOE-A-1999-1826), últ. act. publicada 26/06/2026; RD 159/2021 (BOE-A-2021-4194), últ. act. publicada 21/12/2022",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema14Recall').then((m) => m.TEMA14_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 14,
+      lote: 'lote02',
+      title: 'Tema 14 · lote 2: vehículos prioritarios, señales V, auxilio en vías, terminología y permisos C1/C/C+E (BOE)',
+      count: 88,
+      source: 'BOE, textos consolidados vigentes: RDL 6/2015 (Ley sobre Tráfico), RD 1428/2003 (Reglamento General de Circulación), RD 2822/1998 (Reglamento General de Vehículos), RD 159/2021 (auxilio en vías públicas) y RD 818/2009 (Reglamento General de Conductores); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema14Lote02Recall').then((m) => m.TEMA14_LOTE02_RECALL_CARDS),
   },
   {
     meta: {
@@ -431,12 +500,32 @@ const DECK_SOURCES: readonly DeckSource[] = [
   },
   {
     meta: {
+      tema: 24,
+      lote: 'lote02',
+      title: 'Tema 24 · lote 2: enjambres, avispa velutina, intervención y marco legal (MITECO, DOE, BOE y EUR-Lex)',
+      count: 79,
+      source: 'MITECO (Estrategia estatal del avispón asiático y memoria técnica de Vespa spp.), DOE (Orden de 29/04/2021), BOE (RD 209/2002, Ley 42/2007 y Resolución de 7/11/2024) y EUR-Lex (Reglamento (UE) 2016/1141); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema24Lote02Recall').then((m) => m.TEMA24_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
       tema: 20,
       title: "Tema 20 · Incendios forestales: Plan INFOEX (Decreto 132/2022, mod. 136/2024)",
       count: 24,
       source: "Fase 3 · Plan INFOEX: artículos 6, 7, 10-13 y 16 del Decreto 132/2022 en la redacción del Decreto 136/2024 (DOE nº 215, 05/11/2024)",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema20Recall').then((m) => m.TEMA20_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 20,
+      lote: 'lote02',
+      title: 'Tema 20 · lote 2: comportamiento, seguridad, autoprotección, táctica y herramientas (MITECO-CLIF, BOE y DOE)',
+      count: 87,
+      source: 'MITECO (documentos del CLIF: protocolo OACEL, normas de combate, situaciones de atención, fichas STOP y catálogo de herramientas), BOE (Ley 43/2003 de Montes, RD 38/2026 y Directriz básica de 2026) y DOE (Plan INFOEX consolidado); fichas literales',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema20Lote02Recall').then((m) => m.TEMA20_LOTE02_RECALL_CARDS),
   },
   {
     meta: {
@@ -961,14 +1050,14 @@ export function canAccessTopic(topic: RecallTopic, plan: Plan = getPlan()): bool
 }
 
 const cardCache = new Map<string, readonly RecallSourceCard[]>();
-/** Cuenta que descargó cada mazo servido (isServerServedDeck); los del bundle no la necesitan. */
-const cacheOwner = new Map<string, string>();
+/** Revisión del propietario al descargar el mazo. Los del bundle no la necesitan. */
+const cacheOwner = new Map<string, number>();
 const pending = new Map<string, Promise<readonly RecallSourceCard[]>>();
 
 /** Fichas en memoria de un mazo, solo si pertenecen al propietario actual cuando vienen del servidor. */
 function cachedCards(id: string): readonly RecallSourceCard[] | undefined {
   const cards = cardCache.get(id);
-  if (cards && isServerServedDeck(id) && cacheOwner.get(id) !== getLocalDataOwner()) {
+  if (cards && isServerServedDeck(id) && cacheOwner.get(id) !== getLocalOwnerRevision()) {
     cardCache.delete(id);
     cacheOwner.delete(id);
     return undefined;
@@ -987,7 +1076,7 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
   const cached = cachedCards(id);
   if (cached) return Promise.resolve(cached);
   const served = isServerServedDeck(id);
-  const owner = getLocalDataOwner();
+  const owner = getLocalOwnerRevision();
   const pendingKey = served ? `${id}\u0000${owner}` : id;
   const inFlight = pending.get(pendingKey);
   if (inFlight) return inFlight;
@@ -996,6 +1085,7 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
   const deck = getRecallDeck(id);
   const promise = load()
     .then((cards) => {
+      if (served) assertCurrentOwner(owner);
       // Build de producción: de un mazo pendiente solo viajan sus fichas revisadas sueltas (excluir-mazos-pendientes).
       if (INCOMPLETE_LOADS.has(cards)) return cards; // parte pública sin la del servidor: se reintenta luego
       const esperadas = deck.revision !== 'revisado' && !pendingDecksBundled() ? reviewedCardCount(id) : deck.count;
@@ -1003,8 +1093,6 @@ export function loadRawRecallDeckCards(id: string): Promise<readonly RecallSourc
         throw new Error(`Mazo ${deck.label}: se esperaban ${deck.count} fichas y hay ${cards.length}`);
       }
       if (served) {
-        // La respuesta llegó tras cambiar de cuenta: no se entrega ni se guarda para la siguiente.
-        if (getLocalDataOwner() !== owner) throw new Error(`Mazo ${deck.label}: cambió la cuenta durante la descarga.`);
         cacheOwner.set(id, owner);
       }
       cardCache.set(id, cards);

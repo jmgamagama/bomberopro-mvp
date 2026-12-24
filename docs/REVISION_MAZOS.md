@@ -9,6 +9,8 @@ bienvenida, el tema prioritario ni las estadísticas del alumno.
 - Filtro: `getVisibleDecks/Topics/Bloques/TotalCards` en `src/data/recallRegistry.ts`; `getAccessibleDecks`
   y `canAccessTopic` (plan) también excluyen los pendientes. Un tema con lotes mixtos solo muestra sus lotes revisados.
 
+> 22/12/2026 (integración de 564 fichas de fuentes oficiales públicas, separación de la PR #338): se abren únicamente las 564 fichas nuevas de BOE (292), MITECO (147), CTE (48), DOE (45), RRI CPEI (28, con aviso de modificación de 2022) y EUR-Lex (4). Total visible: **3.450** (2.886 de main + 564). Las 556 fichas retenidas (INSST, DGT, CEIS) y los 10 supuestos pendientes pasan al repositorio privado `bomberopro-editorial`; las 214 fichas INSST previas de main no se tocan.
+
 ## Criterio
 
 - **revisado**: los temas 35, 38, 39 y 40 (decisión del propietario) y los mazos cuyo informe de

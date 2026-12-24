@@ -6,9 +6,14 @@ import {buildPwaOptions} from './pwa.config';
 import {excluirMazosPendientes} from './scripts/excluir-mazos-pendientes';
 import {seo} from './scripts/seo';
 
-export default defineConfig(({mode}) => {
+export default defineConfig(({mode, command}) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
+    // El modo y NODE_ENV no identifican a Vitest. Ningún build admite fixtures.
+    define: command === 'build' ? {
+      'import.meta.env.VITE_INTERNAL_DECKS_TEST_FIXTURE': JSON.stringify('false'),
+    } : {},
+    build: {rollupOptions: {output: {sourcemapExcludeSources: true}}},
     plugins: [
       // C1: los mazos pendientes de revisión no viajan en el bundle de producción.
       excluirMazosPendientes({include: env.VITE_INCLUDE_PENDING_DECKS === 'true'}),

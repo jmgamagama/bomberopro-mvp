@@ -7,9 +7,10 @@ import {
   leerEnlaceInvitacion, mensajeErrorAcceso, mensajeErrorEnlace, mensajeErrorRecuperacion, SIN_CONEXION, SIN_RESPUESTA, SinRespuesta, conTiempoLimite,
   type MensajeAcceso, type ModoAcceso,
 } from '../lib/mensajesAcceso';
-import { describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
+import { checkGuestTransferDestination, setGuestTransferDestination, cancelGuestSignupIntent, describeGuestProgress, guestProgressSummary, hasGuestSignupIntent, markGuestSignupIntent } from '../utils/guestProgress';
 import { Lock, Loader2, ScrollText, Timer, Brain, ArrowRight, BookOpen, Eye, EyeOff, MailCheck, Save } from 'lucide-react';
 import BrandMark from './BrandMark';
+import { INITIAL_QUESTIONS } from '../data/initialData';
 
 interface LoginProps {
   onStartDemo?: () => void;
@@ -45,8 +46,31 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
   // Pasar ese progreso a la cuenta exige un gesto explícito (equipos compartidos): viene marcado si
   // el alumno pulsó «… y guardar mi progreso»; si no, puede pedirlo aquí.
   const [pasarProgreso, setPasarProgreso] = useState(() => hasGuestSignupIntent());
+  const [cancelError, setCancelError] = useState(false);
+  const [requestError, setRequestError] = useState(false);
+  const volverSinCuenta = (continuar: () => void) => {
+    if (!cancelGuestSignupIntent(pasarProgreso)) {
+      setCancelError(true);
+      return;
+    }
+    setCancelError(false);
+    setPasarProgreso(false);
+    continuar();
+  };
   const [enlace] = useState(() => leerEnlaceInvitacion(typeof window === 'undefined' ? '' : window.location.search));
   const [email, setEmail] = useState(enlace.email);
+  useEffect(() => {
+    if (!pasarProgreso) return;
+    const actualizar = () => setPasarProgreso(hasGuestSignupIntent());
+    window.addEventListener('storage', actualizar);
+    window.addEventListener('pageshow', actualizar);
+    window.addEventListener('focus', actualizar);
+    return () => {
+      window.removeEventListener('storage', actualizar);
+      window.removeEventListener('pageshow', actualizar);
+      window.removeEventListener('focus', actualizar);
+    };
+  }, [pasarProgreso]);
   const [password, setPassword] = useState('');
   const [verPassword, setVerPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -75,10 +99,14 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
 
   const focusEmail = () => emailInputRef.current?.focus();
   const correo = () => email.trim().toLowerCase();
+  const prepararTraspaso = () => {
+    if (pasarProgreso) setPasarProgreso(setGuestTransferDestination(correo()));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (enVuelo.current) return;
+    prepararTraspaso();
     enVuelo.current = true;
     setLoading(true);
     setMessage(null);
@@ -136,6 +164,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
       return;
     }
     if (enVuelo.current) return;
+    prepararTraspaso();
     enVuelo.current = true;
     setLoading(true);
     setMessage(null);
@@ -187,6 +216,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
 
   const handleResend = async () => {
     if (enVuelo.current) return;
+    prepararTraspaso();
     enVuelo.current = true;
     setLoading(true);
     try {
@@ -282,21 +312,36 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
       </header>
 
       <main className="max-w-md mx-auto px-5 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        {cancelError && (
+          <p role="alert" className="mb-3 text-sm font-semibold text-red-800">
+            No se pudo cancelar el traspaso. Comprueba el almacenamiento del navegador y vuelve a intentarlo antes de entrar con otra cuenta.
+          </p>
+        )}
         {onContinueGuest && hayProgresoInvitado && (
           <section aria-labelledby="titulo-progreso-invitado" id="login-progreso-invitado" className="mb-5 space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50 p-4">
             <h3 id="titulo-progreso-invitado" className="text-base font-bold text-slate-900">Tu progreso sin cuenta</h3>
+            {requestError && (
+              <p role="alert" className="text-sm font-semibold text-red-800">
+                No se pudo solicitar la copia. Comprueba el almacenamiento del navegador y vuelve a pulsar el botón antes de entrar.
+              </p>
+            )}
             <p className="text-sm text-slate-700">
               En este dispositivo tienes {describeGuestProgress(progresoInvitado)} sin cuenta.
             </p>
             {pasarProgreso ? (
               <p id="login-progreso-se-pasa" role="status" className="text-sm font-semibold text-slate-800">
-                Al entrar o activar tu cuenta en este dispositivo, lo pasamos a tu cuenta sin borrar nada de lo que ya tenga.
+                Al entrar o activar tu cuenta en este dispositivo, lo pasamos a tu cuenta sin borrar nada de lo que ya tenga. Si te enviamos un correo de confirmación, ábrelo en este mismo navegador.
               </p>
             ) : (
               <button
                 type="button"
                 id="btn-login-pasar-progreso"
-                onClick={() => { markGuestSignupIntent(); setPasarProgreso(true); }}
+                onClick={() => {
+                  markGuestSignupIntent();
+                  const requested = setGuestTransferDestination(correo());
+                  setRequestError(!requested);
+                  setPasarProgreso(requested);
+                }}
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100"
               >
                 <Save className="h-4 w-4" aria-hidden="true" /> Pasarlo a mi cuenta al entrar
@@ -305,7 +350,7 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
             <button
               type="button"
               id="btn-login-seguir-invitado"
-              onClick={onContinueGuest}
+              onClick={() => volverSinCuenta(onContinueGuest)}
               className="min-h-11 w-full text-sm font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-800"
             >
               Seguir sin cuenta con mi progreso
@@ -317,11 +362,11 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
             <button
               type="button"
               id="btn-login-demo"
-              onClick={onStartDemo}
+              onClick={() => volverSinCuenta(onStartDemo)}
               className="w-full min-h-12 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-base font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 cursor-pointer"
             >
               <BookOpen className="w-5 h-5" aria-hidden="true" />
-              <span>{abierto ? 'Empieza ya: prueba 15 preguntas sin registrarte' : '¿Aún sin invitación? Prueba 15 preguntas'}</span>
+              <span>{abierto ? `Empieza ya: prueba ${INITIAL_QUESTIONS.length} preguntas sin registrarte` : `¿Aún sin invitación? Prueba ${INITIAL_QUESTIONS.length} preguntas`}</span>
             </button>
             <p className="text-sm text-slate-600">
               Prueba preguntas reales del temario. Las fichas y el simulacro se guardan solo en este dispositivo hasta que crees una cuenta.
@@ -366,7 +411,10 @@ export default function Login({ onStartDemo, initialMode = 'entrar', onContinueG
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                if (pasarProgreso) setPasarProgreso(checkGuestTransferDestination(e.target.value));
+                setEmail(e.target.value);
+              }}
               placeholder="tu@email.com"
               autoComplete="email"
               autoCapitalize="none"

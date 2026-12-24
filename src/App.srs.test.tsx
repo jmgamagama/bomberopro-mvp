@@ -8,6 +8,8 @@ vi.mock('./lib/supabase', () => ({ supabase: null }));
 import App from './App';
 import { RECALL_TOPICS } from './data/recallRegistry';
 import { srsStorageKey, loadSrs } from './utils/recallSrs';
+import { ownedKey } from './utils/localOwner';
+import { pendingKey } from './utils/planHoy';
 import { TEMA40_RECALL_CARDS } from './data/tema40Recall';
 
 // Estos tests cubren el catálogo COMPLETO (vista de propietario/admin de revisión).
@@ -23,7 +25,11 @@ async function openDaily(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('autoevaluación y repaso espaciado', () => {
-  beforeEach(() => window.localStorage.removeItem(srsStorageKey()));
+  beforeEach(() => {
+    // Cada caso inicia una tanda independiente, sin retomar la del caso anterior.
+    window.localStorage.removeItem(srsStorageKey());
+    window.localStorage.removeItem(ownedKey(pendingKey));
+  });
   afterEach(() => vi.unstubAllEnvs());
 
   it('Sesión diaria: tras ver la respuesta, «La sabía» guarda el estado y pasa a la siguiente', async () => {

@@ -1,7 +1,8 @@
 import { CalendarClock, ClipboardList, MapPin } from 'lucide-react';
 import { CONVOCATORIA_CPEI_2026 as C } from '../data/convocatoria';
 import { getTemasEnPreparacion, getVisibleTopics, TEMAS_TEMARIO } from '../data/recallRegistry';
-import { computeDeckProgress, loadSrs, sumProgress } from '../utils/recallSrs';
+import { computeDeckProgress, sumProgress } from '../utils/recallSrs';
+import { progresoDisponible } from '../utils/sesionHoy';
 import { localDayNumber } from '../utils/localDate';
 import { describeExamDate } from '../utils/examCountdown';
 import type { RemoteConceptState } from '../lib/useRemoteConceptProgress';
@@ -18,7 +19,7 @@ interface Props {
 
 /** Portada centrada en la convocatoria CPEI Badajoz 2026 (datos solo de src/data/convocatoria.ts). */
 export default function Badajoz2026Card({ onOpenSupuestos, onOpenProgress, remoteProgress, onRetryProgress, now = new Date() }: Props) {
-  const store = loadSrs();
+  const store = progresoDisponible();
   const today = localDayNumber(now);
   const topics = getVisibleTopics().map((t) => ({
     topic: t,
