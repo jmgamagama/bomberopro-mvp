@@ -24,34 +24,16 @@ APARTADO = {'B': 'Cartón y papel', 'C': 'Industria alimentaria', 'D': 'Industri
             'H': 'Transformación de metales', 'I': 'Plásticos', 'J': 'Madera', 'F': 'Materias diversas'}
 # columna: 1 = qs producción (MJ/m²); 2 = qv almacenamiento bruto (MJ/m³)
 SEL = [
- ('B','Fábrica de cartón/cartón ondulado','Producción, transformación',1,'la producción y transformación en una fábrica de cartón'),
  ('B','Fábrica de papel','Almacenamiento de materias primas (celulosa)',2,'el almacenamiento de celulosa en una fábrica de papel'),
- ('B','Fábrica de papel','Almacenamiento a granel (papel viejo, prensado)',2,'el almacenamiento a granel de papel viejo prensado'),
- ('B','Fábrica de papel','Almacenamiento a granel (papel viejo, suelto)',2,'el almacenamiento a granel de papel viejo suelto'),
- ('B','Imprenta','Encuadernación',1,'la encuadernación en una imprenta'),
  ('C','Grasas, aceites, mantequilla','Producción de grasas, aceites',1,'la producción de grasas y aceites'),
- ('C','Granos (harinera)','Producción de harina',1,'la producción de harina'),
- ('C','Granos (harinera)','Almacenamiento de harina',2,'el almacenamiento de harina'),
- ('C','Azúcar','Almacenamiento',2,'el almacenamiento de azúcar'),
  ('C','Congelados','Producción',1,'la producción de congelados'),
- ('D','Industria química general','Almacenamiento, resina epoxi',2,'el almacenamiento de resina epoxi'),
  ('D','Productos farmacéuticos','Producción',1,'la producción de productos farmacéuticos'),
  ('G','Hilado','Producción',1,'la producción de hilado'),
  ('G','Hilado','Almacenamiento',2,'el almacenamiento de hilado'),
- ('G','Fábrica de alfombras','Producción',1,'la producción en una fábrica de alfombras'),
- ('G','Tejidos','Producción',1,'la producción de tejidos'),
- ('H','Construcción metálica','Producción, galvanizado',1,'el galvanizado en construcción metálica'),
  ('H','Fabricación de máquinas','Trabajo en metal',1,'el trabajo en metal en la fabricación de máquinas'),
- ('H','Construcción de automóviles','Producción: Automóviles, montaje',1,'el montaje de automóviles'),
- ('I','Fábrica de cables','Producción',1,'la producción en una fábrica de cables'),
  ('I','Materias sintéticas','Almacenamiento de materias primas (gránulos)',2,'el almacenamiento de gránulos de materias sintéticas'),
- ('I','Paneles rígidos de espuma','Producción',1,'la producción de paneles rígidos de espuma'),
- ('I','Materias sintéticas','Poliestireno, almacenamiento',2,'el almacenamiento de poliestireno'),
- ('J','Carpintería','Producción pura(4)',1,'la producción pura en una carpintería'),
- ('J','Carpintería','Sala de producción con depósito intermedio',1,'la sala de producción de una carpintería con depósito intermedio'),
  ('J','Briquetas (pellet)','Almacenamiento',2,'el almacenamiento de briquetas (pellet)'),
  ('J','Aserradero','Aserradero',1,'un aserradero'),
- ('J','Tableros de partículas','Almacenamiento',2,'el almacenamiento de tableros de partículas'),
 ]
 
 def find(s, g, a):
@@ -68,7 +50,7 @@ for n, (s, g, a, col, desc) in enumerate(SEL, 1):
     fichas.append({
         'id': 'CPEI-T19-OF-' + hashlib.sha1(f'{s}|{g}|{a}|{col}'.encode()).hexdigest()[:8].upper(),
         'orden': n * 10,
-        'concepto': f'Según la tabla 1.3.5 del RSCIEI, ¿qué densidad de carga {mag} se asigna a {desc}?',
+        'concepto': f'Según la tabla 1.3.5 del RSCIEI, ¿qué densidad de carga {mag} se asigna {"al" + desc[2:] if desc.startswith("el ") else "a " + desc}?',
         'respuesta': f'{val} {uni}',
         'fuente': f'{loc}. BOE-A-2025-7190, texto consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2025-7190',
         'localizacion': loc,

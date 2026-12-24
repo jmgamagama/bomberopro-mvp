@@ -619,7 +619,7 @@ const DECK_SOURCES: readonly DeckSource[] = [
       tema: 19,
       lote: 'lote01',
       title: 'Tema 19 · lote 1: carga de fuego por sector industrial (RSCIEI, anexo I, tabla 1.3.5)',
-      count: 28,
+      count: 10,
       source: 'BOE-A-2025-7190, anexo I, tabla 1.3.5. Parcial: no cubre estrategia ni táctica',
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema19Lote01Recall').then((m) => m.TEMA19_LOTE01_RECALL_CARDS),
