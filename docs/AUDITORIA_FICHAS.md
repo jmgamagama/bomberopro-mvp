@@ -34,6 +34,7 @@ Problemas detectados: **0**.
 | tema16-lote02 | revisado | 21 | 100 % | 0 | `dc82c612be1668e9` |  |
 | tema17 | revisado | 14 | 100 % | 0 | `412a879010d41acc` |  |
 | tema18 | revisado | 48 | 100 % | 0 | `abbe7fb3fbe677d2` |  |
+| tema19-lote01 | revisado | 10 | 100 % | 0 | `9361957676c3c736` |  |
 | tema20 | revisado | 24 | 100 % | 0 | `0b4c4913afacc656` |  |
 | tema20-lote02 | revisado | 87 | 100 % | 0 | `512069b365abbf71` |  |
 | tema21 | pendiente | 42 | 100 % | 0 | `0d98869be8aec3c7` |  |

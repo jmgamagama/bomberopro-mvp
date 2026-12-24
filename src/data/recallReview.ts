@@ -36,6 +36,7 @@ export const MAZOS_REVISADOS: ReadonlySet<string> = new Set([
   'tema11',
   'tema14-lote02',
   'tema18',
+  'tema19-lote01',
   'tema20-lote02',
   'tema24-lote02',
   'tema25',

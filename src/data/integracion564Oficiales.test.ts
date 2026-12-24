@@ -21,7 +21,7 @@ const NUEVOS_MAZOS_OFICIALES: Record<string, number> = {
 
 describe('integración limpia de 564 fichas de fuentes oficiales públicas', () => {
   it('el alumno ve exactamente 3.450 fichas (2.886 de main + 564 nuevas) y 0 supuestos', () => {
-    expect(getVisibleTotalCards()).toBe(3450);
+    expect(getVisibleTotalCards()).toBe(3460);
     expect(getVisibleSupuestos()).toEqual([]);
   });
 

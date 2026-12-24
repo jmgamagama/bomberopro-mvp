@@ -225,6 +225,7 @@ const TOPIC_NAMES: Record<number, string> = {
   13: 'Equipos de protección individual para bomberos',
   14: 'Vehículos contra incendios y de servicios auxiliares',
   16: 'Material de comunicaciones y fundamentos de las comunicaciones',
+  19: 'Incendios industriales',
   20: 'Incendios forestales',
   21: 'Accidentes de tráfico y excarcelación',
   22: 'Rescate en altura y espacios confinados',
@@ -612,6 +613,16 @@ const DECK_SOURCES: readonly DeckSource[] = [
       source: "Fase 3 · texto consolidado BOE-A-2025-7190 (reglamento, anexo III; sin modificaciones; publicado el 10/04/2025)",
     },
     load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema34Lote02Recall').then((m) => m.TEMA34_LOTE02_RECALL_CARDS),
+  },
+  {
+    meta: {
+      tema: 19,
+      lote: 'lote01',
+      title: 'Tema 19 · lote 1: carga de fuego por sector industrial (RSCIEI, anexo I, tabla 1.3.5)',
+      count: 10,
+      source: 'BOE-A-2025-7190, anexo I, tabla 1.3.5. Parcial: no cubre estrategia ni táctica',
+    },
+    load: () => PRO_DECKS_FROM_SERVER ? serverOnlyDeck() : import('./tema19Lote01Recall').then((m) => m.TEMA19_LOTE01_RECALL_CARDS),
   },
   {
     meta: {
