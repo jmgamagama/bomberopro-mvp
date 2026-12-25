@@ -70,3 +70,4 @@ jobs:
           node supabase/tests/simulacro_fallos_65.pglite.mjs
           node supabase/tests/ruta_peso_examen_66.pglite.mjs
           node supabase/tests/ruta_peso_examen_67.pglite.mjs
+          node supabase/tests/consultas_68.pglite.mjs

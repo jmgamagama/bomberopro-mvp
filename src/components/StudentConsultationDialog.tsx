@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { LifeBuoy, Mail, X, BookOpen, HelpCircle, RotateCcw, Activity, ArrowRight, Check } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 export const CONSULTATION_REASONS = [
   'Temario y estudio',
@@ -56,6 +57,19 @@ export function StudentConsultationModal({
 }: StudentConsultationModalProps) {
   const [selectedReason, setSelectedReason] = useState<ConsultationReason>(defaultReason);
   const [userNote, setUserNote] = useState('');
+  // Con sesión, la consulta se envía desde la app; sin ella (demo), por correo como siempre.
+  const [conSesion, setConSesion] = useState(false);
+  const [envio, setEnvio] = useState<'editando' | 'enviando' | 'recibida' | 'error' | 'limite'>('editando');
+
+  useEffect(() => {
+    if (!isOpen || !supabase) return;
+    let vigente = true;
+    supabase.auth.getSession().then(
+      ({ data }) => { if (vigente) setConSesion(Boolean(data.session)); },
+      () => { if (vigente) setConSesion(false); },
+    );
+    return () => { vigente = false; };
+  }, [isOpen]);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -65,6 +79,7 @@ export function StudentConsultationModal({
     if (isOpen) {
       setSelectedReason(defaultReason);
       setUserNote('');
+      setEnvio('editando');
     }
   }, [isOpen, defaultReason]);
 
@@ -106,6 +121,20 @@ export function StudentConsultationModal({
     : `Hola equipo de BomberoPro,\n\nTengo una consulta sobre ${selectedReason}:\n\n[Escribe aquí tu duda]\n\n---\nContexto: ${context || 'General'}\nPlataforma: BomberoPro`;
 
   const mailtoUrl = `mailto:${CONSULTATION_EMAIL}?subject=${encodeURIComponent(contextualSubject)}&body=${encodeURIComponent(mailBody)}`;
+
+  const enviar = async () => {
+    if (envio === 'enviando' || userNote.trim().length < 5) return;
+    setEnvio('enviando');
+    try {
+      const { data, error } = await supabase!.rpc('enviar_consulta', {
+        p_motivo: selectedReason, p_mensaje: userNote.trim(), p_contexto: context ?? null,
+      });
+      if (!error && (data as { status?: string } | null)?.status === 'received') setEnvio('recibida');
+      else setEnvio(error?.message === 'rate_limited' ? 'limite' : 'error');
+    } catch {
+      setEnvio('error');
+    }
+  };
 
   return (
     <div
@@ -160,8 +189,14 @@ export function StudentConsultationModal({
               <span>El equipo revisará tu consulta de forma personalizada</span>
             </p>
             <p className="text-indigo-800/90">
-              Selecciona el motivo de tu duda. Al pulsar en el enlace se preparará un correo a{' '}
-              <strong className="font-semibold text-indigo-950">{CONSULTATION_EMAIL}</strong> con el asunto contextual listo. No se envía nada automáticamente ni se registran datos en la base de datos.
+              {conSesion ? (
+                'Escribe tu duda y pulsa «Enviar consulta». Se guarda en tu cuenta y te respondemos al correo con el que entras.'
+              ) : (
+                <>
+                  Selecciona el motivo de tu duda. Al pulsar en el enlace se preparará un correo a{' '}
+                  <strong className="font-semibold text-indigo-950">{CONSULTATION_EMAIL}</strong> con el asunto contextual listo. No se envía nada automáticamente ni se registran datos en la base de datos.
+                </>
+              )}
             </p>
           </div>
 
@@ -219,21 +254,22 @@ export function StudentConsultationModal({
           {/* Optional Message Field */}
           <div className="space-y-1.5">
             <label htmlFor="consultation-note-input" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
-              <span>Detalle de tu duda (opcional)</span>
-              <span className="text-[11px] text-slate-500 font-normal">Se incluirá en el borrador</span>
+              <span>{conSesion ? 'Tu duda' : 'Detalle de tu duda (opcional)'}</span>
+              <span className="text-[11px] text-slate-500 font-normal">{conSesion ? 'Mínimo 5 caracteres' : 'Se incluirá en el borrador'}</span>
             </label>
             <textarea
               id="consultation-note-input"
               rows={3}
               value={userNote}
               onChange={(e) => setUserNote(e.target.value)}
-              placeholder="Escribe brevemente tu duda si deseas que aparezca prellenada en el correo..."
+              maxLength={2000}
+              placeholder={conSesion ? 'Escribe tu duda...' : 'Escribe brevemente tu duda si deseas que aparezca prellenada en el correo...'}
               className="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-hidden resize-none bg-slate-50/50 placeholder:text-slate-500 text-slate-800"
             />
           </div>
 
           {/* Contextual subject preview */}
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-[11px] text-slate-600 space-y-1">
+          {!conSesion && <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-[11px] text-slate-600 space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-slate-500">Destinatario:</span>
               <span className="font-mono text-slate-800">{CONSULTATION_EMAIL}</span>
@@ -242,7 +278,20 @@ export function StudentConsultationModal({
               <span className="font-semibold text-slate-500 shrink-0">Asunto previsto:</span>
               <span className="font-mono text-slate-700 break-all">{contextualSubject}</span>
             </div>
-          </div>
+          </div>}
+
+          {envio === 'recibida' && (
+            <p role="status" className="p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-sm text-emerald-900">
+              Recibida. Te responderemos al correo de tu cuenta.
+            </p>
+          )}
+          {(envio === 'error' || envio === 'limite') && (
+            <p role="alert" className="p-3 rounded-xl border border-rose-300 bg-rose-50 text-sm text-rose-900">
+              {envio === 'limite' ? 'Has llegado al máximo de consultas de hoy. ' : 'No se ha podido enviar. Tu texto sigue aquí. '}
+              <a href={mailtoUrl} className="font-semibold underline">Enviarla por correo</a>
+            </p>
+          )}
+
         </div>
 
         {/* Footer actions */}
@@ -252,16 +301,25 @@ export function StudentConsultationModal({
             onClick={onClose}
             className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/50 rounded-xl transition cursor-pointer"
           >
-            Cancelar
+            {envio === 'recibida' ? 'Cerrar' : 'Cancelar'}
           </button>
-          <a
+          {conSesion ? envio !== 'recibida' && (
+            <button
+              type="button"
+              onClick={enviar}
+              disabled={envio === 'enviando' || userNote.trim().length < 5}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
+            >
+              {envio === 'enviando' ? 'Enviando…' : 'Enviar consulta'}
+            </button>
+          ) : <a
             href={mailtoUrl}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer"
           >
             <Mail className="w-4 h-4" aria-hidden="true" />
             <span>Abrir correo con asunto preparado</span>
             <ArrowRight className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-          </a>
+          </a>}
         </div>
       </div>
     </div>
