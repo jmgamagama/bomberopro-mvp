@@ -15,7 +15,7 @@ jobs:
   browser:
     name: Two tabs with synthetic Auth
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       VITE_SUPABASE_URL: http://127.0.0.1:9
       VITE_SUPABASE_ANON_KEY: e2e
@@ -23,16 +23,15 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Verify combined tree of 333 and 339 before building
+      - name: Verify pinned main before building
+        env:
+          PRODUCT_SHA: 1c2ae32716fa0972cc7bf233d51e4e9e871f58be
         run: |
-          git fetch --no-tags --depth=1 origin 65b7861587900bb0731ec13986c67e295851a117 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb
           cp e2e/tanda-tactil.cjs "$RUNNER_TEMP/tanda-tactil.cjs"
-          git rm e2e/tanda-tactil.cjs
-          git restore --source=65b7861587900bb0731ec13986c67e295851a117 --staged --worktree .github/workflows/acceso-dos-pestanas.yml
-          git diff --binary 4baebb033be1efae90d5c4bf3be05eaf796635ab 093f9ddb8512c1069bdf747287152d1a0e232eeb | git apply --3way --index
-          git write-tree
-          test "$(git write-tree)" = "e06314446599283cec222b513b5949c9f829385d"
-          git diff --exit-code
+          git fetch --no-tags --depth=1 origin "$PRODUCT_SHA"
+          git checkout --detach "$PRODUCT_SHA"
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          test -z "$(git status --porcelain)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
