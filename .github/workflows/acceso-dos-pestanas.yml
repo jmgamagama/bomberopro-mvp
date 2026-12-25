@@ -23,9 +23,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Verify pinned main before building
+      - name: Verify pinned issue 339 candidate before building
         env:
-          PRODUCT_SHA: 1c2ae32716fa0972cc7bf233d51e4e9e871f58be
+          PRODUCT_SHA: 8907d92f129e77ba5c00485d3c2869c2a9985793
         run: |
           cp e2e/tanda-tactil.cjs "$RUNNER_TEMP/tanda-tactil.cjs"
           git fetch --no-tags --depth=1 origin "$PRODUCT_SHA"
