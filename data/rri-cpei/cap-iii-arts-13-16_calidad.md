@@ -31,3 +31,8 @@ avisos (se alargaron distractores en 2 preguntas).
 
 ## Pruebas
 - `vinculos_rri_cpei.pglite.mjs` carga ahora los dos bloques: 3/3 (incluye que el orden no se repita).
+
+## Filtro de calidad (23/12/2026)
+- 1 preguntas de nivel 1 «¿…? Sí / No» que tenían «Sí» como correcta pasan a afirmación falsa con respuesta «No, <lo que dice el BOP>».
+- Ids: RRI-a14-virtudes N1.
+- Validador OK. Revisión ciega independiente de las preguntas cambiadas: 100 % de coincidencia con la clave. Staging actualizado; huella de preguntas del tema 5 completo `cfbb813dac5f04a17b318d8cb8579a1a`.

@@ -187,10 +187,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 17.4 del Reglamento de Régimen Interno del CPEI, ¿tienen las instrucciones un formato estándar?",
+     "enunciado": "Según el art. 17.4 del Reglamento de Régimen Interno del CPEI, ¿tienen las instrucciones texto libre?",
      "opciones": [
-      "Sí, con tres apartados",
-      "No, su formato es totalmente libre"
+      "No, tienen un formato estándar",
+      "Sí, sin apartados fijos"
      ],
      "correcta": 0,
      "explicacion": "Art. 17.4: «Las instrucciones tendrán un formato estándar» con exposición de motivos, instrucciones propiamente dichas y consideraciones finales."
@@ -388,10 +388,10 @@
    "preguntas": [
     {
      "nivel": 1,
-     "enunciado": "Según el art. 17.8 del Reglamento de Régimen Interno del CPEI, ¿tienen las circulares texto libre?",
+     "enunciado": "Según el art. 17.8 del Reglamento de Régimen Interno del CPEI, ¿tienen las circulares el mismo formato estándar que las instrucciones?",
      "opciones": [
-      "Sí, dentro de un modelo estándar",
-      "No, siguen el formato de tres apartados"
+      "No, las circulares tienen texto libre",
+      "Sí, con los mismos apartados"
      ],
      "correcta": 0,
      "explicacion": "Art. 17.8: «Las circulares tendrán texto libre pero dentro de un modelo estándar»."
@@ -2461,7 +2461,7 @@
      "nivel": 2,
      "enunciado": "Según el art. 22.1 del Reglamento de Régimen Interno del CPEI, el parte verbal de novedades se amplía por escrito:",
      "opciones": [
-      "Siempre, sin ninguna excepción, al final de cada turno",
+      "Al final de cada turno, como resumen de toda la guardia",
       "Para constancia de las informaciones que se consideren precisas",
       "Nunca, porque basta con el parte verbal"
      ],

@@ -11,7 +11,9 @@ Por cada pregunta, según su «accion»:
                      una lista—, opciones+correcta, explicacion)
   retirar_duplicada  estado = 'duplicada'
   fuera_temario      estado = 'fuera_temario' (no es del temario de la convocatoria)
+  despublicar        estado = 'borrador' (sin fuente exacta o incorrecta, y sin concepto que la sustituya)
   reubicar           nada (se vinculará en otra fase)
+  mantener           nada (correcta, sigue publicada sin concepto; queda anotada la revisión)
 
 Seguridad (protocolo de cambio seguro):
   * Antes de cada cambio se guarda el valor anterior en qa_changes_20260923 en la MISMA sentencia
@@ -79,6 +81,11 @@ def main() -> int:
         elif a == "fuera_temario":
             out.append(log_and_update(qid, "estado", "estado", "estado = 'fuera_temario'", mot))
             esperado["estado"] += 1
+        elif a == "despublicar":
+            out.append(log_and_update(qid, "estado", "estado", "estado = 'borrador'", mot))
+            esperado["estado"] += 1
+        elif a not in ("reubicar", "mantener"):
+            raise SystemExit(f"acción desconocida en la pregunta {qid}: {a}")
     ids_v = [e["question_id"] for e in d["preguntas"] if e["accion"] in ("vincular", "corregir")]
     out.append("DO $$ DECLARE n int; BEGIN SELECT count(*) INTO n FROM public.questions WHERE id IN ("
                + ",".join(map(str, ids_v)) + f") AND concept_id IS NOT NULL; IF n <> {esperado['vinculo']} THEN "

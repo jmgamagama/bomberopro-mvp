@@ -46,3 +46,8 @@ avisos. Todas las citas entre comillas de las explicaciones se comprobaron por s
 
 ## Pruebas
 - `vinculos_rri_cpei.pglite.mjs` carga ahora los cuatro bloques: 3/3.
+
+## Filtro de calidad (23/12/2026)
+- 24 preguntas de nivel 1 «¿…? Sí / No» que tenían «Sí» como correcta pasan a afirmación falsa con respuesta «No, <lo que dice el BOP>».
+- Ids: RRI-a35-g1 N1, RRI-a35-g11 N1, RRI-a35-g13 N1, RRI-a35-g15 N1, RRI-a35-g17 N1, RRI-a35-g3 N1, RRI-a35-g5 N1, RRI-a35-g7 N1, RRI-a35-g9 N1, RRI-a35-l1 N1, RRI-a35-l3 N1, RRI-a35-l5 N1, RRI-a35-l7 N1, RRI-a35-mg1 N1, RRI-a35-mg11 N1, RRI-a35-mg13 N1, RRI-a35-mg3 N1, RRI-a35-mg5 N1, RRI-a35-mg7 N1, RRI-a35-mg9 N1, RRI-a37-2-distinguidos N1, RRI-a37-4-concesion N1, RRI-a42-departamentos N1, RRI-a47-4-informacion N1.
+- Validador OK. Revisión ciega independiente de las preguntas cambiadas: 100 % de coincidencia con la clave. Staging actualizado; huella de preguntas del tema 5 completo `cfbb813dac5f04a17b318d8cb8579a1a`.
