@@ -63,6 +63,54 @@ interface DailySessionProps {
 
 type Phase = 'intro' | 'study' | 'done' | 'stats';
 
+// WebKit puede entregar el Web Lock antes de propagar localStorage a otra
+// pestaña. Este contador transaccional solo identifica cambios de turno.
+// No almacena usuarios, preguntas, respuestas ni tiempos.
+function dailyRevision(scope: string, expected?: number): Promise<number | null> {
+  return new Promise(resolve => {
+    let ended = false;
+    const finish = (value: number | null) => {
+      ended = true;
+      window.clearTimeout(timeout);
+      resolve(value);
+    };
+    const timeout = window.setTimeout(() => finish(null), 1500);
+    try {
+      const open = indexedDB.open('mira-daily-revision', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('revision');
+      open.onerror = open.onblocked = () => finish(null);
+      open.onsuccess = () => {
+        const db = open.result;
+        try {
+          if (ended) return;
+          const tx = db.transaction('revision', expected === undefined ? 'readonly' : 'readwrite');
+          const store = tx.objectStore('revision');
+          const read = store.get(scope);
+          let result: number | null = null;
+          read.onsuccess = () => {
+            if (ended) return;
+            const current = read.result ?? 0;
+            if (expected === undefined) result = current;
+            else if (current !== expected) result = -1;
+            else {
+              result = current + 1;
+              store.put(result, scope);
+            }
+          };
+          tx.oncomplete = () => finish(result);
+          tx.onabort = () => finish(null);
+        } catch {
+          finish(null);
+        } finally {
+          db.close();
+        }
+      };
+    } catch {
+      finish(null);
+    }
+  });
+}
+
 export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoStart = false, firstRecall = false, onOpenPlanes, demo = true, onGuestSignup, onTryExam }: DailySessionProps) {
   const plan = getPlan();
   const planesOn = limitesPorPlanActivos();
@@ -267,16 +315,21 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const writing = useRef(false);
   const pendingLock = useRef<AbortController | null>(null);
   const answerTime = useRef<number | undefined>(undefined);
+  const revision = useRef<Promise<number | null> | null>(null);
+  const scope = demo ? 'demo' : 'account';
   const mounted = useRef(false);
   const [saving, setSaving] = useState(false);
   const [writeFailed, setWriteFailed] = useState(false);
   React.useLayoutEffect(() => {
     mounted.current = true;
+    if (typeof navigator.locks?.request === 'function' && typeof indexedDB !== 'undefined') {
+      revision.current = dailyRevision(scope);
+    }
     return () => {
       mounted.current = false;
       pendingLock.current?.abort();
     };
-  }, []);
+  }, [scope]);
 
   // La comprobación de la versión y todas las escrituras deben compartir el turno.
   // Sin Web Locks se conserva la detección de progreso ya guardado.
@@ -291,8 +344,26 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
       pendingLock.current = controller;
       setSaving(true);
       timer = window.setTimeout(() => controller.abort(), 5000);
-      await navigator.locks.request('mira:daily-recall', { signal: controller.signal }, () => {
+      await navigator.locks.request('mira:daily-recall', { signal: controller.signal }, async () => {
         window.clearTimeout(timer);
+        if (revision.current) {
+          const expected = await revision.current;
+          if (!mounted.current || controller.signal.aborted || !progressIsCurrent()) return;
+          // Sin IndexedDB desde el inicio conservamos la protección de Web Locks.
+          if (expected !== null) {
+            const next = await dailyRevision(scope, expected);
+            if (!mounted.current || controller.signal.aborted || !ensureOwner()) return;
+            if (next === -1) {
+              setStale('El progreso ha cambiado.');
+              return;
+            }
+            if (next === null) {
+              setWriteFailed(true);
+              return;
+            }
+            revision.current = Promise.resolve(next);
+          }
+        }
         if (mounted.current && !controller.signal.aborted) write();
       });
     } catch {
