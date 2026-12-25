@@ -166,7 +166,7 @@ describe('con la aplicación completa', () => {
     expect(JSON.parse(window.localStorage.getItem('mira_supuestos_v1:user-A') ?? '{}')).toHaveProperty(['cuenta:EJEMPLO-CUENTA']);
   });
 
-  it('si la tabla no existe, la app funciona igual y no sale «Casos» (alumno sin supuestos)', async () => {
+  it('si la tabla no existe, la app funciona igual y «Casos» sigue saliendo por los supuestos revisados', async () => {
     completeOnboarding('skipped');
     getSession.mockResolvedValue({ data: { session: { user: { id: 'user-A', email: 'a@example.com' } } }, error: null });
     filas.respuesta = (t) =>
@@ -176,6 +176,7 @@ describe('con la aplicación completa', () => {
     await waitFor(() => expect(llamadasTabla()).toBeGreaterThan(0));
     expect(within(movil).getAllByRole('button')).toHaveLength(5);
     await userEvent.setup().click(within(movil).getByRole('button', { name: 'Más' }));
-    expect(document.querySelector('#mas-supuestos')).toBeNull();
+    // Los 10 supuestos de la app están revisados (23/12/2026), así que la entrada existe aunque falle la tabla privada.
+    expect(document.querySelector('#mas-supuestos')).not.toBeNull();
   });
 });

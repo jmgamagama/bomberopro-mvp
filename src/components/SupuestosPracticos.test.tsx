@@ -23,7 +23,8 @@ describe('SupuestosPracticos', () => {
     const s = SUPUESTOS.find((x) => x.id === 'supuesto-t33-agua-01')!;
     const abrir = await screen.findByRole('button', { name: new RegExp(s.titulo) });
     await waitFor(() => expect(abrir).toBeEnabled());
-    expect(abrir).toHaveTextContent('Pendiente de revisión');
+    // Revisado por José Manuel el 23/12/2026: ya no lleva la etiqueta «Pendiente de revisión».
+    expect(abrir).not.toHaveTextContent('Pendiente de revisión');
     await user.click(abrir);
     expect(screen.getByRole('heading', { name: s.titulo })).toBeInTheDocument();
 
@@ -52,23 +53,29 @@ describe('SupuestosPracticos', () => {
     expect(await screen.findByText(/último: 7\/8/)).toBeInTheDocument();
   });
 
-  it('sin supuestos visibles (alumno) muestra un aviso y no lista nada', () => {
+  it('el alumno ve los 10 supuestos revisados', async () => {
     render(<SupuestosPracticos onNavigateHome={() => {}} />);
-    expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Lista de supuestos' })).toBeNull();
+    const lista = await screen.findByRole('list', { name: 'Lista de supuestos' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(10);
+    expect(screen.queryByText('Todavía no hay supuestos publicados.')).toBeNull();
+    expect(screen.queryByText('Pendiente de revisión')).toBeNull();
   });
 });
 
 describe('entrada en el menú', () => {
-  it('el alumno no ve «Supuestos» ni «Casos» (todos pendientes)', async () => {
+  it('el alumno ve «Casos prácticos» en «Más» y abre los supuestos revisados', async () => {
     completeOnboarding('skipped');
+    const user = userEvent.setup();
     render(<App />);
     await screen.findAllByRole('button', { name: 'Temas' });
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getAllByRole('button')).toHaveLength(5);
     const movil = screen.getByRole('navigation', { name: 'Navegación móvil' });
     expect(within(movil).getAllByRole('button')).toHaveLength(5);
-    await userEvent.setup().click(within(movil).getByRole('button', { name: 'Más' }));
-    expect(screen.queryByRole('button', { name: /Casos prácticos/ })).toBeNull();
+    await user.click(within(movil).getByRole('button', { name: 'Más' }));
+    await user.click(screen.getByRole('button', { name: /Casos prácticos/ }));
+    expect(await screen.findByRole('heading', { name: 'Supuestos prácticos' })).toBeInTheDocument();
+    const lista = await screen.findByRole('list', { name: 'Lista de supuestos' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(10);
   });
 
   it('el build de revisión muestra la entrada en escritorio y móvil y abre la pantalla', async () => {
@@ -102,7 +109,7 @@ describe('Mis supuestos (privado)', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Mis supuestos (privado)' })).toBeInTheDocument();
     expect(screen.getByText(/Material personal que no se comparte/)).toBeInTheDocument();
-    expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Lista de supuestos' })).toBeInTheDocument();
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getAllByRole('button')).toHaveLength(5);
 
     // Archivo con errores: no se importa nada y se explica por qué.
@@ -137,7 +144,8 @@ describe('Mis supuestos (privado)', () => {
     await user.click(screen.getByRole('button', { name: 'Sí, borrar' }));
     expect(screen.queryByRole('list', { name: 'Mis supuestos privados' })).toBeNull();
     await user.click(document.querySelector<HTMLButtonElement>('#nav-btn-mas')!);
-    await waitFor(() => expect(document.querySelector('#mas-supuestos')).toBeNull());
+    // La entrada sigue porque los 10 supuestos de la app están revisados (23/12/2026); solo desaparece la lista privada.
+    expect(document.querySelector('#mas-supuestos')).not.toBeNull();
     expect(window.localStorage.getItem('mira_supuestos_privados_v1:demo')).toBeNull();
   });
 

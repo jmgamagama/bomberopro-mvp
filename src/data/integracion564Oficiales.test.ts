@@ -20,9 +20,9 @@ const NUEVOS_MAZOS_OFICIALES: Record<string, number> = {
 };
 
 describe('integración limpia de 564 fichas de fuentes oficiales públicas', () => {
-  it('el alumno ve exactamente 3.450 fichas (2.886 de main + 564 nuevas) y 0 supuestos', () => {
+  it('el alumno ve exactamente 3.450 fichas (2.886 de main + 564 nuevas) y los 10 supuestos revisados', () => {
     expect(getVisibleTotalCards()).toBe(3460);
-    expect(getVisibleSupuestos()).toEqual([]);
+    expect(getVisibleSupuestos()).toHaveLength(10);
   });
 
   it('no existen en el registro los mazos retenidos (tema17-lote02, tema18-lote02) y T21 sigue pendiente', () => {

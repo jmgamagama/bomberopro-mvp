@@ -4,6 +4,7 @@ import '../test/setup';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAZOS_REVISADOS, getDeckRevision } from './recallReview';
 import { REVIEWED_DECKS } from './recallReviewMotivos';
+import { SUPUESTOS_INDEX } from './supuestos/supuestosRegistry';
 import {
   RECALL_DECKS,
   REVIEWED_RECALL_DECKS,
@@ -41,7 +42,9 @@ describe('estado de revisión por mazo', () => {
   it('cada mazo del registro tiene revision y los revisados existen en el registro', () => {
     for (const deck of RECALL_DECKS) expect(['revisado', 'pendiente']).toContain(deck.revision);
     const ids = new Set(RECALL_DECKS.map((d) => d.id));
-    for (const id of Object.keys(REVIEWED_DECKS)) expect(ids.has(id)).toBe(true);
+    // Los supuestos prácticos también se registran aquí (misma regla de revisión), aunque no sean mazos de recuerdo.
+    for (const id of SUPUESTOS_INDEX.map((s) => s.id)) ids.add(id);
+    for (const id of Object.keys(REVIEWED_DECKS)) expect(ids.has(id), id).toBe(true);
   });
   it('los ids revisados de la app (recallReview.ts) coinciden con el registro de motivos (recallReviewMotivos.ts)', () => {
     expect([...MAZOS_REVISADOS].sort()).toEqual(Object.keys(REVIEWED_DECKS).sort());
