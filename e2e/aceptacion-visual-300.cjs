@@ -28,7 +28,7 @@ async function run(browser,width,mode) {
   const nav=page.getByRole('navigation',{name:width===360?'Navegación móvil':'Navegación principal'});
   await nav.getByRole('button',{name:'Estudiar'}).click();
   await page.getByRole('button',{name:'Empezar',exact:true}).click();
-  for(let i=0;i<5;i++){await page.getByRole('heading',{name:`Ficha ${i+1}`}).waitFor();await page.getByRole('button',{name:'Entendido'}).click();}
+  for(let i=0;i<5;i++){await page.getByRole('heading',{name:`Ficha ${i+1}`}).waitFor();await page.getByRole('button',{name:'Ver respuesta'}).click();await page.getByRole('button',{name:'Entendido'}).click();}
   await page.getByText('Primera recuperación del concepto recién estudiado').waitFor();
   for(let i=0;i<4;i++){
     await page.getByRole('heading',{name:`Pregunta ficticia ${i+1}`}).waitFor();
@@ -41,7 +41,6 @@ async function run(browser,width,mode) {
     }
     await page.getByRole('radio',{name:/Opción A/}).click();
     await page.getByRole('button',{name:'Lo sé'}).click();
-    await page.getByRole('button',{name:'Confirmar respuesta'}).click();
     await page.getByText('Correcto',{exact:true}).waitFor();
     if(i===0&&mode==='after'){
       await page.getByRole('button',{name:'Reportar pregunta'}).click();

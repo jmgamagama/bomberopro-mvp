@@ -18,6 +18,7 @@ import {
   scheduleReview,
   sumProgress,
   type CardSrs,
+  type RecallGrade,
 } from './recallSrs';
 import { localDayNumber } from './localDate';
 import { evolucionSemanal } from './progresoMapa';
@@ -26,26 +27,47 @@ import { loadReviewLog, reviewLogStorageKey } from './recallReviewLog';
 const D = 20000; // día local de referencia
 
 describe('algoritmo de repaso espaciado (SM-2, 3 notas)', () => {
-  it('«La sabía» encadenado: 1 → 3 → 8 días y pasa a dominada', () => {
+  it('«La sabía» encadenado: 3 → 8 → 20 días y pasa a dominada en el segundo recuerdo espaciado', () => {
     let s = scheduleReview(undefined, GRADE_GOOD, D);
-    expect(s).toMatchObject({ interval: 1, due: D + 1, reps: 1, correct: 1, wrong: 0, ease: INITIAL_EASE });
+    expect(s).toMatchObject({ interval: 3, due: D + 3, reps: 1, correct: 1, wrong: 0, ease: INITIAL_EASE });
     expect(isMastered(s)).toBe(false);
     s = scheduleReview(s, GRADE_GOOD, s.due);
-    expect(s).toMatchObject({ interval: 3, reps: 2 });
-    s = scheduleReview(s, GRADE_GOOD, s.due);
-    expect(s.interval).toBe(8); // 3 × 2,5 redondeado
+    expect(s).toMatchObject({ interval: 8, reps: 2 }); // 3 × 2,5 redondeado
     expect(isMastered(s)).toBe(true);
     s = scheduleReview(s, GRADE_GOOD, s.due);
     expect(s.interval).toBe(20);
   });
 
+  it('regresión PR #356: tras fallo o duda las secuencias siguen como en main (sin inversión de dominio)', () => {
+    const serie = (notas: RecallGrade[]) => {
+      let s: CardSrs | undefined;
+      const intervalos: number[] = [];
+      for (const n of notas) { s = scheduleReview(s, n, s?.due ?? D); intervalos.push(s.interval); }
+      return { intervalos, dominada: isMastered(s) };
+    };
+    expect(serie([GRADE_AGAIN, GRADE_GOOD, GRADE_GOOD])).toEqual({ intervalos: [1, 1, 3], dominada: false });
+    expect(serie([GRADE_HARD, GRADE_GOOD, GRADE_GOOD])).toEqual({ intervalos: [1, 3, 7], dominada: true });
+    expect(serie([GRADE_GOOD, GRADE_GOOD])).toEqual({ intervalos: [3, 8], dominada: true });
+    // Una duda guardada con la versión anterior (reps 1, intervalo 1) sigue con 3 días.
+    const dudaGuardada: CardSrs = { interval: 1, ease: INITIAL_EASE - 0.15, due: D, reps: 1, correct: 1, wrong: 0, lastGrade: GRADE_HARD, lastReview: D - 1 };
+    expect(scheduleReview(dudaGuardada, GRADE_GOOD, D).interval).toBe(3);
+    // Repasar antes de tiempo sigue sin adelantar el dominio.
+    const nueva = scheduleReview(undefined, GRADE_GOOD, D);
+    expect(isMastered(scheduleReview(nueva, GRADE_GOOD, D + 1))).toBe(false);
+  });
+
+  it('una ficha nueva programa distinto según la nota: mañana, mañana, en 3 días', () => {
+    expect(previewInterval(undefined, GRADE_AGAIN, D)).toBe(1);
+    expect(previewInterval(undefined, GRADE_HARD, D)).toBe(1);
+    expect(previewInterval(undefined, GRADE_GOOD, D)).toBe(3);
+  });
+
   it('«Dudosa» avanza más despacio y baja la facilidad', () => {
-    let s = scheduleReview(undefined, GRADE_GOOD, D);
-    s = scheduleReview(s, GRADE_GOOD, s.due); // 3 días
+    const s = scheduleReview(undefined, GRADE_GOOD, D); // 3 días
     const hard = scheduleReview(s, GRADE_HARD, s.due);
     expect(hard.interval).toBe(4); // max(3+1, 3×1,2)
     expect(hard.ease).toBeCloseTo(INITIAL_EASE - 0.15);
-    expect(hard.correct).toBe(3);
+    expect(hard.correct).toBe(2);
   });
 
   it('«No la sabía» reinicia: mañana, racha 0, facilidad −0,2 (mínimo 1,3) y cuenta el fallo', () => {
@@ -80,11 +102,12 @@ describe('algoritmo de repaso espaciado (SM-2, 3 notas)', () => {
     expect(classifyCard(undefined, D)).toBe('new');
     const s = scheduleReview(undefined, GRADE_GOOD, D);
     expect(classifyCard(s, D)).toBe('scheduled');
-    expect(classifyCard(s, D + 1)).toBe('due');
-    const fallada = scheduleReview(s, GRADE_AGAIN, D + 1);
+    expect(classifyCard(s, D + 2)).toBe('scheduled');
+    expect(classifyCard(s, D + 3)).toBe('due');
+    const fallada = scheduleReview(s, GRADE_AGAIN, D + 3);
     // Se le dijo «mañana»: el mismo día no vuelve como fallada.
-    expect(classifyCard(fallada, D + 1)).toBe('scheduled');
-    expect(classifyCard(fallada, D + 2)).toBe('failed');
+    expect(classifyCard(fallada, D + 3)).toBe('scheduled');
+    expect(classifyCard(fallada, D + 4)).toBe('failed');
   });
 });
 
@@ -139,10 +162,10 @@ describe('persistencia en localStorage (mira_recall_srs_v1)', () => {
     const raw = JSON.parse(window.localStorage.getItem(srsStorageKey())!);
     expect(raw.v).toBe(1);
     const today = localDayNumber(date);
-    expect(raw.d.tema40['CPEI-T40-PT03-001']).toEqual([1, 250, today + 1, 1, 1, 0, 2, today]);
+    expect(raw.d.tema40['CPEI-T40-PT03-001']).toEqual([3, 250, today + 3, 1, 1, 0, 2, today]);
     expect(raw.d['tema36-lote02']['CPEI-T36-S02-47FD12BD6E']).toEqual([1, 230, today + 1, 0, 0, 1, 0, today]);
     const store = loadSrs();
-    expect(store.tema40['CPEI-T40-PT03-001']).toMatchObject({ interval: 1, ease: 2.5, reps: 1, lastGrade: GRADE_GOOD });
+    expect(store.tema40['CPEI-T40-PT03-001']).toMatchObject({ interval: 3, ease: 2.5, reps: 1, lastGrade: GRADE_GOOD });
     // Volver a guardar no altera el contenido.
     saveSrs(store);
     expect(JSON.parse(window.localStorage.getItem(srsStorageKey())!)).toEqual(raw);

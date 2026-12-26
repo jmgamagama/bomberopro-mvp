@@ -8,7 +8,7 @@
  *   (fechas como nº de día local; ver ./localDate).
  * - Criterio prudente, como el motor de microconceptos (src/utils/engine.ts): repasar antes de
  *   tiempo no alarga el intervalo, y «dominada» exige un intervalo ≥ 7 días, que solo se alcanza
- *   con al menos 3 recuerdos correctos separados en el tiempo.
+ *   con al menos 2 recuerdos correctos en días distintos (1.º «La sabía» → 3 días; 2.º → ~8 días).
  * Sin Supabase: no sale del dispositivo.
  */
 import { localDayNumber } from './localDate';
@@ -199,7 +199,15 @@ export function scheduleReview(prev: CardSrs | undefined, grade: RecallGrade, to
     next.ease = Math.max(MIN_EASE, base.ease - 0.15);
     interval = base.reps === 0 ? 1 : Math.max(base.interval + 1, Math.round(base.interval * 1.2));
   } else {
-    interval = base.reps === 0 ? 1 : base.reps === 1 ? 3 : Math.max(base.interval + 1, Math.round(base.interval * base.ease));
+    // Primera vez «La sabía» (la ficha se ve por delante, sin respuesta): conocimiento previo real →
+    // 3 días, como la estabilidad inicial de FSRS para «Bien» (3,7 d). Así las tres notas de una ficha
+    // nueva programan cosas distintas (mañana / mañana / en 3 días) y el repaso no se ve de adorno.
+    // Solo cambia la PRIMERA nota de una ficha nunca vista (prev === undefined). Tras un fallo se mantiene
+    // 1 día y el segundo paso sigue siendo 3 días si el intervalo aún no llegaba a 3 (revisión de Codex en
+    // la PR #356: evita que «fallo → sabía» o «duda → sabía» adelanten o retrasen el dominio respecto a main).
+    interval = base.reps === 0 ? (prev === undefined ? 3 : 1)
+      : base.reps === 1 && base.interval < 3 ? 3
+      : Math.max(base.interval + 1, Math.round(base.interval * base.ease));
   }
   next.reps = base.reps + 1;
   next.interval = Math.min(MAX_INTERVAL_DAYS, interval);

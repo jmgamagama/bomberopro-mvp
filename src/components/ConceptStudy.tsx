@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, BookOpen, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import {
   ALL_TOPICS,
@@ -24,6 +24,7 @@ import { newAttemptKey } from '../lib/saveAttemptToServer';
 import { useActiveTimer } from '../hooks/useActiveTimer';
 import { validResponseMs } from '../utils/activeTimer';
 import { optionLetter, shuffleQuestionOptions } from '../utils/shuffleOptions';
+import { hayVentanaModal, leerAtajo } from '../utils/atajosEstudio';
 import ReportQuestionButton from './ReportQuestionButton';
 import { startStudySession, finishStudySession } from '../lib/studySession';
 import SessionCelebration from './SessionCelebration';
@@ -69,6 +70,19 @@ function readSavedMinutes(): SessionMinutes {
 function saveMinutes(m: SessionMinutes) {
   try { window.localStorage.setItem(MINUTES_KEY, m === null ? 'ilimitado' : String(m)); } catch { /* sin almacenamiento: solo esta vez */ }
 }
+/** Botones de confianza del test, de izquierda a derecha (teclas 1, 2 y 3). */
+const CONFIANZAS = [['alta', 'Lo sé'], ['media', 'Creo que sí'], ['baja', 'Me la juego']] as const;
+/** Notas de la tarjeta de recuerdo, de izquierda a derecha (teclas 1, 2 y 3). */
+const NOTAS_RECUERDO: readonly SelfGrade[] = ['no', 'dude', 'si'];
+
+/** Ayuda de teclado: solo con ratón o panel táctil de precisión (ordenador), nunca en el móvil. */
+function AyudaTeclado({ children }: { children: ReactNode }) {
+  return <p className="mt-3 hidden text-xs text-slate-500 pointer-fine:block" data-testid="ayuda-teclado">{children}</p>;
+}
+function Tecla({ children }: { children: ReactNode }) {
+  return <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold text-slate-700">{children}</kbd>;
+}
+
 const ORDER: VisibleState[] = ['consolidado', 'dominado', 'aprendiendo', 'debil', 'por_aprender'];
 
 /** Barra de progreso del tema por estado de los conceptos (capa 2: progreso). */
@@ -249,13 +263,19 @@ export default function ConceptStudy({ userId, onExit, topicId = ALL_TOPICS, eti
     }
   };
 
-  const onConfirmTest = async () => {
-    if (!chosen || !confidence || staging || item.question_id == null) return;
+  /**
+   * Envía la respuesta del test. La confianza se elige con el mismo botón que envía (un paso
+   * menos por pregunta); en un reintento sin red se reutilizan la opción y la confianza de la
+   * primera vez para que el servidor califique una sola vez.
+   */
+  const onConfirmTest = async (conf: Confidence | null = confidence) => {
+    if (!chosen || !conf || staging || item.question_id == null) return;
+    if (confidence == null) setConfidence(conf);
     const owner = userId;
     const epoch = sessionEpoch.current;
     const selectedOption = pendingTestChoice ?? chosen;
     if (testResponseMs.current == null) testResponseMs.current = validResponseMs(timer.getElapsedMs());
-    if (testConfidence.current == null) testConfidence.current = confidence;
+    if (testConfidence.current == null) testConfidence.current = conf;
     // El mismo ID, opción, confianza y duración en todos los reintentos: el servidor califica UNA vez.
     setPendingTestChoice(selectedOption);
     setStaging(true);
@@ -332,6 +352,48 @@ export default function ConceptStudy({ userId, onExit, topicId = ALL_TOPICS, eti
   };
 
   const exit = () => { sessionEpoch.current += 1; onExit(); };
+
+  // Cada paso nuevo empieza arriba (en el móvil se conservaba el desplazamiento de la pantalla anterior
+  // y la ficha se abría con su encabezado fuera de la pantalla). Mismo criterio que App.tsx.
+  useEffect(() => {
+    if (phase !== 'sesion' || typeof window.scrollTo !== 'function') return;
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } catch { /* entornos sin desplazamiento */ }
+  }, [phase, idx]);
+
+  // Atajos de teclado (ordenador). El manejador se renueva en cada render para leer el estado
+  // actual; el oyente se registra una sola vez.
+  const atajoRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  atajoRef.current = (e: KeyboardEvent) => {
+    if (phase !== 'sesion' || !item || hayVentanaModal()) return;
+    const a = leerAtajo(e, item.formato === 'test' ? options.length : 0);
+    if (!a) return;
+    if (item.formato === 'ficha') {
+      if (a.tipo !== 'principal') return;
+      e.preventDefault();
+      if (!revealed) setRevealed(true); else void onFicha();
+    } else if (item.formato === 'recuerdo') {
+      if (!revealed) {
+        if (a.tipo === 'principal') { e.preventDefault(); setRevealed(true); }
+      } else if (a.tipo === 'fila' && a.indice < NOTAS_RECUERDO.length) {
+        e.preventDefault(); void onRecall(NOTAS_RECUERDO[a.indice]);
+      }
+    } else if (item.formato === 'test') {
+      if (answered) {
+        if (a.tipo === 'principal') { e.preventDefault(); next(); }
+      } else if (pendingTestChoice) {
+        if (a.tipo === 'principal') { e.preventDefault(); void onConfirmTest(); }
+      } else if (a.tipo === 'opcion') {
+        e.preventDefault(); setChosen(options[a.indice]);
+      } else if (a.tipo === 'fila' && a.indice < CONFIANZAS.length && chosen) {
+        e.preventDefault(); void onConfirmTest(CONFIANZAS[a.indice][0]);
+      }
+    }
+  };
+  useEffect(() => {
+    const oyente = (e: KeyboardEvent) => atajoRef.current(e);
+    window.addEventListener('keydown', oyente);
+    return () => window.removeEventListener('keydown', oyente);
+  }, []);
 
   const header = (
     <div className="mb-4 flex items-center justify-between">
@@ -449,9 +511,24 @@ export default function ConceptStudy({ userId, onExit, topicId = ALL_TOPICS, eti
           <>
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Concepto nuevo</p>
             <h2 className="mt-2 text-lg font-bold text-slate-900">{item.concept_pregunta}</h2>
-            <p className="mt-3 text-base text-slate-800">{item.concept_respuesta}</p>
-            {source}
-            <button type="button" onClick={onFicha} disabled={staging} className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-bold text-white">Entendido</button>
+            {!revealed ? (
+              <>
+                {/* Pregunta previa: intentar responder antes de leer (aunque se falle) hace que la
+                    respuesta se recuerde mejor que leyéndola directamente. Sin nota ni penalización. */}
+                <p className="mt-3 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900" data-testid="pregunta-previa">
+                  Antes de leer, intenta responder de memoria o adivina. Aunque falles, así lo recordarás mejor. No cuenta como error.
+                </p>
+                <button type="button" onClick={() => setRevealed(true)} className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-bold text-white">Ver respuesta</button>
+                <AyudaTeclado>Teclado: <Tecla>Intro</Tecla> ver respuesta.</AyudaTeclado>
+              </>
+            ) : (
+              <>
+                <p className="mt-3 text-base text-slate-800">{item.concept_respuesta}</p>
+                {source}
+                <button type="button" onClick={onFicha} disabled={staging} className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-bold text-white">Entendido</button>
+                <AyudaTeclado>Teclado: <Tecla>Intro</Tecla> entendido.</AyudaTeclado>
+              </>
+            )}
           </>
         )}
 
@@ -460,9 +537,12 @@ export default function ConceptStudy({ userId, onExit, topicId = ALL_TOPICS, eti
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Recuerda sin mirar</p>
             <h2 className="mt-2 text-lg font-bold text-slate-900">{item.concept_pregunta}</h2>
             {!revealed ? (
-              <button type="button" onClick={() => setRevealed(true)} className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-bold text-white">
-                Mostrar respuesta
-              </button>
+              <>
+                <button type="button" onClick={() => setRevealed(true)} className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-bold text-white">
+                  Mostrar respuesta
+                </button>
+                <AyudaTeclado>Teclado: <Tecla>Intro</Tecla> mostrar respuesta.</AyudaTeclado>
+              </>
             ) : (
               <>
                 <p className="mt-3 text-base text-slate-800">{item.concept_respuesta}</p>
@@ -473,6 +553,7 @@ export default function ConceptStudy({ userId, onExit, topicId = ALL_TOPICS, eti
                   <button type="button" disabled={staging} onClick={() => onRecall('dude')} className="rounded-xl border border-amber-200 bg-amber-50 py-2.5 text-sm font-semibold text-amber-800">Dudé</button>
                   <button type="button" disabled={staging} onClick={() => onRecall('si')} className="rounded-xl border border-emerald-200 bg-emerald-50 py-2.5 text-sm font-semibold text-emerald-800">Lo sabía</button>
                 </div>
+                <AyudaTeclado>Teclado: <Tecla>1</Tecla> no lo sabía · <Tecla>2</Tecla> dudé · <Tecla>3</Tecla> lo sabía.</AyudaTeclado>
               </>
             )}
           </>
@@ -513,11 +594,11 @@ export default function ConceptStudy({ userId, onExit, topicId = ALL_TOPICS, eti
             </div>
             {!answered && chosen && (
               <div className="mt-4">
-                <p className="text-sm font-semibold text-slate-700">¿Cómo de seguro estás?</p>
+                <p className="text-sm font-semibold text-slate-700">¿Cómo de seguro estás? <span className="font-normal text-slate-500">Al elegir, se corrige.</span></p>
                 <div className="mt-2 grid grid-cols-3 gap-2">
-                  {([['alta', 'Lo sé'], ['media', 'Creo que sí'], ['baja', 'Me la juego']] as const).map(([v, l]) => (
-                    <button key={v} type="button" aria-pressed={confidence === v} disabled={!!pendingTestChoice} onClick={() => setConfidence(v)}
-                      className={`rounded-xl border py-2 text-sm font-semibold ${confidence === v ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600'}`}>
+                  {CONFIANZAS.map(([v, l]) => (
+                    <button key={v} type="button" aria-pressed={confidence === v} disabled={!!pendingTestChoice || staging} onClick={() => { void onConfirmTest(v); }}
+                      className={`min-h-11 rounded-xl border-2 py-2 text-sm font-bold ${confidence === v ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'}`}>
                       {l}
                     </button>
                   ))}
@@ -541,13 +622,20 @@ export default function ConceptStudy({ userId, onExit, topicId = ALL_TOPICS, eti
                 {pendingTestChoice && <p role="status" className="mt-3 text-sm text-amber-800">
                   Respuesta pendiente de confirmación. Reintenta cuando tengas conexión; no se cambiará tu elección.
                 </p>}
-                <button type="button" onClick={onConfirmTest} disabled={!chosen || !confidence || staging}
-                  className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-bold text-white disabled:opacity-50">
-                  {pendingTestChoice ? 'Reintentar comprobación' : 'Confirmar respuesta'}
-                </button>
+                {pendingTestChoice ? (
+                  <button type="button" onClick={() => { void onConfirmTest(); }} disabled={staging}
+                    className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-bold text-white disabled:opacity-50">
+                    Reintentar comprobación
+                  </button>
+                ) : (
+                  <AyudaTeclado>Teclado: <Tecla>A</Tecla> <Tecla>B</Tecla> <Tecla>C</Tecla> elegir · <Tecla>1</Tecla> lo sé · <Tecla>2</Tecla> creo que sí · <Tecla>3</Tecla> me la juego.</AyudaTeclado>
+                )}
               </>
             ) : (
-              <button type="button" onClick={next} disabled={staging} className="mt-6 w-full rounded-xl bg-slate-900 py-3 font-bold text-white">Siguiente</button>
+              <>
+                <button type="button" onClick={next} disabled={staging} className="mt-6 w-full rounded-xl bg-slate-900 py-3 font-bold text-white">Siguiente</button>
+                <AyudaTeclado>Teclado: <Tecla>Intro</Tecla> siguiente.</AyudaTeclado>
+              </>
             )}
           </>
         )}

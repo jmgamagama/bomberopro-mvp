@@ -12,10 +12,18 @@ import { countAnswerChange } from '../utils/attempt';
 import { describeTimer, validResponseSeconds, MAX_VALID_RESPONSE_SECONDS, TARGET_RESPONSE_SECONDS } from '../utils/activeTimer';
 import { useActiveTimer } from '../hooks/useActiveTimer';
 import { optionLetter } from '../utils/shuffleOptions';
+import { hayVentanaModal, leerAtajo } from '../utils/atajosEstudio';
 import StudentConsultation from './StudentConsultationModal';
 import ReportQuestionButton from './ReportQuestionButton';
 import { supabase } from '../lib/supabase';
 import { checkAnswer, describeCheckError, needsNewQuestionSession, type AnswerCheck } from '../lib/secureQuestions';
+
+/** Botones de seguridad, de izquierda a derecha (teclas 1, 2 y 3). */
+const SEGURIDAD = [
+  { level: 'baja', label: 'Baja', hint: 'Dudo bastante' },
+  { level: 'media', label: 'Media', hint: 'Creo recordarlo' },
+  { level: 'alta', label: 'Alta', hint: 'Totalmente seguro' },
+] as const;
 
 interface TrainScreenProps {
   question: Question | null;
@@ -124,6 +132,18 @@ export default function TrainScreen({
     if (feedback) feedbackRef.current?.focus();
   }, [feedback]);
 
+  // Atajos de teclado en ordenador (mismo mapa que la sesión por conceptos, ../utils/atajosEstudio):
+  // A/B/C elegir, 1/2/3 seguridad de izquierda a derecha (corrige), Intro siguiente pregunta.
+  const atajoRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    const oyente = (e: KeyboardEvent) => atajoRef.current(e);
+    window.addEventListener('keydown', oyente);
+    return () => window.removeEventListener('keydown', oyente);
+  }, []);
+
+  // Sin pregunta, el teclado no hace nada: si la misma instancia pasa a «Sesión sin preguntas», el
+  // manejador de la pregunta anterior no debe seguir enviando ni avanzando (revisión de Codex, PR #356).
+  atajoRef.current = () => {};
   if (!question) {
     return (
       <div
@@ -253,6 +273,27 @@ export default function TrainScreen({
   };
 
   const feedbackStyles = getFeedbackStyles();
+
+  atajoRef.current = (e: KeyboardEvent) => {
+    if (hayVentanaModal()) return;
+    const opciones = question.options ?? [];
+    const a = leerAtajo(e, opciones.length);
+    if (!a) return;
+    if (isAnswered) {
+      if (a.tipo === 'principal' && feedback) { e.preventDefault(); onNextQuestion(); }
+      return;
+    }
+    if (isChecking) return;
+    if (a.tipo === 'opcion') {
+      e.preventDefault();
+      const option = opciones[a.indice];
+      setAnswerChanges(current => current + countAnswerChange(selectedAnswer, option));
+      setSelectedAnswer(option);
+    } else if (a.tipo === 'fila' && a.indice < SEGURIDAD.length && selectedAnswer) {
+      e.preventDefault();
+      void handleSubmit(SEGURIDAD[a.indice].level);
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6" id="train-container">
@@ -387,11 +428,7 @@ export default function TrainScreen({
                 </p>
 
                 <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="confidence-label">
-                  {([
-                    { level: 'baja', label: 'Baja', hint: 'Dudo bastante' },
-                    { level: 'media', label: 'Media', hint: 'Creo recordarlo' },
-                    { level: 'alta', label: 'Alta', hint: 'Totalmente seguro' },
-                  ] as const).map(({ level, label, hint }) => (
+                  {SEGURIDAD.map(({ level, label, hint }) => (
                     <button
                       key={level}
                       type="button"
@@ -405,6 +442,9 @@ export default function TrainScreen({
                     </button>
                   ))}
                 </div>
+                <p className="hidden text-xs text-slate-500 pointer-fine:block" data-testid="ayuda-teclado">
+                  Teclado: <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold">A</kbd> <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold">B</kbd> <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold">C</kbd> elegir · <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold">1</kbd> baja · <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold">2</kbd> media · <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold">3</kbd> alta · <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-sans text-[11px] font-semibold">Intro</kbd> siguiente.
+                </p>
               </div>
             )}
           </div>

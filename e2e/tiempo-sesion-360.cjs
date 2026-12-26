@@ -67,6 +67,7 @@ async function run(browser, dev) {
   await page.getByRole('button', { name: 'Empezar' }).click();
   await page.getByRole('heading', { name: 'Concepto 1' }).waitFor();
   check(`${dev.name}: «Ilimitado» pide 180 min`, pedidos.at(-1) === 180, `pedido=${pedidos.at(-1)}`);
+  await page.getByRole('button', { name: 'Ver respuesta' }).click();
   await page.getByRole('button', { name: 'Entendido' }).click();
   await page.getByRole('heading', { name: 'Concepto 2' }).waitFor();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${dev.name}-3-ilimitado-en-sesion.png` });
