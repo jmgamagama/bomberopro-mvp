@@ -46,7 +46,9 @@ jobs:
           old, = [l for l in s.splitlines() if 'Todos los temas' in l]
           new, = [l for l in (Path('candidato')/f).read_text().splitlines() if 'Todos los temas' in l]
           assert '3460 fichas' in old and 'toBeInTheDocument' in new
-          f.write_text(s.replace(old, new))
+          marker = "    await waitFor(() => expect(document.querySelector('#daily-session-decks'))"
+          assert s.count(marker) == 1
+          f.write_text(s.replace(old, new).replace(marker, "    await vi.dynamicImportSettled()\x3b\n" + marker))
           PY
           cmp candidato/e2e/cifras-portada-360.cjs e2e/cifras-portada-360.cjs
           mv candidato "$RUNNER_TEMP/pr330"
@@ -54,7 +56,10 @@ jobs:
       - name: Candidato paralelo
         id: paralelo
         continue-on-error: true
-        run: npm test -- Onboarding.invitado App.revision App.onboarding
+        run: |
+          for intento in 1 2 3; do
+            npm test -- Onboarding.invitado App.revision App.onboarding
+          done
       - name: Vitest local sin backend
         run: env -u VITE_SUPABASE_URL -u VITE_SUPABASE_ANON_KEY npm test -- Onboarding.invitado App.revision App.onboarding --no-file-parallelism
       - run: npm run build
