@@ -391,6 +391,37 @@ it.each([
   expect(salir).toHaveBeenCalledOnce();
 });
 
+it('no escribe en ningún perfil si cambia la cuenta mientras espera el turno de guardado', async () => {
+  setLocalDataOwner('perfil-a');
+  const salir = vi.fn();
+  let liberar!: () => void;
+  const turno = new Promise<void>(resolve => { liberar = resolve; });
+  const request = vi.fn(async (_name, _options, write) => {
+    await turno;
+    await write();
+  });
+  vi.stubGlobal('navigator', { locks: { request } });
+  try {
+    render(<DailySession {...props} demo={false} onNavigateHome={salir} autoStart />);
+    await screen.findByText(card.prompt);
+    fireEvent.click(document.querySelector('#btn-reveal-recall')!);
+    fireEvent.click(document.querySelector('#btn-grade-2')!);
+    expect(request).toHaveBeenCalledOnce();
+    expect(screen.getByText(/Guardando…/)).toBeVisible();
+    setLocalDataOwner('perfil-b');
+    const antes = { ...localStorage };
+    await act(async () => {
+      liberar();
+      await request.mock.results[0].value;
+    });
+    expect({ ...localStorage }).toEqual(antes);
+    expect(salir).toHaveBeenCalledOnce();
+  } finally {
+    liberar();
+    vi.unstubAllGlobals();
+  }
+});
+
 it('descarta una nota tardía si cambia el propietario antes del desmontaje', async () => {
   setLocalDataOwner('perfil-a');
   const salir = vi.fn();
