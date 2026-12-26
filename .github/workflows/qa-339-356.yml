@@ -1,4 +1,4 @@
-name: Continuidad entre versiones 339 + 356
+name: PWA offline 339 + 356
 on:
   push:
     branches: [codex/qa-339-356-intervalos]
@@ -38,77 +38,84 @@ jobs:
         run: |
           for repo in . .estable .candidato .ensayo; do git -C "$repo" rev-parse HEAD; done
           cmp package-lock.json .estable/package-lock.json
-          sed '/^  try {$/,$d' .ensayo/e2e/tanda-tactil.cjs > "$RUNNER_TEMP/cambio.cjs"
+          sed -e "s/serviceWorkers: 'block'/serviceWorkers: 'allow'/" -e '/^  try {$/,$d' .ensayo/e2e/tanda-tactil.cjs > "$RUNNER_TEMP/cambio.cjs"
           cat >> "$RUNNER_TEMP/cambio.cjs" <<'TEST'
             const fs = require('node:fs');
-            const scripts = new Map();
-            let prev, pending;
-            async function version(dir) {
+            const select = dir => {
               fs.rmSync('actual',{force:true});
-              fs.symlinkSync(dir,'actual','dir');
-              const p = await abrir();
+              if(dir) fs.symlinkSync(dir,'actual','dir');
+            };
+            const entry = async (p,dir) => {
               const src = await p.locator('script[type=module][src]').first().getAttribute('src');
               assert.ok(src && fs.readFileSync(dir+'/index.html','utf8').includes(src));
-              if (scripts.has(dir)) assert.equal(src,scripts.get(dir));
-              else assert.ok(![...scripts.values()].includes(src));
-              scripts.set(dir,src);
-              await iniciar(p,!!prev);
-              if(prev) {
-                assert.deepEqual(await estado(p),prev);
-                assert.ok(await pregunta(p)===pending,'Ficha distinta al cambiar de versión');
-              }
-              return p;
-            }
-            async function paso(dir,interval) {
-              const p=await version(dir);
+              return src;
+            };
+            try {
+              const p = await abrir();
+              const old = await entry(p,'estable');
+              await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:30000});
+              log('OK main controlado');
+              await iniciar(p,false);
               await responder(p,2);
               await p.locator('#btn-reveal-recall').waitFor();
-              const e=await estado(p);
-              assert.equal(e.notas.length,(prev?.notas.length||0)+1);
-              assert.deepEqual(e.notas.slice(0,-1),prev?.notas||[]);
-              const [day,deck,id,grade]=e.notas.at(-1);
-              assert.equal(grade,2);
-              assert.equal(e.srs[deck][id][0],interval);
-              assert.equal(e.srs[deck][id][2],day+interval);
-              if(prev) {
-                assert.deepEqual(e.posicion.keys,prev.posicion.keys.slice(1));
-                for(const [,d,k] of prev.notas) assert.deepEqual(e.srs[d][k],prev.srs[d][k]);
-              }
-              prev=e;
-              pending=await pregunta(p);
-              await ctx.close();
-              log('OK '+dir+' notas='+e.notas.length+' intervalo='+interval);
-            }
-            try {
-              await paso('estable',1);
-              await paso('nuevo',3);
-              await paso('combinado',3);
-              await paso('estable',1);
-              const p=await version('combinado');
-              for(let i=4;i<30;i++) await responder(p,2);
+              const one = await estado(p);
+              assert.equal(one.notas.length,1);
+              const second = await pregunta(p);
+              select('combinado');
+              await p.evaluate(async()=>{
+                const reg=await navigator.serviceWorker.ready;
+                window.anterior=navigator.serviceWorker.controller;
+                await reg.update();
+              });
+              await p.waitForFunction(()=>navigator.serviceWorker.controller!==window.anterior &&
+                navigator.serviceWorker.controller?.state==='activated',null,{timeout:45000});
+              log('OK controlador sustituido mientras se ve la segunda ficha');
+              assert.ok(await pregunta(p)===second);
+              assert.deepEqual(await estado(p),one);
+              select(null);
+              await ctx.setOffline(true);
+              const reload = async () => {
+                const r=await p.reload({waitUntil:'domcontentloaded'});
+                assert.ok(r.ok() && r.fromServiceWorker());
+                assert.equal(await p.evaluate(()=>navigator.onLine),false);
+                assert.notEqual(await entry(p,'combinado'),old);
+                await p.locator('#btn-exit-demo').waitFor();
+              };
+              await reload();
+              await iniciar(p,true);
+              assert.ok(await pregunta(p)===second);
+              assert.deepEqual(await estado(p),one);
+              log('OK segunda exacta bajo nuevo build sin red');
+              await responder(p,2);
+              await p.locator('#btn-reveal-recall').waitFor();
+              const two=await estado(p),third=await pregunta(p);
+              assert.equal(two.notas.length,2);
+              assert.deepEqual(two.notas[0],one.notas[0]);
+              assert.deepEqual(two.posicion.keys,one.posicion.keys.slice(1));
+              await p.locator('#daily-session-root').getByRole('button',{name:'Salir',exact:true}).tap();
+              await p.locator('#daily-session-root').waitFor({state:'detached'});
+              await reload();
+              await iniciar(p,true);
+              assert.ok(await pregunta(p)===third);
+              assert.deepEqual(await estado(p),two);
+              log('OK tercera exacta tras Salir y recargar sin red');
+              for(let i=2;i<30;i++) await responder(p,2);
               await p.locator('#daily-session-grades').waitFor();
               const final=await estado(p);
               assert.equal(final.posicion,null);
               assert.equal(final.notas.length,30);
-              assert.deepEqual(final.notas.slice(0,4),prev.notas);
+              assert.deepEqual(final.notas.slice(0,2),two.notas);
               assert.equal(new Set(final.notas.map(n=>JSON.stringify(n.slice(1,3)))).size,30);
               for(const [i,[day,d,k,grade]] of final.notas.entries()){
                 assert.equal(grade,2);
-                assert.equal(final.srs[d][k][2],day+([0,3].includes(i)?1:3));
+                assert.equal(final.srs[d][k][2],day+(i===0?1:3));
               }
-              await ctx.close();
-              fs.unlinkSync('actual');
-              fs.symlinkSync('estable','actual','dir');
-              const r=await abrir();
-              assert.deepEqual(await estado(r),final);
-              log('OK 30 únicas, 2 vencen D+1 y 28 D+3, sin tanda pendiente tras volver a main');
+              await reload();
+              assert.deepEqual(await estado(p),final);
+              log('OK 30 únicas 1 D+1 y 29 D+3 sin pendiente tras tercera recarga offline');
             } finally { await ctx?.close(); rmSync(profile,{recursive:true,force:true}); }
           }
-          (async()=>{
-            for(const engine of [webkit,chromium]) {
-              try { await tanda(engine); } catch(e) { console.error(engine.name(),e); process.exitCode=1; }
-            }
-          })();
+          tanda(chromium).catch(e=>{console.error(e);process.exitCode=1;});
           TEST
           node --check "$RUNNER_TEMP/cambio.cjs"
           mv .ensayo .candidato .estable "$RUNNER_TEMP/"
@@ -118,8 +125,6 @@ jobs:
           ln -s "$PWD/node_modules" "$RUNNER_TEMP/.estable/node_modules"
           (cd "$RUNNER_TEMP/.estable" && npm run build)
           mv "$RUNNER_TEMP/.estable/dist" "$RUNNER_TEMP/estable"
-          npm run build
-          mv dist "$RUNNER_TEMP/nuevo"
           cp "$RUNNER_TEMP/.candidato/src/components/DailySession.tsx" src/components/
           npm run build
           mv dist "$RUNNER_TEMP/combinado"
@@ -127,7 +132,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           npm install --prefix "$RUNNER_TEMP" --no-audit --no-fund playwright@1.62.1
-          node_modules/.bin/playwright install --with-deps chromium webkit
+          node_modules/.bin/playwright install --with-deps chromium
           ln -s estable actual
           python3 -m http.server 4318 --bind 127.0.0.1 --directory actual > http.log 2>&1 &
           pid=$!
