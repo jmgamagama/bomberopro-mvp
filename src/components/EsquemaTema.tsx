@@ -2,22 +2,28 @@
  * Esquema de un tema a partir de sus conceptos (migración 70): una línea por concepto y el dato clave en negrita.
  * - Leer: al tocar una línea se abre la respuesta completa, el matiz, la trampa y la cita de la fuente.
  * - Memorizar: las negritas se tapan; el alumno intenta recordar, destapa y dice si lo sabía. Esa respuesta entra
- *   en sus repasos con el mismo motor que «Estudiar» (record_concept_event, kind «recuerdo»).
+ *   en sus repasos con el mismo motor que «Estudiar» (record_concept_event, kind «recuerdo»), pero solo si cuenta:
+ *   el servidor dice en cuenta_si / cuenta_no si toca. Repasar de más es práctica libre y no mueve ninguna fecha.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft, Check, ChevronDown, ChevronRight, Star, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { recordConceptEvent, type VisibleState } from '../lib/conceptEngine';
+import { flushConceptEvents, recordConceptEvent, type VisibleState } from '../lib/conceptEngine';
+import { CONCEPTS_SAVED_EVENT } from '../lib/useRemoteConceptProgress';
 import Skeleton from './Skeleton';
 import { DOCUMENTOS } from './ConceptOutline';
 
 export interface LineaEsquema {
   id: string; linea: string; imprescindible: boolean; respuesta: string; desarrollo: string | null; trampa: string | null;
   cita: string | null; fuente: string | null; pagina: number | null; estado: VisibleState;
+  cuenta_si: boolean; cuenta_no: boolean;
 }
 export interface BloqueEsquema { documento: string; bloque: string; lineas: LineaEsquema[] }
 type Filtro = 'imprescindible' | 'todo' | 'fallos';
 type Marca = 'si' | 'no';
+
+/** A partir de aquí se aconseja parar: cada «Lo sabía» trae mañana su comprobación en «Estudiar». */
+export const TANDA = 25;
 
 /** Parte «a **b** c» en trozos; los impares son la negrita. */
 export const trozos = (linea: string) => linea.split('**');
@@ -69,11 +75,21 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
   const [enFallos, setEnFallos] = useState<Set<string>>(new Set());
   const [aviso, setAviso] = useState<string | null>(null);
 
+  const guardadas = useRef(false);
+  const montada = useRef(true);
+  const avisarInicio = () => window.dispatchEvent(new Event(CONCEPTS_SAVED_EVENT));
+  useEffect(() => {
+    montada.current = true;
+    return () => { montada.current = false; if (guardadas.current) avisarInicio(); };
+  }, []);
+
   useEffect(() => {
     let vivo = true;
     setBloques(null); setError(false); setMarcas({}); setAbiertas({}); setAviso(null);
     if (!supabase) { setError(true); return; }
-    Promise.resolve(supabase.rpc('get_concept_esquema', { p_tema: tema }))
+    const cliente = supabase;
+    // Primero se envían las respuestas que quedaron sin conexión: así el estado que llega ya las incluye.
+    flushConceptEvents(userId).catch(() => 0).then(() => cliente.rpc('get_concept_esquema', { p_tema: tema }))
       .then(({ data, error: e }) => {
         if (!vivo) return;
         if (e || !Array.isArray(data)) setError(true);
@@ -104,11 +120,15 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
   };
   const cambiarModo = (m: boolean) => { setMemorizar(m); setAbiertas({}); };
 
-  const marcar = async (id: string, m: Marca) => {
+  const marcar = async (l: LineaEsquema, m: Marca) => {
+    const id = l.id;
     if (marcas[id]) return; // una sola evidencia por línea y visita: repetirla inflaría el repaso
     setMarcas((p) => ({ ...p, [id]: m }));
+    if (!(m === 'si' ? l.cuenta_si : l.cuenta_no)) return; // práctica libre
     const r = await recordConceptEvent(userId, { p_concept_id: id, p_kind: 'recuerdo', p_self_grade: m }).catch(() => null);
-    if (!r || r.storageUnavailable && !r.saved) setAviso('No se ha podido guardar tu respuesta. Comprueba la conexión.');
+    if (r?.saved) { guardadas.current = true; if (!montada.current) avisarInicio(); }
+    if (!montada.current) return;
+    if (!r || (!r.saved && (r.storageUnavailable || (r.rejected > 0 && r.pending === r.rejected)))) setAviso('No se ha podido guardar tu respuesta. Comprueba la conexión.');
     else if (r.limitNotice) setAviso(r.limitNotice);
     else setAviso(r.saved ? null : 'Sin conexión: tus respuestas se guardarán al recuperarla.');
   };
@@ -146,7 +166,8 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
             </div>
             <p className="mb-3 text-sm text-slate-600" aria-live="polite">
               {memorizar
-                ? respondidas > 0 ? `Llevas ${respondidas}: sabías ${sabidas}. Lo que falles volverá en tus repasos.` : 'Recuerda el dato tapado, toca la línea y di si lo sabías.'
+                ? respondidas >= TANDA ? `Llevas ${respondidas}: sabías ${sabidas}. Buen momento para parar: mañana comprobarás en «Estudiar» lo que has marcado.`
+                : respondidas > 0 ? `Llevas ${respondidas}: sabías ${sabidas}. Lo que falles volverá en tus repasos.` : 'Recuerda el dato tapado, toca la línea y di si lo sabías.'
                 : 'Toca una línea para ver la explicación y la fuente.'}
             </p>
             {aviso && <p role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-slate-900">{aviso}</p>}
@@ -186,9 +207,12 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
                               </button>
                               {abierta && memorizar && !marca && (
                                 <div className="mt-2 grid grid-cols-2 gap-2">
-                                  <button type="button" onClick={() => void marcar(l.id, 'no')} className="min-h-11 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800">No lo sabía</button>
-                                  <button type="button" onClick={() => void marcar(l.id, 'si')} className="min-h-11 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800">Lo sabía</button>
+                                  <button type="button" onClick={() => void marcar(l, 'no')} className="min-h-11 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800">No lo sabía</button>
+                                  <button type="button" onClick={() => void marcar(l, 'si')} className="min-h-11 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800">Lo sabía</button>
                                 </div>
+                              )}
+                              {abierta && marca && !(marca === 'si' ? l.cuenta_si : l.cuenta_no) && (
+                                <p className="mt-1 text-xs text-slate-600">Ya está en tus repasos: esta práctica no cambia la fecha.</p>
                               )}
                               {abierta && (!memorizar || marca) && <Detalle l={l} />}
                             </li>

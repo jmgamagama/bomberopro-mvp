@@ -3,6 +3,9 @@ import { supabase } from './supabase';
 import type { ConceptProgress } from './conceptEngine';
 import { SAVE_STATE_EVENT } from './saveAttemptToServer';
 
+/** Respuestas de conceptos guardadas fuera de «Estudiar» (esquema): el inicio debe volver a pedir el progreso. */
+export const CONCEPTS_SAVED_EVENT = 'bomberopro:concepts-saved';
+
 export type RemoteConceptState =
   | { status: 'loading' }
   | { status: 'error' }
@@ -49,6 +52,7 @@ export function useRemoteConceptProgress(userId: string | null, active: boolean)
     window.addEventListener('online', schedule);
     window.addEventListener('storage', storage);
     window.addEventListener(SAVE_STATE_EVENT, saved);
+    window.addEventListener(CONCEPTS_SAVED_EVENT, schedule);
     return () => {
       request.current += 1;
       window.clearTimeout(timer);
@@ -56,6 +60,7 @@ export function useRemoteConceptProgress(userId: string | null, active: boolean)
       window.removeEventListener('online', schedule);
       window.removeEventListener('storage', storage);
       window.removeEventListener(SAVE_STATE_EVENT, saved);
+      window.removeEventListener(CONCEPTS_SAVED_EVENT, schedule);
     };
   }, [userId, active, refresh]);
   return { state: (snapshot.key === context.current.key || (!active && snapshot.owner === userId)) ? snapshot.state : { status: 'loading' } as RemoteConceptState, refresh };
