@@ -316,18 +316,36 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const pendingLock = useRef<AbortController | null>(null);
   const answerTime = useRef<number | undefined>(undefined);
   const revision = useRef<Promise<number | null> | null>(null);
+  const canSave = useRef<Promise<boolean> | null>(null);
   const scope = demo ? 'demo' : 'account';
   const mounted = useRef(false);
   const [saving, setSaving] = useState(false);
   const [writeFailed, setWriteFailed] = useState(false);
   React.useLayoutEffect(() => {
     mounted.current = true;
+    const lifetime = new AbortController();
     // Incluso leer window.indexedDB puede lanzar SecurityError. Acceder solo dentro de dailyRevision.
     if (typeof navigator.locks?.request === 'function') {
       revision.current = dailyRevision(scope);
+      // Si una vista no puede comparar revisiones, no debe compartir la tanda
+      // con otra vista. Esta reserva no bloquea la cola de escrituras.
+      canSave.current = revision.current.then(version => new Promise<boolean>(resolve => {
+        const { signal } = lifetime;
+        if (signal.aborted) return resolve(false);
+        void navigator.locks.request('mira:daily-view:' + scope, {
+          mode: version === null ? 'exclusive' : 'shared', ifAvailable: true,
+        }, lock => {
+          if (!lock || signal.aborted) return resolve(false);
+          resolve(true);
+          return new Promise<void>(release => {
+            signal.addEventListener('abort', () => release(), { once: true });
+          });
+        }).catch(() => resolve(false));
+      }));
     }
     return () => {
       mounted.current = false;
+      lifetime.abort();
       pendingLock.current?.abort();
     };
   }, [scope]);
@@ -350,7 +368,12 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
         if (revision.current) {
           const expected = await revision.current;
           if (!mounted.current || controller.signal.aborted || !progressIsCurrent()) return;
-          // Sin IndexedDB desde el inicio conservamos la protección de Web Locks.
+          const reserved = await canSave.current;
+          if (!mounted.current || controller.signal.aborted || !ensureOwner()) return;
+          if (!reserved) {
+            setStale('El progreso ha cambiado o hay otro repaso abierto. No se guardó este cambio. Cierra las demás pestañas de repaso.');
+            return;
+          }
           if (expected !== null) {
             const next = await dailyRevision(scope, expected);
             if (!mounted.current || controller.signal.aborted || !ensureOwner()) return;
