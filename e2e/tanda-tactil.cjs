@@ -12,6 +12,7 @@ async function tanda(engine, errores = false) {
   const log = msg => console.log(engine.name(), msg);
   async function abrir(fecha = '2026-12-20T12:00:00Z') {
     ctx = await engine.launchPersistentContext(profile, {
+      ...(errores === 'suspension' ? { headless: false, ignoreDefaultArgs: ['--disable-backgrounding-occluded-windows'] } : {}),
       viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true,
       serviceWorkers: 'block', timezoneId: 'Europe/Madrid',
     });
@@ -356,6 +357,8 @@ async function tanda(engine, errores = false) {
                 }
               });
               await otra.bringToFront();
+              log('visibilidad antes de congelar ' + await p.evaluate(() => document.visibilityState));
+              assert.equal(await p.evaluate(() => document.visibilityState), 'hidden');
               try {
                 await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
                 assert.deepEqual(await reservas(), ['exclusive']);
@@ -365,6 +368,7 @@ async function tanda(engine, errores = false) {
                 await cdp.detach();
               }
               await p.bringToFront();
+              log('eventos ' + await p.evaluate(() => window.cicloQA.join(',')));
               await p.waitForFunction(() => window.cicloQA.includes('resume'));
               assert.deepEqual(await p.evaluate(() => window.cicloQA), ['freeze', 'resume']);
               assert.equal(await pregunta(p), tercera);
@@ -1500,10 +1504,14 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
 }
 
 (async () => {
+  if (process.argv[2] === '--suspension') return tanda(chromium, 'suspension');
+  if (process.env.QA_CUENTA !== '1') {
+    require('node:child_process').execFileSync('xvfb-run', ['-a', process.execPath, __filename, '--suspension'], { stdio: 'inherit' });
+  }
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); await repasoCuenta(engine, false, 'alternar'); await repasoCuenta(engine, false, 'pendiente-nota'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'sin-indexeddb'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'turnos-sin-idb'); await tanda(engine, 'sin-idb-primera'); await tanda(engine, 'sin-idb-segunda'); if (engine === chromium) await tanda(engine, 'suspension'); await tanda(engine, 'pausa'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'sin-indexeddb'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'turnos-sin-idb'); await tanda(engine, 'sin-idb-primera'); await tanda(engine, 'sin-idb-segunda'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
