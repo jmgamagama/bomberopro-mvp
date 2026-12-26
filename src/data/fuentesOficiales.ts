@@ -61,7 +61,8 @@ export interface FuenteResuelta {
 export function resolverFuente(fuente: string | null | undefined, documento?: string | null): FuenteResuelta {
   const original = (fuente ?? '').trim();
   const urlEnTexto = URL_OFICIAL.exec(original)?.[0]?.replace(/[.,;]+$/, '') ?? null;
-  const texto = original.replace(URL_OFICIAL, '').replace(/[:\s]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  // Al quitar la URL no deben quedar restos como «…2026): · Artículo 1».
+  const texto = original.replace(URL_OFICIAL, '').replace(/:\s*(?=·)/g, ' ').replace(/[:\s]+$/, '').replace(/\s{2,}/g, ' ').trim();
   const id = BOE_ID.exec(original)?.[0] ?? (documento ? DOCUMENTOS_OFICIALES[documento]?.boe : undefined);
   let url: string | null = null;
   if (urlEnTexto) {

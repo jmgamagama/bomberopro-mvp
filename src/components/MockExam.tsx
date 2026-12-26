@@ -14,7 +14,7 @@ import { EXAM_CORRECT_POINTS, EXAM_INCORRECT_POINTS, examScoreBreakdown, isExamP
 import { arrangeBlueprint } from '../utils/examBlueprint';
 import { recommendTopic, summarizeByTopic, type TopicSummary } from '../utils/examReport';
 import { getVisibleTopic } from '../data/recallRegistry';
-import { EXAM_DURATION_SECONDS, formatExamTime, getRemainingExamSeconds } from '../utils/examTimer';
+import { EXAM_DURATION_SECONDS, examDurationSeconds, formatExamTime, getRemainingExamSeconds } from '../utils/examTimer';
 import StudentConsultation from './StudentConsultationModal';
 import GuestSignupPrompt from './GuestSignupPrompt';
 import FalloFichas from './FalloFichas';
@@ -256,6 +256,7 @@ export default function MockExam({
       // Intentar obtener de Supabase
       let selected: Question[] = [];
       const generatedSeed = (Math.random() * 2) - 1;
+      let esMuestra = false;
       setExamSeed(generatedSeed);
 
       if (supabase && useServerQuestions) {
@@ -272,6 +273,7 @@ export default function MockExam({
         // Sin cuenta: TODAS las preguntas públicas locales (hoy 15; el banco real de 55 requiere cuenta).
         console.warn(`Usando el banco público local (${INITIAL_QUESTIONS.length} preguntas)`);
         selected = [...INITIAL_QUESTIONS].sort(() => 0.5 - Math.random());
+        esMuestra = true;
         setSampleMode(true);
         setBlueprintWarning(null);
       } else {
@@ -301,7 +303,7 @@ export default function MockExam({
       setTestResults(null);
       setStartTime(Date.now());
       setCurrentQuestionStart(Date.now());
-      setRemainingTime(EXAM_DURATION_SECONDS);
+      setRemainingTime(examDurationSeconds(selected.length, esMuestra));
     } catch (err) {
       console.error("Error iniciando el simulacro:", err);
     } finally {
@@ -310,8 +312,9 @@ export default function MockExam({
   };
 
   // Al volver de segundo plano puede llegar un toque antes del siguiente intervalo.
+  const duracion = examDurationSeconds(questions.length, sampleMode);
   const tick = () => {
-    const remaining = getRemainingExamSeconds(startTime, Date.now());
+    const remaining = getRemainingExamSeconds(startTime, Date.now(), duracion);
     setRemainingTime(remaining);
     if (remaining > 0) return false;
     setTimeUp(true);
@@ -351,7 +354,7 @@ export default function MockExam({
 
   // El reloj del examen sigue corriendo al recuperar la sesión, hasta el límite oficial.
   const elapsedForCurrent = () => {
-    const end = Math.min(Date.now(), startTime + EXAM_DURATION_SECONDS * 1000);
+    const end = Math.min(Date.now(), startTime + duracion * 1000);
     return Math.max(0, Math.round((end - currentQuestionStart) / 1000));
   };
 
@@ -524,7 +527,7 @@ export default function MockExam({
     const timerId = window.setInterval(tick, 1_000);
     tick();
     return () => window.clearInterval(timerId);
-  }, [examStarted, examFinished, submitted, startTime, answers, confidences, responseTimes, questions, currentQuestionStart]);
+  }, [examStarted, examFinished, submitted, startTime, answers, confidences, responseTimes, questions, currentQuestionStart, duracion]);
 
   useEffect(() => {
     if (!hasExamInProgress) return;
@@ -607,7 +610,10 @@ export default function MockExam({
                   <li>Proporción oficial: <strong>30% de preguntas de temas 35-40</strong> garantizado.</li>
                 </>
               ) : (
+                <>
                 <li>Sin cuenta es un <strong>simulacro de muestra</strong> con las <strong>{INITIAL_QUESTIONS.length} preguntas públicas</strong> que hay hoy: todavía no sigue el reparto oficial (55 preguntas, 30 % de los temas 35-40).</li>
+                <li>Tiempo: <strong>{Math.round(examDurationSeconds(INITIAL_QUESTIONS.length, true) / 60)} minutos</strong>, el mismo ritmo que el examen real (60 minutos para 55 preguntas).</li>
+                </>
               )}
               <li>Preguntas en orden aleatorio, como en el examen.</li>
               <li>Al terminar verás tu nota, cada fallo con la respuesta correcta y su fuente, y qué tema repasar primero.</li>

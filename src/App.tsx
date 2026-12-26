@@ -239,8 +239,12 @@ export default function App() {
     return () => window.clearInterval(t);
   }, []);
 
+  // Las pantallas de entrada conservan el título SEO de index.html: Google ejecuta el JS y, si no,
+  // mostraba «Bienvenida | BomberoPro» en vez de «Oposiciones bombero Badajoz 2026…».
   useEffect(() => {
-    document.title = `${SCREEN_TITLES[currentScreen]} | BomberoPro`;
+    const entrada = currentScreen === 'onboarding' || currentScreen === 'dashboard';
+    const tituloSeo = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content?.trim();
+    document.title = entrada && tituloSeo ? tituloSeo : `${SCREEN_TITLES[currentScreen]} | BomberoPro`;
   }, [currentScreen]);
 
   const [copyFailureOwner, setCopyFailureOwner] = useState<string | null>(null);
@@ -971,16 +975,15 @@ export default function App() {
         <div
           role="region"
           aria-label="Aviso de modo invitado"
-          className="bg-amber-400 text-slate-950 px-3 sm:px-4 py-1.5 text-sm font-semibold shadow-xs"
+          className="bg-[#1E3A5F] text-white px-3 sm:px-4 py-1 text-sm font-semibold shadow-xs"
         >
-          {/* En el móvil cabe en una sola fila: cada píxel de alto deja ver antes la pregunta. */}
+          {/* Franja de marca, no de alarma (antes amarilla con punto parpadeante): en el móvil cabe en una
+              sola fila y deja ver antes la pregunta; el detalle de dónde se guarda va desde 640 px. */}
           <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <div className="flex min-w-0 items-center gap-2 text-left">
-              <span className="hidden sm:block w-2 h-2 rounded-full bg-amber-900 animate-pulse shrink-0" aria-hidden="true" />
               <span className="text-xs leading-tight sm:text-sm">
                 <strong>Modo invitado</strong>
-                <span className="sm:hidden">: tu progreso se guarda en este dispositivo.</span>
-                <span className="hidden sm:inline">: tu progreso se guarda en este dispositivo.</span>
+                <span className="sr-only sm:not-sr-only">: tu progreso se guarda en este dispositivo.</span>
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -989,7 +992,7 @@ export default function App() {
                   type="button"
                   id="btn-demo-signup"
                   onClick={handleDemoSignup}
-                  className="min-h-11 px-2 py-1 text-slate-950 underline underline-offset-2 text-sm font-semibold cursor-pointer"
+                  className="min-h-11 px-2 py-1 text-white underline underline-offset-2 text-sm font-semibold cursor-pointer hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-white"
                 >
                   {textoAlta()}
                 </button>
@@ -1000,7 +1003,7 @@ export default function App() {
                   id="btn-exit-demo"
                   onClick={handleExitDemo}
                   aria-label="Entrar con tu cuenta"
-                  className="min-h-11 px-2 py-1 text-slate-950 underline underline-offset-2 text-sm font-semibold cursor-pointer"
+                  className="min-h-11 px-2 py-1 text-white underline underline-offset-2 text-sm font-semibold cursor-pointer hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-white"
                 >
                   Entrar
                 </button>

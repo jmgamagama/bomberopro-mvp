@@ -35,4 +35,10 @@ describe('fuentes oficiales', () => {
     expect(f.url).toBe(url);
     expect(f.etiqueta).toBe('Ver texto oficial');
   });
+
+  it('no deja restos «): ·» al quitar la URL de una cita con localización añadida', () => {
+    const f = resolverFuente('Constitución Española, Artículo 1, apdo. 1. BOE-A-1978-31229, texto consolidado (últ. actualización 20/05/2026): https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a1 · Artículo 1 bis');
+    expect(f.texto).toBe('Constitución Española, Artículo 1, apdo. 1. BOE-A-1978-31229, texto consolidado (últ. actualización 20/05/2026) · Artículo 1 bis');
+    expect(f.url).toBe('https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a1');
+  });
 });

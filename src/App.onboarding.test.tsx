@@ -10,6 +10,20 @@ import App from './App';
 describe('bienvenida en App', () => {
   beforeEach(() => window.localStorage.clear());
 
+  it('la bienvenida conserva el título SEO de index.html (resultado de Google)', async () => {
+    const meta = document.createElement('meta');
+    meta.setAttribute('property', 'og:title');
+    meta.content = 'Oposiciones bombero Badajoz 2026 | BomberoPro';
+    document.head.appendChild(meta);
+    try {
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: /Prepara tu oposición/ })).toBeInTheDocument();
+      expect(document.title).toBe('Oposiciones bombero Badajoz 2026 | BomberoPro');
+    } finally {
+      meta.remove();
+    }
+  });
+
   it('usuario nuevo: bienvenida → tema → «Empezar sesión diaria» abre la primera ficha', async () => {
     const user = userEvent.setup();
     render(<App />);
