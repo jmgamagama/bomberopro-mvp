@@ -36,6 +36,9 @@ async function run(browser, width, mode) {
     }
     if (url.pathname === rpc) {
       requests.push({ method: request.method(), query: url.search });
+      if (mode === 'anon401') {
+        return route.fulfill({ status: 401, json: { code: '42501', message: 'fictional permission denied' } });
+      }
       if (mode === 'denied') return route.fulfill({ status: 403, json: { message: 'fictional permission denied' } });
       if (mode === 'missing') return route.fulfill({ status: 404, json: { code: 'PGRST202' } });
       if (mode === 'offline') return route.abort('failed');
@@ -92,6 +95,6 @@ async function run(browser, width, mode) {
 (async () => {
   fs.mkdirSync('browser-evidence', { recursive: true });
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
-  try { for (const width of [360, 1366]) for (const mode of ['published', 'guest-published', 'denied', 'missing', 'offline', 'timeout']) await run(browser, width, mode); }
+  try { for (const width of [360, 1366]) for (const mode of ['published', 'guest-published', 'anon401', 'denied', 'missing', 'offline', 'timeout']) await run(browser, width, mode); }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
