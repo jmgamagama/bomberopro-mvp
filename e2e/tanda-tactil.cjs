@@ -242,8 +242,9 @@ async function tanda(engine, errores = false) {
       return;
     }
     const denegada = errores === 'turnos-sin-idb';
-    const mixta = errores === 'sin-idb-primera' || errores === 'sin-idb-segunda';
-    const bloquearPrimera = denegada || errores === 'sin-idb-primera';
+    const congelar = errores === 'suspension';
+    const mixta = congelar || errores === 'sin-idb-primera' || errores === 'sin-idb-segunda';
+    const bloquearPrimera = congelar || denegada || errores === 'sin-idb-primera';
     const bloquearSegunda = denegada || errores === 'sin-idb-segunda';
     const antigua = errores === 'lectura-antigua' || denegada || mixta;
     if (errores === 'turnos' || antigua) {
@@ -346,6 +347,30 @@ async function tanda(engine, errores = false) {
           const tercera = await pregunta(p);
           if (mixta) {
             assert.deepEqual(await reservas(), [bloquearPrimera ? 'exclusive' : 'shared']);
+            if (congelar) {
+              const cdp = await ctx.newCDPSession(p);
+              await p.evaluate(() => {
+                window.cicloQA = [];
+                for (const evento of ['freeze', 'resume']) {
+                  document.addEventListener(evento, () => window.cicloQA.push(evento));
+                }
+              });
+              await otra.bringToFront();
+              try {
+                await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
+                assert.deepEqual(await reservas(), ['exclusive']);
+                assert.deepEqual(await estado(otra), dos);
+              } finally {
+                await cdp.send('Page.setWebLifecycleState', { state: 'active' });
+                await cdp.detach();
+              }
+              await p.bringToFront();
+              await p.waitForFunction(() => window.cicloQA.includes('resume'));
+              assert.deepEqual(await p.evaluate(() => window.cicloQA), ['freeze', 'resume']);
+              assert.equal(await pregunta(p), tercera);
+              assert.deepEqual(await estado(p), dos);
+              log('OK freeze/resume con reserva exclusiva y conflicto pendiente');
+            }
             await p.locator('#daily-session-root').getByRole('button', { name: 'Salir', exact: true }).tap();
             await p.locator('#daily-session-root').waitFor({ state: 'detached' });
             await control.waitForFunction(async () =>
@@ -1478,7 +1503,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); await repasoCuenta(engine, false, 'alternar'); await repasoCuenta(engine, false, 'pendiente-nota'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'sin-indexeddb'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'turnos-sin-idb'); await tanda(engine, 'sin-idb-primera'); await tanda(engine, 'sin-idb-segunda'); await tanda(engine, 'pausa'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'sin-indexeddb'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'turnos-sin-idb'); await tanda(engine, 'sin-idb-primera'); await tanda(engine, 'sin-idb-segunda'); if (engine === chromium) await tanda(engine, 'suspension'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
