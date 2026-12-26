@@ -1,0 +1,86 @@
+name: Simulacro invitado al agotar tiempo
+on:
+  push:
+    branches: [codex/qa-355-caducidad]
+permissions:
+  contents: read
+jobs:
+  limite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:9
+      VITE_SUPABASE_ANON_KEY: e2e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4ef0ec1bb398366d01e8f5e70283c3de7a40634d
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm install --prefix "$RUNNER_TEMP" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/node_modules/.bin/playwright" install --with-deps chromium webkit
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4318 --strictPort &
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4318/ >/dev/null
+          cat > "$RUNNER_TEMP/caso.cjs" <<'TEST'
+          const { chromium, webkit } = require('playwright')
+          const assert = require('node:assert/strict')
+          const base = 'http://127.0.0.1:4318'
+          async function test(engine) {
+            const b = await engine.launch()
+            const p = await b.newPage({viewport:{width:360,height:740},isMobile:true,hasTouch:true,serviceWorkers:'block'})
+            const errors = []
+            p.on('pageerror', e => errors.push(e.message))
+            p.setDefaultTimeout(8000)
+            await p.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort())
+            const el = s=>p.locator(s)
+            const attempts = ()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mira_demo_attempts_v2') || '[]'))
+            try {
+              await p.addInitScript(()=>{
+                localStorage.setItem('mira_onboarding_v1',JSON.stringify({outcome:'skipped',at:new Date().toISOString()}))
+                const start = Date.now()
+                window.delta = 0
+                Date.now = ()=>start + window.delta
+              })
+              await p.goto(base)
+              await el('#btn-exit-demo').waitFor()
+              if(await el('#mobile-tab-simulacro').isVisible()) await el('#mobile-tab-simulacro').tap()
+              else {
+                await el('#mobile-tab-mas').tap()
+                await el('#mas-simulacro').tap()
+              }
+              await p.getByRole('button',{name:/comenzar simulacro/i}).tap()
+              await p.getByText(/Tiempo restante: 27:16/).waitFor()
+              await p.getByText(/pregunta 1 de 25/i).first().waitFor()
+              await p.evaluate(()=>window.delta=1635999)
+              await el('#mock-option-0').tap()
+              await el('#mock-conf-btn-alta').tap()
+              await el('#btn-mock-next').tap()
+              await p.getByText(/pregunta 2 de 25/i).first().waitFor()
+              assert.equal((await attempts()).length,0)
+              await p.evaluate(()=>document.addEventListener('click',()=>window.delta=1636000,{capture:true,once:true}))
+              await el('#mock-option-1').tap()
+              await el('#mock-result-title').waitFor()
+              assert.match(await el('#mock-desglose').innerText(),/24 en blanco/)
+              await p.waitForTimeout(1400)
+              const saved=await attempts()
+              assert.equal(saved.length,1)
+              assert.equal(saved[0].confidence,'alta')
+              await p.reload()
+              await el('#btn-exit-demo').waitFor()
+              assert.deepEqual(await attempts(), saved)
+              assert.deepEqual(errors,[])
+              console.log(engine.name(),'OK 27:16, 1 intento antes del límite, 24 blancos, sin duplicados al recargar')
+            } catch(e) {
+              console.log(await p.locator('button:visible').evaluateAll(bs=>bs.map(x=>x.id).filter(Boolean)))
+              console.log((await p.locator('body').innerText()).match(/Tiempo restante:.+|\d+ en blanco|Pregunta \d+ de \d+/gi))
+              throw e
+            } finally {await b.close()}
+          }
+          Promise.allSettled([chromium,webkit].map(test)).then(rs=>{for(const r of rs) if(r.status==='rejected'){ console.error(r.reason); process.exitCode=1 }})
+          TEST
+          node "$RUNNER_TEMP/caso.cjs"
