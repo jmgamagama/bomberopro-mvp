@@ -1,0 +1,76 @@
+name: Intervalos y progreso táctil 339 + 356
+on:
+  push:
+    branches: [codex/qa-339-356-intervalos]
+permissions:
+  contents: read
+jobs:
+  intervalos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:9
+      VITE_SUPABASE_ANON_KEY: e2e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9e1c6a6fa50ddba001542e0c267da0235bfd3891
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d8a293aa8a43c16b732efe3233d7c3e9a484476b
+          path: .candidato
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a10bb42badc920e9f7a327cdd22b38f9646d9dc9
+          path: .ensayo
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar combinación efímera y escenarios de vencimiento
+        run: |
+          git rev-parse HEAD
+          git -C .candidato rev-parse HEAD
+          git -C .ensayo rev-parse HEAD
+          cp .candidato/src/components/DailySession{,.espera.test}.tsx src/components/
+          cp .ensayo/e2e/tanda-tactil.cjs "$RUNNER_TEMP/base.cjs"
+          mv .ensayo .candidato "$RUNNER_TEMP/"
+          python - <<'PY'
+          import os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          base=(p/'base.cjs').read_text().split('(async () => {\n  if (process.argv[2]')[0]
+          assert base.endswith('\n')
+          start=base.index('const casos = [[0, 2, 1, 0]')
+          end=base.index(';',start)
+          for name,cases in [('sabia',[[0,2,3,0],[3,2,8,1],[11,1,10,0],[21,2,24,1]]),('duda',[[0,1,1,0],[1,2,3,0],[4,2,7,1]])]:
+              script=base[:start]+'const casos = '+str(cases)+base[end:]
+              script+="""
+          (async () => {
+            for (const engine of [webkit, chromium]) {
+              try { await tanda(engine, process.argv[2]); }
+              catch (e) { console.error(engine.name(),e); process.exitCode=1; }
+            }
+          })();
+          """
+              (p/(name+'.cjs')).write_text(script)
+          PY
+      - run: npm ci --no-audit --no-fund
+      - run: npm test -- DailySession.espera recallSrs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - run: npm run build
+      - name: Verificar calendario, resumen, semana y reanudación
+        run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4318 --strictPort &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4318/ >/dev/null
+          status=0
+          for caso in sabia:dominio duda:dominio sabia:corta; do
+            echo "QA $caso"
+            node "$RUNNER_TEMP/${caso%:*}.cjs" "${caso#*:}" || status=1
+          done
+          exit "$status"
