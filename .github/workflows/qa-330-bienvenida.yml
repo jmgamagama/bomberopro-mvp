@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 72f4e047e9fadd7f80f0cb4ccc1443899f2f65c4
+          ref: ba74185096036295d4058f178926517840f8dc8d
           path: candidato
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -48,7 +48,8 @@ jobs:
           assert '3460 fichas' in old and 'toBeInTheDocument' in new
           marker = "    await waitFor(() => expect(document.querySelector('#daily-session-decks'))"
           assert s.count(marker) == 1
-          f.write_text(s.replace(old, new).replace(marker, "    await vi.dynamicImportSettled()\x3b\n" + marker))
+          sync, = [l for l in (Path('candidato')/f).read_text().splitlines() if 'vi.dynamicImportSettled' in l]
+          f.write_text(s.replace(old, new).replace(marker, sync + "\n" + marker))
           PY
           cmp candidato/e2e/cifras-portada-360.cjs e2e/cifras-portada-360.cjs
           mv candidato "$RUNNER_TEMP/pr330"
@@ -58,6 +59,7 @@ jobs:
         continue-on-error: true
         run: |
           for intento in 1 2 3; do
+            if [ -d node_modules/.vite ]; then mv node_modules/.vite "$RUNNER_TEMP/cache-$intento"; fi
             npm test -- Onboarding.invitado App.revision App.onboarding
           done
       - name: Vitest local sin backend
