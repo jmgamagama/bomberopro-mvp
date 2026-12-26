@@ -11,6 +11,10 @@
 - Migración 65 (PR `claude/simulacro-fallos-a-repaso`): los fallos del simulacro programan repaso. Aplicada y ensayada en staging; producción espera «sí».
 - Temas 5 (RRI CPEI) y 30 (INUNCAEX, TRANSCAEX, RADIOCAEX, PLASISMEX): filtro de calidad aplicado. 406 preguntas de nivel 1 «Sí/No» (casi siempre «Sí») reescritas y 4 distractores absolutos cambiados; revisión ciega 410/410. Staging actualizado, huellas iguales a la carga local. Producción sin tocar: paquete en `docs/lanzamiento/tema5-rri-arts-1-16.md` (T5) y en la carpeta privada del proyecto (T30, fuera del repo). Espera «sí» de JM. Revisadas además las 103 preguntas antiguas publicadas del T30 (42 vincular, 37 duplicadas, 8 a borrador, 16 se quedan); la 13096 (clave mal, tipo 2 de accidente TRANSCAEX) **corregida en producción el 24/12** con registro. **24/12: T30 PUBLICADO en producción** («Sigue» de JM, 11:09): 363 conceptos y 1.089 preguntas, huellas = staging; antiguas revisadas con registro (42 vinculadas, 37 duplicadas, 8 a borrador, la 7382 movida al T29). Publicar el T5 sigue esperando «sí».
 
+## Primera impresión frente a la competencia (26/12, Claude)
+- JM: no invitar hasta que la plataforma esté «muy muy completa» y supere a la competencia en primera impresión. Propuesta con 8 criterios para invitar en el Claude Doc del hilo; sin aprobar.
+- PR #355 (borrador, solo cliente): título SEO en Google, franja de invitado de marca, cita sin duplicar, simulacro de muestra al ritmo real. Fusionar requiere «sí» de JM.
+
 ## Esquema por conceptos (26/12, «sí» de JM)
 - Migración 70: `concept_esquema` + `get_concept_esquema` + `get_temas_con_esquema`. Botón «Esquema» en Temas solo si el tema tiene líneas publicadas. Primer tema: 40 (267 líneas). El texto está en la BD y en el repositorio privado, nunca aquí.
 - Usa el motor de repasos sin cambiarlo; `cuenta_si`/`cuenta_no` evitan retrasar la verificación por test. Medir: ≥ 85 % de lo imprescindible recordado a la semana antes de extenderlo a 39 y 38.
