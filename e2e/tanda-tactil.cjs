@@ -337,6 +337,19 @@ async function tanda(engine, errores = false) {
       assert.deepEqual(dos.posicion.keys, una.posicion.keys.slice(1));
       if (antigua) {
         assert.ok(await otra.evaluate(() => window.lecturasQA > 0));
+        if (denegada) {
+          await p.close();
+          await otra.bringToFront();
+          await otra.locator('#daily-session-root').getByRole('button', { name: 'Volver a Inicio' }).tap();
+          await otra.locator('#daily-session-root').waitFor({ state: 'detached' });
+          await iniciar(otra, true);
+          await responder(otra, 0);
+          await otra.locator('#btn-reveal-recall').waitFor();
+          const trasCierre = await estado(otra);
+          assert.deepEqual(trasCierre.posicion.grades, [1, 1, 1]);
+          assert.equal(trasCierre.notas.length, 3);
+          log('OK reserva liberada al cerrar, tercera nota única');
+        }
         log('OK lectura antigua forzada, conflicto sin segunda escritura ' + errores);
         return;
       }
