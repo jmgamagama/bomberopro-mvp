@@ -67,7 +67,9 @@ jobs:
                 const segunda = await pregunta(p);
                 assert.ok(segunda !== fallada);
                 """+script[j:]
-                  script=script.replace("=== fallada, 'El fallo cambió al retomar'", "=== segunda, 'Segunda distinta al retomar'").replace("await responder(p, 2);\n      const resumen = await p.locator('#daily-session-grades')", "for(let k=0;k<14;k++) await responder(p,2);\n      const resumen = await p.locator('#daily-session-grades')").replace('slice(0, 44), antes.notas','slice(0, 31), antes.notas').replace('final.notas.at(-1).slice(0, 4), [primera','final.notas[30].slice(0, 4), [primera').replace('fallo D+1 retomado','fallo primero D+1 y segunda retomada')
+                  script=script.replace("=== fallada, 'El fallo cambió al retomar'", "=== segunda, 'Segunda distinta al retomar'").replace('slice(0, 44), antes.notas','slice(0, 31), antes.notas').replace('final.notas.at(-1).slice(0, 4), [primera','final.notas[30].slice(0, 4), [primera').replace('fallo D+1 retomado','fallo primero D+1 y segunda retomada')
+                  k=script.index("await responder(p, 2);",script.index("Segunda distinta al retomar"))
+                  script=script[:k]+"for(let k=0;k<14;k++) "+script[k:]
                   assert script.count("k<14")==1
               script+="""
           (async () => {
