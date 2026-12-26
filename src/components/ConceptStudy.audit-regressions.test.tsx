@@ -42,7 +42,6 @@ it('espera la escalera pendiente antes de dar por terminada la sesión', async (
   await user.click(screen.getByRole('button', { name: 'Empezar' }));
   await user.click((await screen.findAllByRole('radio'))[0]);
   await user.click(screen.getByRole('button', { name: 'Lo sé' }));
-  await user.click(screen.getByRole('button', { name: 'Confirmar respuesta' }));
   await screen.findByText('No es correcto');
   await user.click(screen.getByRole('button', { name: 'Siguiente' }));
   expect(screen.queryByText('FIN DE SESION')).toBeNull();
@@ -61,7 +60,6 @@ async function failLastQuestion() {
   await user.click(screen.getByRole('button', { name: 'Empezar' }));
   await user.click((await screen.findAllByRole('radio'))[0]);
   await user.click(screen.getByRole('button', { name: 'Lo sé' }));
-  await user.click(screen.getByRole('button', { name: 'Confirmar respuesta' }));
   return user;
 }
 it.each(['empty', 'error'])('permite continuar con respuesta guardada si recuperación %s', async kind => {
@@ -93,12 +91,12 @@ it('no inserta recuperación de un tema anterior después de cambiar de tema', a
   await user.click(screen.getByRole('button', { name: 'Empezar' }));
   await user.click((await screen.findAllByRole('radio'))[0]);
   await user.click(screen.getByRole('button', { name: 'Lo sé' }));
-  await user.click(screen.getByRole('button', { name: 'Confirmar respuesta' }));
   view.rerender(<ConceptStudy userId="audit" topicId={2} onExit={() => {}} />);
   await act(async () => { resolveStep({ question_id: 999, question: 'Tema anterior', options: ['Sí', 'No'], nivel: 1 }); });
   await user.click(screen.getByRole('button', { name: 'Empezar' }));
   expect(screen.queryByText('Tema anterior')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Confirmar respuesta' })).toBeDisabled();
+  // Sesión nueva sin opción elegida: aún no se ofrecen los botones de confianza que envían.
+  expect(screen.queryByRole('button', { name: 'Lo sé' })).toBeNull();
 });
 
 it('explica el desglose de una sesión: pasos frente a preguntas de comprobación', async () => {
@@ -108,7 +106,6 @@ it('explica el desglose de una sesión: pasos frente a preguntas de comprobació
   await user.click(screen.getByRole('button', { name: 'Empezar' }));
   await user.click((await screen.findAllByRole('radio'))[0]);
   await user.click(screen.getByRole('button', { name: 'Lo sé' }));
-  await user.click(screen.getByRole('button', { name: 'Confirmar respuesta' }));
   await screen.findByText('Correcto');
   await user.click(screen.getByRole('button', { name: 'Siguiente' }));
   expect(await screen.findByTestId('desglose-sesion')).toHaveTextContent('Has trabajado 1 paso');
@@ -137,7 +134,10 @@ it.each(['sin reporte', 'reporte antes de responder', 'reporte después de respo
     const user = userEvent.setup();
     render(<ConceptStudy userId="audit" onExit={() => {}} />);
     await user.click(screen.getByRole('button', { name: 'Empezar' }));
-    for (let i = 0; i < 5; i++) await user.click(await screen.findByRole('button', { name: 'Entendido' }));
+    for (let i = 0; i < 5; i++) {
+      await user.click(await screen.findByRole('button', { name: 'Ver respuesta' }));
+      await user.click(screen.getByRole('button', { name: 'Entendido' }));
+    }
     for (let i = 0; i < 4; i++) {
       if (i === 0 && mode === 'reporte antes de responder') {
         await user.click(screen.getByRole('button', { name: 'Reporte confirmado: seguir estudiando' }));
@@ -145,7 +145,6 @@ it.each(['sin reporte', 'reporte antes de responder', 'reporte después de respo
       }
       await user.click(screen.getAllByRole('radio')[0]);
       await user.click(screen.getByRole('button', { name: 'Lo sé' }));
-      await user.click(screen.getByRole('button', { name: 'Confirmar respuesta' }));
       await screen.findByText('Correcto');
       await user.click(screen.getByRole('button', { name: i === 0 && mode === 'reporte después de responder' ? 'Reporte confirmado: seguir estudiando' : 'Siguiente' }));
     }

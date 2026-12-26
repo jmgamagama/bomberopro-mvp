@@ -78,7 +78,6 @@ describe('calificación segura en la pantalla por conceptos', () => {
     recordConceptEvent.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
     const user = await begin();
     expect(screen.queryByText('Concepto ya evaluado')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Confirmar respuesta' }));
     await waitFor(() => expect(complete).toBeTypeOf('function'));
     expect(screen.queryByText('Explicación entregada tras responder')).toBeNull();
     complete({ saved: true, data: feedback, pending: 0, rejected: 0 });
@@ -95,7 +94,6 @@ describe('calificación segura en la pantalla por conceptos', () => {
       .mockResolvedValueOnce({ saved: false, pending: 1, rejected: 0 })
       .mockResolvedValueOnce({ saved: true, data: feedback, pending: 0, rejected: 0 });
     const user = await begin();
-    await user.click(screen.getByRole('button', { name: 'Confirmar respuesta' }));
     expect(await screen.findByText(/Respuesta pendiente de confirmación/)).toBeInTheDocument();
     expect(screen.queryByText('Explicación entregada tras responder')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Reintentar comprobación' }));

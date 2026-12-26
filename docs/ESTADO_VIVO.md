@@ -15,6 +15,11 @@
 - Migración 70: `concept_esquema` + `get_concept_esquema` + `get_temas_con_esquema`. Botón «Esquema» en Temas solo si el tema tiene líneas publicadas. Primer tema: 40 (267 líneas). El texto está en la BD y en el repositorio privado, nunca aquí.
 - Usa el motor de repasos sin cambiarlo; `cuenta_si`/`cuenta_no` evitan retrasar la verificación por test. Medir: ≥ 85 % de lo imprescindible recordado a la semana antes de extenderlo a 39 y 38.
 
+## Memorización del alumno (26/12, Claude, PR en borrador)
+- Ficha nueva con pregunta previa (respuesta oculta hasta «Ver respuesta»), confianza que envía la respuesta (un paso menos) y atajos de teclado en ordenador. Solo cliente.
+- Migración 71 (`_record_concept_event`): la primera nota de un concepto leído hace < 12 h no puede ser «Fácil» (evita primer repaso a 14 días). Staging aplicada y probada (huella f687a4…; antes 330736…, igual en producción). Producción espera «sí» de JM.
+- Métricas: `docs/metricas/` (recuerdo a 7 y 30 días, aciertos por minuto, examen cubierto) con línea base.
+
 ## Decisión de producto (JM, 04/11) — ÚNICAMENTE CPEI Badajoz
 - **Contenido equilibrado para beta:** los 40 temas conservan esquema oficial, cobertura por epígrafe visible y acceso solo a desarrollo, conceptos, preguntas y fichas editorialmente validados. «Parcial» nunca equivale a «completo».
 - **Lanzamiento:** beta cerrada para 10 alumnos, con acceso, recuperación, estudio y guardado E2E verificados; permitir cobertura parcial explícita, nunca contenido sin revisión.

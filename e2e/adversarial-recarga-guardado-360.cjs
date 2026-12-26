@@ -40,6 +40,7 @@ const items = Array.from({ length: 5 }, (_, i) => ({ pos: i + 1, concept_id: `C$
   await nav.getByRole('button', { name: 'Estudiar' }).click();
   await page.getByRole('button', { name: 'Empezar' }).click();
   await page.getByRole('heading', { name: 'Concepto 1' }).waitFor();
+  await page.getByRole('button', { name: 'Ver respuesta' }).click();
   await page.getByRole('button', { name: 'Entendido' }).click();
   await page.waitForTimeout(500);
   const cola1 = await page.evaluate(() => JSON.parse(localStorage.getItem('bomberopro:concept-events:v1') || '[]').length);
@@ -55,6 +56,7 @@ const items = Array.from({ length: 5 }, (_, i) => ({ pos: i + 1, concept_id: `C$
   await page.getByRole('button', { name: 'Empezar' }).click();
   for (let i = 1; i <= 5; i++) {
     await page.getByRole('heading', { name: `Concepto ${i}` }).waitFor();
+    await page.getByRole('button', { name: 'Ver respuesta' }).click();
     await page.getByRole('button', { name: 'Entendido' }).click();
     if (i < 5) await page.getByRole('heading', { name: `Concepto ${i + 1}` }).waitFor().catch(() => {});
   }
