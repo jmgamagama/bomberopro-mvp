@@ -16,7 +16,7 @@ Consulta lista para ejecutar: [`metricas_aprendizaje.sql`](metricas_aprendizaje.
 | **Recuerdo a 7 días** | % de preguntas de comprobación acertadas cuando el concepto se vio por última vez hace 5-10 días | ≥ 85 % |
 | **Recuerdo a 30 días** | Lo mismo a 21-45 días | ≥ 80 % |
 | **Calibración** | Recuerdo previsto por FSRS frente al real en esas mismas preguntas | diferencia ≤ 10 puntos |
-| **Aciertos por minuto** | Aciertos en preguntas de comprobación ÷ minutos activos respondiendo | subir semana a semana |
+| **Aciertos por minuto** | Aciertos en preguntas de comprobación ÷ minutos activos respondiendo (solo respuestas con tiempo medido; las de más de 120 s activos no cuentan en ninguno de los dos) | subir semana a semana |
 | **Examen cubierto** | Mediana entre alumnos de preguntas de 50 que ya saben | +1 pregunta por semana de estudio regular |
 | Primera pregunta tras ficha | % de acierto en la primera pregunta de un concepto leído en la última hora | 70-85 % (más alto = demasiado fácil; más bajo = la ficha no se lee) |
 | Tiempo en ficha nueva | Mediana de segundos en una ficha | ≥ 5 s (una ficha media tiene 135 caracteres) |

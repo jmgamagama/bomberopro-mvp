@@ -40,8 +40,8 @@ semanal AS (
     round(100 * avg(correct::int) FILTER (WHERE kind = 'test' AND dias BETWEEN 21 AND 45)) AS recuerdo_30d,
     count(*) FILTER (WHERE kind = 'test' AND dias BETWEEN 21 AND 45) AS n_30d,
     round(100 * avg(r_before) FILTER (WHERE kind = 'test' AND dias BETWEEN 21 AND 45)) AS prevision_30d,
-    round((count(*) FILTER (WHERE kind = 'test' AND correct)
-           / nullif(sum(response_ms) FILTER (WHERE kind = 'test') / 60000.0, 0))::numeric, 2) AS aciertos_min,
+    round((count(*) FILTER (WHERE kind = 'test' AND correct AND response_ms IS NOT NULL)
+           / nullif(sum(response_ms) FILTER (WHERE kind = 'test' AND response_ms IS NOT NULL) / 60000.0, 0))::numeric, 2) AS aciertos_min,
     round(100 * avg(correct::int) FILTER (WHERE kind = 'test' AND notas_previas = 0
                                            AND ficha_at > created_at - interval '1 hour')) AS primera_tras_ficha,
     round((percentile_cont(0.5) WITHIN GROUP (ORDER BY response_ms) FILTER (WHERE kind = 'ficha') / 1000.0)::numeric, 1) AS ficha_seg_mediana
