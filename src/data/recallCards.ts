@@ -36,7 +36,8 @@ export function toRecallCards(deck: RecallDeck, cards: readonly RecallSourceCard
     id: card.id,
     prompt: card.concepto,
     answer: card.respuesta,
-    fuente: card.localizacion ? `${card.fuente} · ${card.localizacion}` : card.fuente,
+    // La localización solo se añade si la fuente no la trae ya (evita «Artículo 1 … · Artículo 1»).
+    fuente: card.localizacion && !card.fuente.includes(card.localizacion) ? `${card.fuente} · ${card.localizacion}` : card.fuente,
     deckId: deck.id,
     topicId: deck.topicId,
     deckLabel: deck.shortLabel,

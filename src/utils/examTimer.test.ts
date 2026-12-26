@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { EXAM_DURATION_SECONDS, formatExamTime, getRemainingExamSeconds } from './examTimer';
+import { EXAM_DURATION_SECONDS, examDurationSeconds, formatExamTime, getRemainingExamSeconds } from './examTimer';
 
 describe('exam timer', () => {
   it('starts at sixty minutes', () => {
@@ -18,3 +18,19 @@ describe('exam timer', () => {
     expect(formatExamTime(0)).toBe('00:00');
   });
 });
+
+describe('examDurationSeconds', () => {
+  it('el simulacro oficial dura 60 minutos', () => {
+    expect(examDurationSeconds(55, false)).toBe(EXAM_DURATION_SECONDS);
+  });
+  it('la muestra lleva el ritmo del examen (9 preguntas ≈ 10 min) y no baja de un minuto', () => {
+    expect(examDurationSeconds(9, true)).toBe(589);
+    expect(formatExamTime(examDurationSeconds(9, true))).toBe('09:49');
+    expect(examDurationSeconds(0, true)).toBe(60);
+    expect(examDurationSeconds(200, true)).toBe(EXAM_DURATION_SECONDS);
+  });
+  it('cuenta hacia atrás con la duración indicada', () => {
+    expect(getRemainingExamSeconds(0, 100_000, 589)).toBe(489);
+  });
+});
+

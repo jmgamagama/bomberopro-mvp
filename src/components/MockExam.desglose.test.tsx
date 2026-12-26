@@ -3,7 +3,7 @@
 import '../test/setup';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { INITIAL_MICROCONCEPTS, INITIAL_QUESTIONS } from '../data/initialData';
+import { INITIAL_MICROCONCEPTS, PREGUNTAS_MUESTRA_SIMULACRO as INITIAL_QUESTIONS } from '../data/initialData';
 import { summarizeByTopic } from '../utils/examReport';
 import MockExam, { fallosPorTemaTexto } from './MockExam';
 
@@ -49,16 +49,21 @@ describe('Resultado del simulacro: cómo sale la nota', () => {
     const { container } = render_();
     await hacerMuestra(container, () => 'mal');
     expect(container.querySelector('#mock-desglose')).toHaveTextContent(`0 aciertos × +0,200 = +0,000`);
-    expect(container.querySelector('#mock-desglose')).toHaveTextContent(`${N} fallos × −0,066 = −0,990`);
-    expect(container.querySelector('#mock-desglose-total')).toHaveTextContent('Total: −0,990. Los fallos restan más de lo que suman los aciertos y la nota no baja de 0.');
+    const resta = (N * 0.066).toFixed(3).replace('.', ',');
+    expect(container.querySelector('#mock-desglose')).toHaveTextContent(`${N} fallos × −0,066 = −${resta}`);
+    expect(container.querySelector('#mock-desglose-total')).toHaveTextContent(`Total: −${resta}. Los fallos restan más de lo que suman los aciertos y la nota no baja de 0.`);
     // Todos los temas de la muestra, con sus preguntas falladas (sale del intento, no a mano).
-    expect(container.querySelector('#mock-desglose-fallos')).toHaveTextContent('Fallos por tema: T1 (5), T35 (3), T40 (3), T38 (2), T39 (2).');
+    const fallos = container.querySelector('#mock-desglose-fallos')!.textContent!;
+    const porTema = new Map<number, number>();
+    for (const q of INITIAL_QUESTIONS) porTema.set(q.tema!.numero, (porTema.get(q.tema!.numero) ?? 0) + 1);
+    for (const [tema, n] of porTema) expect(fallos).toContain(`T${tema} (${n})`);
+    expect(fallos).toMatch(/^Fallos por tema: (T\d+ \(\d+\)(, )?)+\.$/);
   });
 
   it('sin fallos no hay línea de fallos por tema', async () => {
     const { container } = render_();
     await hacerMuestra(container, () => 'bien');
-    expect(container.querySelector('#mock-desglose-total')).toHaveTextContent('Total: 3 puntos.');
+    expect(container.querySelector('#mock-desglose-total')).toHaveTextContent(`Total: ${String(Number((N * 0.2).toFixed(3))).replace('.', ',')} puntos.`);
     expect(container.querySelector('#mock-desglose-fallos')).toBeNull();
   });
 });

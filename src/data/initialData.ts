@@ -5,6 +5,7 @@
 
 import { Microconcept, Question } from '../types';
 import { INITIAL_MICROCONCEPTS_INTERNOS, INITIAL_QUESTIONS_INTERNOS } from './initialDataInterno';
+import { MUESTRA_SIMULACRO_EXTRA, MUESTRA_SIMULACRO_MICROCONCEPTS } from './muestraSimulacro';
 
 /**
  * Las preguntas de muestra de T38, SOS (T39) y T40 salen de material interno del CPEI y viven en
@@ -122,7 +123,9 @@ export const INITIAL_MICROCONCEPTS: Microconcept[] = [
   ...(INTERNAL_FROM_SERVER ? [] : [INITIAL_MICROCONCEPTS_INTERNOS[2]]),
   ...(INTERNAL_FROM_SERVER ? [] : [INITIAL_MICROCONCEPTS_INTERNOS[3]]),
   ...(INTERNAL_FROM_SERVER ? [] : [INITIAL_MICROCONCEPTS_INTERNOS[4]]),
-  ...(INTERNAL_FROM_SERVER ? [] : [INITIAL_MICROCONCEPTS_INTERNOS[5]])
+  ...(INTERNAL_FROM_SERVER ? [] : [INITIAL_MICROCONCEPTS_INTERNOS[5]]),
+  // Microconceptos de la ampliación del simulacro de muestra (./muestraSimulacro).
+  ...MUESTRA_SIMULACRO_MICROCONCEPTS
 ];
 
 /**
@@ -205,7 +208,8 @@ export const INITIAL_QUESTIONS: Question[] = [
     microconcept_id: "CPEI-T35-S01-D067024BDE",
     level: 'N1',
     type: 'test_literal',
-    question: "Según el Decreto 98/2008, ¿qué tres categorías ordinarias emplea el catálogo de carreteras de Extremadura?",
+    // Revisión ciega 26/12: «tres categorías ordinarias» era ambiguo (el catálogo también tiene autovías autonómicas).
+    question: "Además de las autovías autonómicas, ¿en qué tres categorías clasifica las carreteras de la Junta de Extremadura el catálogo del Decreto 98/2008?",
     options: ["Red básica, red complementaria y red local.", "Red básica, red intercomarcal y red local.", "Red estatal, red regional y red local."],
     correct_answer: "Red básica, red intercomarcal y red local.",
     explanation: "Ficha: «Red básica, red intercomarcal y red local.» Fuente: Decreto 98/2008, catálogo de carreteras de la Junta de Extremadura — anexo, columna «Categoría»: básica, intercomarcal y local, además de autovía autonómica (DOE n.º 103, 29/05/2008, pp. 14496-14500).",
@@ -264,3 +268,10 @@ export const INITIAL_QUESTIONS: Question[] = [
   // Tema 40 · ficha CPEI-T40-PT03-168 (revisada)
   ...(INTERNAL_FROM_SERVER ? [] : [INITIAL_QUESTIONS_INTERNOS[5]])
 ];
+
+/**
+ * Simulacro de muestra sin cuenta: las preguntas públicas de arriba más la ampliación de
+ * ./muestraSimulacro. En el build público son 25 (8 de los temas 35-40); la demo y el
+ * entrenamiento de invitado siguen usando solo INITIAL_QUESTIONS.
+ */
+export const PREGUNTAS_MUESTRA_SIMULACRO: Question[] = [...INITIAL_QUESTIONS, ...MUESTRA_SIMULACRO_EXTRA];
