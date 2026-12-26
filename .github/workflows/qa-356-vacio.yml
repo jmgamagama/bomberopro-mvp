@@ -1,0 +1,78 @@
+name: Regresión de teclado al agotar preguntas
+on:
+  push:
+    branches: [codex/qa-356-atajos-vacio]
+permissions:
+  contents: read
+jobs:
+  teclado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a2a72c51ebdaf5c3754304973bdd9bd407f2bf6d
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Preguntas locales, misma instancia y desmontaje
+        run: |
+          git rev-parse HEAD
+          cat >src/components/TrainScreen.vacioQA.test.tsx <<'TEST'
+          // @vitest-environment jsdom
+          import '../test/setup';
+          import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+          import { afterEach, expect, it, vi } from 'vitest';
+          import { INITIAL_MICROCONCEPTS, INITIAL_QUESTIONS } from '../data/initialData';
+          import * as api from '../lib/secureQuestions';
+          import TrainScreen from './TrainScreen';
+          
+          afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+          const key = (key: string) => fireEvent.keyDown(window, { key });
+          function setup() {
+            const check = vi.spyOn(api, 'checkAnswer');
+            const answer = vi.fn((..._args: unknown[]) => ({ feedbackTitle: 'Registrada QA', feedbackMessage: 'ok', feedbackType: 'correct_strong' as const, updatedState: null }));
+            const next = vi.fn();
+            const view = (i: number) => <TrainScreen question={i < 0 ? null : INITIAL_QUESTIONS[i]}
+              selectionReason="Repaso" microconcepts={INITIAL_MICROCONCEPTS} memoryStates={{}}
+              sessionCurrent={1} sessionTotal={10} onAnswer={answer} onNextQuestion={next} onNavigateHome={vi.fn()} />;
+            const { rerender, unmount } = render(view(0));
+            const empty = () => { rerender(view(-1)); screen.getByText('Sesión sin preguntas'); };
+            return { check, answer, next, empty, resume: () => rerender(view(1)), unmount };
+          }
+          it('vacío tras elegir B no corrige ni registra al pulsar 1', async () => {
+            const { check, answer, empty } = setup();
+            key('b');
+            expect(document.querySelector('#train-option-1')).toHaveAttribute('aria-pressed','true');
+            empty();
+            await act(async () => { key('1'); });
+            console.log('QA vacío', check.mock.calls.length, answer.mock.calls.length);
+            expect(check).not.toHaveBeenCalled();
+            expect(answer).not.toHaveBeenCalled();
+          });
+          it('vacío tras corregir no avanza con Intro ni espacio', async () => {
+            const { next, empty } = setup();
+            key('b'); key('1');
+            await screen.findByText('Registrada QA');
+            empty(); key('Enter'); key(' ');
+            console.log('QA avances', next.mock.calls.length);
+            expect(next).not.toHaveBeenCalled();
+          });
+          it('al volver solo responde la segunda pregunta', async () => {
+            const { answer, empty, resume } = setup();
+            key('b'); empty(); resume(); key('1');
+            expect(answer).not.toHaveBeenCalled();
+            key('a'); key('1');
+            await screen.findByText('Registrada QA');
+            expect(answer).toHaveBeenCalledOnce();
+            expect(answer.mock.calls[0][0]).toBe(INITIAL_QUESTIONS[1].id);
+          });
+          it('desmontada no conserva oyente', () => {
+            const { check, unmount } = setup();
+            key('b'); unmount(); key('1');
+            expect(check).not.toHaveBeenCalled();
+          });
+          TEST
+          npm test -- TrainScreen.vacioQA TrainScreen.teclado --reporter=verbose
