@@ -74,6 +74,8 @@
 
 15. Claude → ruta de estudio por peso en examen: migración 66 + cuadro «Examen cubierto» EN PRODUCCIÓN desde el 24/12 (PR #346, «sí» de JM). La revisión independiente (Codex sin cupo) halló que, a un alumno sin plan pro, la sesión de todos los temas se quedaba casi sin conceptos nuevos (hoy las 23 cuentas son pro). Arreglo y 4 ajustes menores en la migración 67 (PR en borrador `claude/ruta-peso-examen-ajustes`), aplicada en staging; producción espera «sí».
 
+16. Claude → temas 25 y 27 por conceptos: **PUBLICADOS EN PRODUCCIÓN el 26/12** (tarjeta de JM «Sí, los dos», 12:00 UTC; JM acepta CTE y NTP del INSST como fuente). T25: 69 conceptos/207 preguntas (ADR 2025, RD 97/2014, Directriz accidentes graves 2026, NTP 293/294, ITC APQ-1); T27: 50/150 (CTE DB SE/SE-AE/SE-C/SE-A/SI y NTP 278). Huellas = staging. Antiguas del T25 aplicadas con registro (114 vinculadas, 149 retiradas, 322 filas en qa_changes). Pendiente: corregir 10 explicaciones del T25 cuya cita no respalda la respuesta (hecho en staging; producción espera «sí» de JM) y revisar las 222 antiguas publicadas del T27. T9 (hidráulica): bombas en staging (16/48, manual CPEI cap. 11); el resto espera los cap. 6 y 8. T11 (espuma): 36/108 en staging (manual CPEI cap. 11 apdo. 3). Ficheros fuera del repo (project-files).
+
 ## Decisiones cerradas (no reabrir sin dato nuevo)
 - Paleta A «Brasa y Noche»; estado = icono + texto + contorno, relleno sólido solo en acciones. Marca: gota azul marino, blanca y amarilla en todas partes.
 - WhatsApp como tutor IA descartado (restricciones Meta 2026); Telegram o app de Claude.
