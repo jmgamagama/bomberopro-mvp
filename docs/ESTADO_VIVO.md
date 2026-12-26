@@ -74,6 +74,8 @@
 
 15. Claude → ruta de estudio por peso en examen: migración 66 + cuadro «Examen cubierto» EN PRODUCCIÓN desde el 24/12 (PR #346, «sí» de JM). La revisión independiente (Codex sin cupo) halló que, a un alumno sin plan pro, la sesión de todos los temas se quedaba casi sin conceptos nuevos (hoy las 23 cuentas son pro). Arreglo y 4 ajustes menores en la migración 67 (PR en borrador `claude/ruta-peso-examen-ajustes`), aplicada en staging; producción espera «sí».
 
+16. Claude → temas 25 y 27 por conceptos (26/12): en STAGING publicados (T25 69 conceptos/207 preguntas, fuentes ADR 2025, RD 97/2014, Directriz accidentes graves 2026, NTP 293/294, ITC APQ-1; T27 50/150, fuentes CTE DB SE/SE-AE/SE-C/SE-A/SI de codigotecnico.org y NTP 278). Revisión ciega 100 %. Revisadas las 359 antiguas del T25 de producción (vínculos y retiradas con registro, sin aplicar). Ficheros fuera del repo (project-files). JM → «sí» para cargar y publicar en producción y aceptar CTE y NTP como fuente. Siguiente: T9 (hidráulica, sin BOE: buscar fuente citable).
+
 ## Decisiones cerradas (no reabrir sin dato nuevo)
 - Paleta A «Brasa y Noche»; estado = icono + texto + contorno, relleno sólido solo en acciones. Marca: gota azul marino, blanca y amarilla en todas partes.
 - WhatsApp como tutor IA descartado (restricciones Meta 2026); Telegram o app de Claude.
