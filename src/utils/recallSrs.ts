@@ -202,7 +202,12 @@ export function scheduleReview(prev: CardSrs | undefined, grade: RecallGrade, to
     // Primera vez «La sabía» (la ficha se ve por delante, sin respuesta): conocimiento previo real →
     // 3 días, como la estabilidad inicial de FSRS para «Bien» (3,7 d). Así las tres notas de una ficha
     // nueva programan cosas distintas (mañana / mañana / en 3 días) y el repaso no se ve de adorno.
-    interval = base.reps === 0 ? 3 : Math.max(base.interval + 1, Math.round(base.interval * base.ease));
+    // Solo cambia la PRIMERA nota de una ficha nunca vista (prev === undefined). Tras un fallo se mantiene
+    // 1 día y el segundo paso sigue siendo 3 días si el intervalo aún no llegaba a 3 (revisión de Codex en
+    // la PR #356: evita que «fallo → sabía» o «duda → sabía» adelanten o retrasen el dominio respecto a main).
+    interval = base.reps === 0 ? (prev === undefined ? 3 : 1)
+      : base.reps === 1 && base.interval < 3 ? 3
+      : Math.max(base.interval + 1, Math.round(base.interval * base.ease));
   }
   next.reps = base.reps + 1;
   next.interval = Math.min(MAX_INTERVAL_DAYS, interval);

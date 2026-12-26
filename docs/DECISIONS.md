@@ -29,6 +29,6 @@
 - **Envío por lotes de respuestas pendientes (modo con cuenta):** hoy `flushPendingAttempts` llama a `record_attempt_v2` de una en una. PENDIENTE: una RPC de lotes exige migración revisada (AGENTS.md). Los estados MIRA de fichas siguen solo en el dispositivo.
 
 ## D-2026-12-26-01 · Primer intervalo de las fichas de recuerdo (Claude, hilo «Mejorar la memorización del alumno»)
-- En `src/utils/recallSrs.ts`, una ficha nueva (o tras un fallo) marcada «La sabía» se programa a **3 días** (antes 1). «No la sabía» y «Dudosa» siguen en 1 día. Resto del algoritmo SM-2 igual; formato `mira_recall_srs_v1` sin cambios.
+- En `src/utils/recallSrs.ts`, una ficha **nunca vista** marcada «La sabía» se programa a **3 días** (antes 1). Tras un fallo o una duda las secuencias no cambian (fallo → sabía → sabía: 1, 1, 3; duda → sabía → sabía: 1, 3, 7), tras la revisión de Codex en la PR #356. «No la sabía» y «Dudosa» siguen en 1 día. Resto del algoritmo SM-2 igual; formato `mira_recall_srs_v1` sin cambios.
 - Por qué: la ficha se ve por delante sin respuesta, así que «La sabía» a la primera es conocimiento previo; 3 días coincide con la estabilidad inicial de FSRS para «Bien» (3,7 d). Con 1 día para las tres notas el repaso parecía de adorno frente a la competencia (aviso del hilo «Superar a la competencia en primera impresión»).
-- Efecto: «dominada» (intervalo ≥ 7 días) llega tras 2 recuerdos correctos en días distintos (3 → 8 días) en lugar de 3. Sigue PENDIENTE la decisión general de pasar este motor local a FSRS.
+- Efecto: en una ficha nueva acertada, «dominada» (intervalo ≥ 7 días) llega tras 2 recuerdos correctos en días distintos (3 → 8 días) en lugar de 3. Sigue PENDIENTE la decisión general de pasar este motor local a FSRS.

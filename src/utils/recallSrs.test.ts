@@ -18,6 +18,7 @@ import {
   scheduleReview,
   sumProgress,
   type CardSrs,
+  type RecallGrade,
 } from './recallSrs';
 import { localDayNumber } from './localDate';
 import { evolucionSemanal } from './progresoMapa';
@@ -35,6 +36,24 @@ describe('algoritmo de repaso espaciado (SM-2, 3 notas)', () => {
     expect(isMastered(s)).toBe(true);
     s = scheduleReview(s, GRADE_GOOD, s.due);
     expect(s.interval).toBe(20);
+  });
+
+  it('regresión PR #356: tras fallo o duda las secuencias siguen como en main (sin inversión de dominio)', () => {
+    const serie = (notas: RecallGrade[]) => {
+      let s: CardSrs | undefined;
+      const intervalos: number[] = [];
+      for (const n of notas) { s = scheduleReview(s, n, s?.due ?? D); intervalos.push(s.interval); }
+      return { intervalos, dominada: isMastered(s) };
+    };
+    expect(serie([GRADE_AGAIN, GRADE_GOOD, GRADE_GOOD])).toEqual({ intervalos: [1, 1, 3], dominada: false });
+    expect(serie([GRADE_HARD, GRADE_GOOD, GRADE_GOOD])).toEqual({ intervalos: [1, 3, 7], dominada: true });
+    expect(serie([GRADE_GOOD, GRADE_GOOD])).toEqual({ intervalos: [3, 8], dominada: true });
+    // Una duda guardada con la versión anterior (reps 1, intervalo 1) sigue con 3 días.
+    const dudaGuardada: CardSrs = { interval: 1, ease: INITIAL_EASE - 0.15, due: D, reps: 1, correct: 1, wrong: 0, lastGrade: GRADE_HARD, lastReview: D - 1 };
+    expect(scheduleReview(dudaGuardada, GRADE_GOOD, D).interval).toBe(3);
+    // Repasar antes de tiempo sigue sin adelantar el dominio.
+    const nueva = scheduleReview(undefined, GRADE_GOOD, D);
+    expect(isMastered(scheduleReview(nueva, GRADE_GOOD, D + 1))).toBe(false);
   });
 
   it('una ficha nueva programa distinto según la nota: mañana, mañana, en 3 días', () => {
