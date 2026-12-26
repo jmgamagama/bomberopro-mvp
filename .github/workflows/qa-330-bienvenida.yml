@@ -24,8 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: mv candidato "$RUNNER_TEMP/previo"
+      - run: npm ci --no-audit --no-fund
+      - name: Control paralelo en main
+        id: control
+        continue-on-error: true
+        run: npm test -- Onboarding.invitado App.revision App.onboarding
       - name: Combinación temporal sin modificar referencias
         run: |
+          mv "$RUNNER_TEMP/previo" candidato
           git rev-parse HEAD
           git -C candidato rev-parse HEAD
           for f in docs/qa/catalogo-publicado/catalogo-publicado-resumen.md docs/qa/catalogo-publicado/check.mjs e2e/cifras-portada-360.cjs src/components/Onboarding.invitado.test.tsx src/components/Onboarding.tsx src/lib/publishedConceptSummary.ts; do
@@ -48,7 +55,10 @@ jobs:
           PY
           mv candidato "$RUNNER_TEMP/pr330"
           git diff -- src/App.revision.test.tsx
-      - run: npm ci --no-audit --no-fund
+      - name: Candidato paralelo
+        id: paralelo
+        continue-on-error: true
+        run: npm test -- Onboarding.invitado App.revision App.onboarding
       - name: Vitest local sin backend
         run: env -u VITE_SUPABASE_URL -u VITE_SUPABASE_ANON_KEY npm test -- Onboarding.invitado App.revision App.onboarding --no-file-parallelism
       - run: npm run build
@@ -63,3 +73,9 @@ jobs:
       - name: Vitest con backend inaccesible
         if: always()
         run: npm test -- Onboarding.invitado App.revision App.onboarding --no-file-parallelism
+      - name: Exigir ambos resultados paralelos
+        if: always()
+        run: |
+          echo 'main=${{ steps.control.outcome }} candidato=${{ steps.paralelo.outcome }}'
+          test '${{ steps.control.outcome }}' = success
+          test '${{ steps.paralelo.outcome }}' = success
