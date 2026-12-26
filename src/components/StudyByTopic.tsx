@@ -20,6 +20,7 @@ import { matchesTopic } from '../utils/topicSearch';
 import ConceptOutline, { ConceptCountBadge, useConceptSummary, useTopicTotals } from './ConceptOutline';
 import { pedirTemas, temasEnCache } from '../lib/temasCache';
 import Skeleton from './Skeleton';
+import EsquemaTema from './EsquemaTema';
 
 interface TopicOption {
   id: number;
@@ -51,6 +52,9 @@ export default function StudyByTopic({ session, onNavigateHome, onOpenMaterial }
   const { resumen: conceptSummary, listo: conceptSummaryListo } = useConceptSummary();
   const totales = useTopicTotals();
   const [outlineTema, setOutlineTema] = useState<number | null>(null);
+  // Esquema por conceptos (migración 70). Sin la función en la base de datos o sin cuenta, no hay botón.
+  const [conEsquema, setConEsquema] = useState<number[]>([]);
+  const [esquemaTema, setEsquemaTema] = useState<number | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [started, setStarted] = useState(false);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
@@ -81,6 +85,18 @@ useEffect(() => {
   });
   return () => { vivo = false; };
 }, []);
+
+const cuenta = session?.user?.id ?? null;
+useEffect(() => {
+  let vivo = true;
+  setConEsquema([]);
+  setEsquemaTema(null);
+  if (!cuenta || !supabase) return;
+  Promise.resolve(supabase.rpc('get_temas_con_esquema'))
+    .then((res) => { if (vivo && Array.isArray(res?.data)) setConEsquema(res.data as number[]); })
+    .catch(() => { /* sin esquema: la pantalla sigue igual */ });
+  return () => { vivo = false; };
+}, [cuenta]);
 
 const toggleTopic = (id: number) => {
   setSelected(prev => prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id]);
@@ -211,6 +227,15 @@ useEffect(() => {
 
 const h = React.createElement;
 
+if (esquemaTema !== null && cuenta) {
+  return h(EsquemaTema, {
+    tema: esquemaTema,
+    nombre: topics.find(t => t.numero === esquemaTema)?.nombre ?? '',
+    userId: cuenta,
+    onVolver: () => setEsquemaTema(null),
+  });
+}
+
 if (!started) {
   return h('div', { className: 'min-h-screen bg-fondo p-4' },
            h('div', { className: 'max-w-2xl mx-auto' },
@@ -251,7 +276,13 @@ if (!started) {
                          h(ConceptCountBadge, { tema: conceptSummary[t.numero], listo: conceptSummaryListo, preguntas: totales[t.numero] })
                        )
                      ),
-                     (onOpenMaterial && materialDeTema(t.numero)) || conceptSummary[t.numero] ? h('div', { className: 'flex items-center gap-2 pl-7 sm:pl-0' },
+                     (onOpenMaterial && materialDeTema(t.numero)) || conceptSummary[t.numero] || conEsquema.includes(t.numero) ? h('div', { className: 'flex items-center gap-2 pl-7 sm:pl-0' },
+                       conEsquema.includes(t.numero) ? h('button', {
+                         type: 'button',
+                         onClick: () => setEsquemaTema(t.numero),
+                         'aria-label': 'Esquema del tema ' + t.numero,
+                         className: 'shrink-0 min-h-11 rounded-lg border border-orange-300 px-3 text-xs font-semibold text-orange-700 hover:bg-orange-50'
+                       }, 'Esquema') : null,
                        onOpenMaterial && materialDeTema(t.numero) ? h('button', {
                          type: 'button',
                          onClick: () => onOpenMaterial(t.numero),
