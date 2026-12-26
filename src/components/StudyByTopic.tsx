@@ -17,7 +17,7 @@ import { validResponseMs } from '../utils/activeTimer';
 import { newStudySessionId, startStudySession, finishStudySession } from '../lib/studySession';
 import TopicSearch from './TopicSearch';
 import { matchesTopic } from '../utils/topicSearch';
-import ConceptOutline, { ConceptCountBadge, useConceptSummary } from './ConceptOutline';
+import ConceptOutline, { ConceptCountBadge, useConceptSummary, useTopicTotals } from './ConceptOutline';
 import { pedirTemas, temasEnCache } from '../lib/temasCache';
 import Skeleton from './Skeleton';
 
@@ -49,6 +49,7 @@ export default function StudyByTopic({ session, onNavigateHome, onOpenMaterial }
   const [loadingTopics, setLoadingTopics] = useState(() => temasEnCache() === null);
   // Recuentos reales de conceptos por tema y mapa de conceptos desplegable (migración 23).
   const { resumen: conceptSummary, listo: conceptSummaryListo } = useConceptSummary();
+  const totales = useTopicTotals();
   const [outlineTema, setOutlineTema] = useState<number | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [started, setStarted] = useState(false);
@@ -235,32 +236,35 @@ if (!started) {
              : h('div', { className: 'grid grid-cols-1 gap-2 mb-6' },
                  topics.filter(t => matchesTopic(topicQuery, t.numero, t.nombre)).map(t => h('div', { key: t.id, className: 'space-y-2' },
                    h('div', {
-                     className: 'flex items-center gap-2 p-3 rounded-lg border ' + (selected.includes(t.id) ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200 bg-white')
+                     // Móvil: título a todo el ancho y acciones debajo, igual en los 40 temas. Pantalla ancha: en una fila.
+                     className: 'flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg border ' + (selected.includes(t.id) ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200 bg-white')
                    },
                      h('label', { className: 'flex flex-1 items-center gap-3 cursor-pointer' },
                        h('input', {
                          type: 'checkbox',
                          checked: selected.includes(t.id),
                          onChange: () => toggleTopic(t.id),
-                         className: 'w-4 h-4'
+                         className: 'w-4 h-4 shrink-0'
                        }),
-                       h('span', { className: 'flex flex-col' },
+                       h('span', { className: 'flex min-w-0 flex-col' },
                          h('span', { className: 'text-sm text-slate-800' }, 'T' + t.numero + ' · ' + t.nombre),
-                         h(ConceptCountBadge, { tema: conceptSummary[t.numero], listo: conceptSummaryListo })
+                         h(ConceptCountBadge, { tema: conceptSummary[t.numero], listo: conceptSummaryListo, preguntas: totales[t.numero] })
                        )
                      ),
-                     onOpenMaterial && materialDeTema(t.numero) ? h('button', {
-                       type: 'button',
-                       onClick: () => onOpenMaterial(t.numero),
-                       'aria-label': 'Material del tema ' + t.numero,
-                       className: 'shrink-0 min-h-11 rounded-lg border border-orange-300 px-3 text-xs font-semibold text-orange-700 hover:bg-orange-50'
-                     }, 'Material') : null,
-                     conceptSummary[t.numero] ? h('button', {
-                       type: 'button',
-                       'aria-expanded': outlineTema === t.numero,
-                       onClick: () => setOutlineTema(outlineTema === t.numero ? null : t.numero),
-                       className: 'shrink-0 min-h-11 px-3 text-xs font-semibold text-indigo-700 underline'
-                     }, outlineTema === t.numero ? 'Ocultar' : 'Ver conceptos') : null
+                     (onOpenMaterial && materialDeTema(t.numero)) || conceptSummary[t.numero] ? h('div', { className: 'flex items-center gap-2 pl-7 sm:pl-0' },
+                       onOpenMaterial && materialDeTema(t.numero) ? h('button', {
+                         type: 'button',
+                         onClick: () => onOpenMaterial(t.numero),
+                         'aria-label': 'Material del tema ' + t.numero,
+                         className: 'shrink-0 min-h-11 rounded-lg border border-orange-300 px-3 text-xs font-semibold text-orange-700 hover:bg-orange-50'
+                       }, 'Material') : null,
+                       conceptSummary[t.numero] ? h('button', {
+                         type: 'button',
+                         'aria-expanded': outlineTema === t.numero,
+                         onClick: () => setOutlineTema(outlineTema === t.numero ? null : t.numero),
+                         className: 'shrink-0 min-h-11 px-3 text-xs font-semibold text-indigo-700 underline'
+                       }, outlineTema === t.numero ? 'Ocultar' : 'Ver conceptos') : null
+                     ) : null
                    ),
                    outlineTema === t.numero ? h(ConceptOutline, { tema: t.numero }) : null
                  ))

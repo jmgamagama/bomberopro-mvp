@@ -32,7 +32,7 @@ describe('ConceptOutline', () => {
     render(<ConceptOutline tema={6} />);
     expect(rpc).toHaveBeenCalledWith('get_concept_outline_tema', { p_tema: 6 });
     const seccion = await screen.findByRole('region', { name: 'Conceptos del tema 6' });
-    expect(seccion).toHaveTextContent('3 conceptos y 9 preguntas de test en este tema');
+    expect(seccion).toHaveTextContent('3 conceptos con 9 preguntas de test propias');
     expect(seccion).toHaveTextContent('Llevas 1 de 3 dominados');
     expect(seccion).toHaveTextContent('Ley 31/1995 de Prevención de Riesgos Laborales — 3 conceptos');
 

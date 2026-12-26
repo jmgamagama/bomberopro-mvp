@@ -35,7 +35,7 @@ describe('StudyByTopic · Solo tests', () => {
     render(<StudyByTopic session={{ user: { id: 'user-1' } }} onNavigateHome={() => {}} />);
     expect(await screen.findByText('Solo tests')).toBeInTheDocument();
     expect(screen.getAllByText('Solo tests')).toHaveLength(1);
-    expect(screen.getByText(/3 conceptos · 9 preguntas/)).toBeInTheDocument();
+    expect(screen.getByText('3 conceptos')).toBeInTheDocument();
     expect(screen.getByText('T7 · Tema sin conceptos').parentElement).toHaveTextContent('Solo tests');
   });
 
@@ -44,5 +44,24 @@ describe('StudyByTopic · Solo tests', () => {
     render(<StudyByTopic session={{ user: { id: 'user-1' } }} onNavigateHome={() => {}} />);
     await screen.findByText('T7 · Tema sin conceptos');
     expect(screen.queryByText('Solo tests')).toBeNull();
+  });
+
+  it('muestra el total de preguntas en todos los temas, tengan o no conceptos', async () => {
+    rpc.mockImplementation((nombre: string) => Promise.resolve(nombre === 'get_topic_question_counts'
+      ? { data: { 6: 725, 7: 385 }, error: null }
+      : { data: [{ tema: 6, nombre: 'Ley 31/1995 PRL', total: 183, dominados: 0, preguntas: 685 }], error: null }));
+    render(<StudyByTopic session={{ user: { id: 'user-1' } }} onNavigateHome={() => {}} />);
+    // 725 practicables, no las 685 ligadas a conceptos.
+    expect(await screen.findByText('183 conceptos · 725 preguntas')).toBeInTheDocument();
+    expect(await screen.findByText('Solo tests · 385 preguntas')).toBeInTheDocument();
+  });
+
+  it('si el total falla no escribe ninguna cifra de preguntas', async () => {
+    rpc.mockImplementation((nombre: string) => Promise.resolve(nombre === 'get_topic_question_counts'
+      ? { data: null, error: { message: 'boom' } }
+      : { data: [{ tema: 6, nombre: 'Ley 31/1995 PRL', total: 183, dominados: 0, preguntas: 685 }], error: null }));
+    render(<StudyByTopic session={{ user: { id: 'user-1' } }} onNavigateHome={() => {}} />);
+    expect(await screen.findByText('183 conceptos')).toBeInTheDocument();
+    expect(await screen.findByText('Solo tests')).toBeInTheDocument();
   });
 });
