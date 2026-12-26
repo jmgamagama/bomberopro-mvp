@@ -110,3 +110,5 @@ no aparece en su menú. El contenido va en un chunk aparte que también viaja en
 
 Para publicar un supuesto: revisar a mano cada pregunta contra su fuente y añadir su id a `REVIEWED_DECKS`.
 
+> 25/12/2026: los 10 supuestos prácticos (lote 1 y lote 2) pasan a **revisado**. José Manuel los validó el 23/12/2026 («Validado!») y el 25/12/2026 aprobó publicarlos. Sus ids están en `MAZOS_REVISADOS` y en `REVIEWED_DECKS`; el alumno los ve en «Casos prácticos» y la build pública los incluye junto con su guía didáctica. Las filas de arriba son el estado anterior.
+

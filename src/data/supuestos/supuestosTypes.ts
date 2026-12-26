@@ -24,6 +24,8 @@ interface PreguntaBase extends FuenteCitada {
   enunciado: string;
   /** Por qué es así, con la referencia a la fuente. */
   explicacion: string;
+  /** Pista breve opcional para el modo guiado (sin revelar la respuesta). */
+  pista?: string;
 }
 
 export interface PreguntaTest extends PreguntaBase {
@@ -65,6 +67,15 @@ export interface PreguntaDesarrollo extends PreguntaBase {
 
 export type PreguntaSupuesto = PreguntaTest | PreguntaCalculo | PreguntaDesarrollo;
 
+export interface GuiaDidactica {
+  /** Qué tema, apartado o norma conviene leer antes de abordar el caso (1–2 líneas). */
+  readonly queLeerPrimero: string;
+  /** 3–5 conceptos, datos o fórmulas clave a memorizar antes (sin revelar la respuesta exacta). */
+  readonly conceptosClave: readonly string[];
+  /** Primer paso práctico para plantear el caso desde cero. */
+  readonly primerPaso: string;
+}
+
 export interface Supuesto {
   /** Id estable; es también la clave de revisión en src/data/recallReview.ts. */
   id: string;
@@ -79,5 +90,7 @@ export interface Supuesto {
    * su dispositivo (src/data/supuestos/supuestosPrivados.ts); nunca entra en el repo ni en el build.
    */
   autoria: 'original' | 'privado';
+  /** Guía didáctica opcional para abordar el caso desde cero («Antes de empezar»). */
+  guiaDidactica?: GuiaDidactica;
   preguntas: readonly PreguntaSupuesto[];
 }

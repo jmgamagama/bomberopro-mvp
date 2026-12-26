@@ -203,12 +203,13 @@ describe('revisión por mazo', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('los 10 supuestos están pendientes y el alumno no ve ninguno', () => {
+  it('los 10 supuestos están revisados (validados por José Manuel el 23/12/2026) y el alumno los ve', () => {
+    expect(SUPUESTOS_INDEX).toHaveLength(10);
     for (const s of SUPUESTOS_INDEX) {
-      expect(s.revision).toBe('pendiente');
-      expect(REVIEWED_DECKS[s.id]).toBeUndefined();
+      expect(s.revision).toBe('revisado');
+      expect(REVIEWED_DECKS[s.id]?.revision).toBe('revisado');
     }
-    expect(getVisibleSupuestos()).toEqual([]);
+    expect(getVisibleSupuestos().map((s) => s.id)).toEqual(SUPUESTOS_INDEX.map((s) => s.id));
   });
 
   it('el build de administrador de revisión los ve todos', () => {

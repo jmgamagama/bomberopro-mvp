@@ -1369,7 +1369,10 @@ export default function App() {
           )}
 
           {currentScreen === 'supuestos' && (
-            <SupuestosPracticos onNavigateHome={() => handleNavigate('dashboard')} />
+            <SupuestosPracticos
+              onNavigateHome={() => handleNavigate('dashboard')}
+              onOpenTopic={(topicId) => { handleNavigate('recuerdo'); setRecallTarget(topicId); }}
+            />
           )}
 
           {currentScreen === 'ordena_pasos' && (

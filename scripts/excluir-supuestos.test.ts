@@ -14,7 +14,8 @@ describe('supuestos sin revisar fuera del artefacto', () => {
   it('marca exactamente los no revisados', () => {
     const esperados = SUPUESTOS_INDEX.filter((s) => getDeckRevision(s.id) !== 'revisado').map((s) => s.id);
     expect([...fuera].sort()).toEqual(esperados.sort());
-    expect(fuera.size).toBeGreaterThan(0);
+    // Desde la validación de José Manuel (23/12/2026) los 10 supuestos están revisados: no queda ninguno fuera.
+    expect(fuera.size).toBe(SUPUESTOS_INDEX.filter((s) => s.revision !== 'revisado').length);
   });
 
   it('quita cada supuesto pendiente del índice y de sus datos', () => {

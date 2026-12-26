@@ -23,7 +23,8 @@ describe('SupuestosPracticos', () => {
     const s = SUPUESTOS.find((x) => x.id === 'supuesto-t33-agua-01')!;
     const abrir = await screen.findByRole('button', { name: new RegExp(s.titulo) });
     await waitFor(() => expect(abrir).toBeEnabled());
-    expect(abrir).toHaveTextContent('Pendiente de revisión');
+    // Revisado por José Manuel el 23/12/2026: ya no lleva la etiqueta «Pendiente de revisión».
+    expect(abrir).not.toHaveTextContent('Pendiente de revisión');
     await user.click(abrir);
     expect(screen.getByRole('heading', { name: s.titulo })).toBeInTheDocument();
 
@@ -52,23 +53,29 @@ describe('SupuestosPracticos', () => {
     expect(await screen.findByText(/último: 7\/8/)).toBeInTheDocument();
   });
 
-  it('sin supuestos visibles (alumno) muestra un aviso y no lista nada', () => {
+  it('el alumno ve los 10 supuestos revisados', async () => {
     render(<SupuestosPracticos onNavigateHome={() => {}} />);
-    expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Lista de supuestos' })).toBeNull();
+    const lista = await screen.findByRole('list', { name: 'Lista de supuestos' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(10);
+    expect(screen.queryByText('Todavía no hay supuestos publicados.')).toBeNull();
+    expect(screen.queryByText('Pendiente de revisión')).toBeNull();
   });
 });
 
 describe('entrada en el menú', () => {
-  it('el alumno no ve «Supuestos» ni «Casos» (todos pendientes)', async () => {
+  it('el alumno ve «Casos prácticos» en «Más» y abre los supuestos revisados', async () => {
     completeOnboarding('skipped');
+    const user = userEvent.setup();
     render(<App />);
     await screen.findAllByRole('button', { name: 'Temas' });
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getAllByRole('button')).toHaveLength(5);
     const movil = screen.getByRole('navigation', { name: 'Navegación móvil' });
     expect(within(movil).getAllByRole('button')).toHaveLength(5);
-    await userEvent.setup().click(within(movil).getByRole('button', { name: 'Más' }));
-    expect(screen.queryByRole('button', { name: /Casos prácticos/ })).toBeNull();
+    await user.click(within(movil).getByRole('button', { name: 'Más' }));
+    await user.click(screen.getByRole('button', { name: /Casos prácticos/ }));
+    expect(await screen.findByRole('heading', { name: 'Supuestos prácticos' })).toBeInTheDocument();
+    const lista = await screen.findByRole('list', { name: 'Lista de supuestos' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(10);
   });
 
   it('el build de revisión muestra la entrada en escritorio y móvil y abre la pantalla', async () => {
@@ -102,7 +109,7 @@ describe('Mis supuestos (privado)', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Mis supuestos (privado)' })).toBeInTheDocument();
     expect(screen.getByText(/Material personal que no se comparte/)).toBeInTheDocument();
-    expect(screen.getByText('Todavía no hay supuestos publicados.')).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Lista de supuestos' })).toBeInTheDocument();
     expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getAllByRole('button')).toHaveLength(5);
 
     // Archivo con errores: no se importa nada y se explica por qué.
@@ -137,7 +144,8 @@ describe('Mis supuestos (privado)', () => {
     await user.click(screen.getByRole('button', { name: 'Sí, borrar' }));
     expect(screen.queryByRole('list', { name: 'Mis supuestos privados' })).toBeNull();
     await user.click(document.querySelector<HTMLButtonElement>('#nav-btn-mas')!);
-    await waitFor(() => expect(document.querySelector('#mas-supuestos')).toBeNull());
+    // La entrada sigue porque los 10 supuestos de la app están revisados (23/12/2026); solo desaparece la lista privada.
+    expect(document.querySelector('#mas-supuestos')).not.toBeNull();
     expect(window.localStorage.getItem('mira_supuestos_privados_v1:demo')).toBeNull();
   });
 
@@ -152,5 +160,79 @@ describe('Mis supuestos (privado)', () => {
     await user.click(screen.getByRole('button', { name: /Borrar todos mis supuestos privados/ }));
     await user.click(screen.getByRole('button', { name: 'Sí, borrar todos' }));
     expect(screen.queryByRole('list', { name: 'Mis supuestos privados' })).toBeNull();
+  });
+});
+
+describe('metodología didáctica en supuestos', () => {
+  it('los 10 supuestos tienen guía didáctica completa (qué leer, 3-5 conceptos y primer paso)', () => {
+    expect(SUPUESTOS).toHaveLength(10);
+    for (const s of SUPUESTOS) {
+      expect(s.guiaDidactica, `${s.id} sin guiaDidactica`).toBeDefined();
+      expect(s.guiaDidactica!.queLeerPrimero.trim().length).toBeGreaterThan(20);
+      expect(s.guiaDidactica!.conceptosClave.length).toBeGreaterThanOrEqual(3);
+      expect(s.guiaDidactica!.conceptosClave.length).toBeLessThanOrEqual(5);
+      expect(s.guiaDidactica!.primerPaso.trim().length).toBeGreaterThan(20);
+    }
+  });
+
+  it('muestra «Antes de empezar» desplegado con 0 % de progreso, botón a fichas, modo guiado/examen y pista de fórmula', async () => {
+    vi.stubEnv('VITE_FEATURE_REVISION_ADMIN', 'true');
+    const user = userEvent.setup();
+    const onOpenTopic = vi.fn();
+    render(<SupuestosPracticos onNavigateHome={() => {}} onOpenTopic={onOpenTopic} />);
+
+    const s = SUPUESTOS.find((x) => x.id === 'supuesto-t9-hidrostatica-01')!;
+    const abrir = await screen.findByRole('button', { name: new RegExp(s.titulo) });
+    await waitFor(() => expect(abrir).toBeEnabled());
+    await user.click(abrir);
+
+    // Arranca en Modo guiado por tener 0 % de progreso y con «Antes de empezar» desplegado
+    const btnGuiado = screen.getByRole('button', { name: 'Modo guiado' });
+    const btnExamen = screen.getByRole('button', { name: 'Modo examen' });
+    expect(btnGuiado).toHaveAttribute('aria-pressed', 'true');
+    expect(btnExamen).toHaveAttribute('aria-pressed', 'false');
+
+    const antes = document.querySelector<HTMLElement>('#antes-de-empezar')!;
+    expect(antes).toHaveTextContent('Antes de empezar');
+    expect(antes).toHaveTextContent('0 % dominado');
+    expect(antes).toHaveTextContent('Aún no has repasado el Tema 9');
+    expect(antes).toHaveTextContent('Qué leer primero');
+    expect(antes).toHaveTextContent('Conceptos y fórmulas a memorizar');
+    expect(antes).toHaveTextContent('Primer paso para plantearlo');
+
+    // Botón directo a repasar las fichas del Tema 9
+    await user.click(within(antes).getByRole('button', { name: /Repasar fichas del Tema 9/ }));
+    expect(onOpenTopic).toHaveBeenCalledWith('tema9');
+
+    // Plegar y desplegar «Antes de empezar»
+    const toggleGuia = within(antes).getByRole('button', { name: /Antes de empezar/ });
+    expect(toggleGuia).toHaveAttribute('aria-expanded', 'true');
+    await user.click(toggleGuia);
+    expect(toggleGuia).toHaveAttribute('aria-expanded', 'false');
+    expect(antes).not.toHaveTextContent('Qué leer primero');
+    await user.click(toggleGuia);
+    expect(toggleGuia).toHaveAttribute('aria-expanded', 'true');
+
+    // En Modo guiado, una pregunta de cálculo ofrece «Ver pista / fórmula» antes de responder
+    const pCalc = s.preguntas.find((p) => p.tipo === 'calculo')!;
+    const liCalc = document.querySelector<HTMLElement>(`[data-pregunta-id="${pCalc.id}"]`)!;
+    const btnPista = within(liCalc).getByRole('button', { name: 'Ver pista / fórmula' });
+    await user.click(btnPista);
+    expect(liCalc).toHaveTextContent(pCalc.tipo === 'calculo' ? pCalc.formula : '');
+    expect(liCalc).toHaveTextContent('Planteamiento:');
+
+    // Al cambiar a Modo examen, se ocultan todas las pistas y fórmulas antes de corregir
+    await user.click(btnExamen);
+    expect(btnExamen).toHaveAttribute('aria-pressed', 'true');
+    expect(within(liCalc).queryByRole('button', { name: /pista/i })).toBeNull();
+    expect(liCalc).not.toHaveTextContent('Planteamiento:');
+
+    // Al corregir, aparece el puente al repaso espaciado en el resumen final
+    await user.click(screen.getByRole('button', { name: /Corregir/ }));
+    const resumen = document.querySelector<HTMLElement>('#supuesto-resultado')!;
+    const btnPuente = within(resumen).getByRole('button', { name: /Repasar fichas del Tema 9/ });
+    await user.click(btnPuente);
+    expect(onOpenTopic).toHaveBeenCalledTimes(2);
+    expect(onOpenTopic).toHaveBeenLastCalledWith('tema9');
   });
 });

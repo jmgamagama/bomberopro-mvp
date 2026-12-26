@@ -84,13 +84,13 @@ Problemas detectados: **0**.
 
 | Supuesto | Revisión | Temas | Preguntas | De cálculo | Problemas | Versión |
 |---|---|---|---:|---:|---:|---|
-| supuesto-t21-ve-01 | pendiente | T21 | 7 | 0 | 0 | `d6516d8552cfbf56` |
-| supuesto-t32-vivienda-01 | pendiente | T32, T13 | 9 | 0 | 0 | `d858068759739993` |
-| supuesto-t33-agua-01 | pendiente | T33 | 8 | 3 | 0 | `2000548d3cdf08ae` |
-| supuesto-t9-hidrostatica-01 | pendiente | T9 | 6 | 4 | 0 | `cf29689716aedba2` |
-| supuesto-t9-pascal-arquimedes-01 | pendiente | T9 | 6 | 4 | 0 | `e1700a96fc902da1` |
-| supuesto-t9-caudal-01 | pendiente | T9 | 5 | 3 | 0 | `0cf5fb6a1621d64e` |
-| supuesto-t9-bernoulli-perdidas-01 | pendiente | T9 | 7 | 4 | 0 | `10ba8497ef3a7f9d` |
-| supuesto-t9-descarga-chorro-01 | pendiente | T9 | 5 | 3 | 0 | `ca2589ef1cd6b264` |
-| supuesto-t9-bombeo-01 | pendiente | T9 | 6 | 3 | 0 | `7581b50bfa58e1f4` |
-| supuesto-t22-poleas-01 | pendiente | T22 | 6 | 3 | 0 | `c56a7365926a0214` |
+| supuesto-t21-ve-01 | revisado | T21 | 7 | 0 | 0 | `7936abe2d7bac538` |
+| supuesto-t32-vivienda-01 | revisado | T32, T13 | 9 | 0 | 0 | `db034717babf510a` |
+| supuesto-t33-agua-01 | revisado | T33 | 8 | 3 | 0 | `21fe4430b56ede37` |
+| supuesto-t9-hidrostatica-01 | revisado | T9 | 6 | 4 | 0 | `4783e0fc7ceaa2d2` |
+| supuesto-t9-pascal-arquimedes-01 | revisado | T9 | 6 | 4 | 0 | `68fb85cd5c4abe8a` |
+| supuesto-t9-caudal-01 | revisado | T9 | 5 | 3 | 0 | `aeb51a1733524a53` |
+| supuesto-t9-bernoulli-perdidas-01 | revisado | T9 | 7 | 4 | 0 | `7b1ca0ab4ab94f7f` |
+| supuesto-t9-descarga-chorro-01 | revisado | T9 | 5 | 3 | 0 | `605aed9e81d4884e` |
+| supuesto-t9-bombeo-01 | revisado | T9 | 6 | 3 | 0 | `ebe4078b8815e90d` |
+| supuesto-t22-poleas-01 | revisado | T22 | 6 | 3 | 0 | `d992b94ea31da477` |

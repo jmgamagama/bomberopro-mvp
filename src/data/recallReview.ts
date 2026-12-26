@@ -78,6 +78,17 @@ export const MAZOS_REVISADOS: ReadonlySet<string> = new Set([
   'tema38',
   'tema39',
   'tema40',
+  // Supuestos prácticos validados por José Manuel el 23/12/2026 («Validado!»); publicación aprobada el 25/12/2026.
+  'supuesto-t21-ve-01',
+  'supuesto-t32-vivienda-01',
+  'supuesto-t33-agua-01',
+  'supuesto-t9-hidrostatica-01',
+  'supuesto-t9-pascal-arquimedes-01',
+  'supuesto-t9-caudal-01',
+  'supuesto-t9-bernoulli-perdidas-01',
+  'supuesto-t9-descarga-chorro-01',
+  'supuesto-t9-bombeo-01',
+  'supuesto-t22-poleas-01',
 ]);
 
 /** Estado de revisión de un mazo (`pendiente` si no consta revisión completa). */

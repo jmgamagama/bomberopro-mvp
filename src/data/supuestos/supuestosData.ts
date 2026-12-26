@@ -73,6 +73,16 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
       'El coche no hace ningún ruido, pero el cuadro sigue encendido; la llave de proximidad está en un bolso ' +
       'sobre el asiento del acompañante. No hay humo ni llamas. Bajo el umbral de la puerta del conductor ' +
       'asoma un cable de color naranja con el recubrimiento rozado.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 21 (rescate en accidentes de tráfico): apartado de vehículos eléctricos e híbridos, protocolo IRPIA y medidas de seguridad con alto voltaje (Manual DGT-APRAT, Anexo I).",
+      conceptosClave: [
+        "Secuencia IRPIA: Identificación, Reconocimiento, Protección, Inmovilización y Aislamiento (en ese orden).",
+        "Un vehículo eléctrico o híbrido puede estar encendido aunque no se oiga el motor.",
+        "Color normalizado del cableado de alto voltaje (AV) frente al circuito auxiliar de 12/24 V.",
+        "Diferencia entre fase rápida y fase completa de aislamiento eléctrico, y distancia de seguridad ante un incendio de batería.",
+      ],
+      primerPaso: "Empieza situando el orden del protocolo IRPIA antes de tocar el vehículo: identifica la propulsión, protege y estabiliza, y solo después decide qué fase de aislamiento aplicar según la urgencia.",
+    },
     preguntas: [
       {
         id: 't21-ve-01-p1',
@@ -195,6 +205,16 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
       'Un vecino que ha bajado a la calle dice que la escalera está llena de humo y que en la cuarta planta ' +
       'queda una persona mayor. El jefe de dotación ordena que un binomio suba por la escalera con protección ' +
       'respiratoria mientras se valora el emplazamiento de la autoescala frente a la fachada.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 32 (táctica en incendios de viviendas) y Tema 13 (protección respiratoria): CTE DB SI 5 (intervención de los bomberos), Guía técnica de EPI del INSST y NTP 787.",
+      conceptosClave: [
+        "Condiciones de aproximación y entorno del CTE DB SI 5: anchura libre, altura libre y separación máxima a la fachada accesible.",
+        "Clasificación de los equipos de protección respiratoria (dependientes frente a independientes del medio ambiente) y cuándo es obligatorio el ERA.",
+        "Factores de riesgo en escaleras inundadas de humo: visibilidad, temperatura, toxicidad y control de ventilación.",
+        "Criterios de rescate y confinamiento seguro cuando la caja de escalera está afectada por humo.",
+      ],
+      primerPaso: "Divide el caso en dos bloques: primero comprueba si el acceso de vehículos y fachada cumple el CTE DB SI 5, y después decide la protección respiratoria y la táctica interior según el humo en la escalera.",
+    },
     preguntas: [
       {
         id: 't32-viv-01-p1',
@@ -326,6 +346,16 @@ export const SUPUESTOS_LOTE1: readonly Supuesto[] = [
       'sus medios de protección. La nave tiene una red de BIE con manguera plana de 45 mm y 20 m de longitud. ' +
       'Junto a la entrada hay un hidrante de columna cuyo único uso previsto es el llenado de camiones; se ' +
       'alimenta de un depósito propio. Trabajad con los valores mínimos del reglamento.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 33 (instalaciones de protección contra incendios): RD 513/2017 (RIPCI), anexo I, sección 1.ª, apartados 2 (abastecimiento), 3 (hidrantes) y 5 (BIE).",
+      conceptosClave: [
+        "Radio de acción de una BIE: longitud de la manguera más 5 m de chorro.",
+        "Presión dinámica mínima en punta de lanza y caudal mínimo de una BIE de 25 mm frente a una de 45 mm.",
+        "Cálculo de reserva de agua para BIE: n.º de BIE simultáneas (las 2 hidráulicamente más desfavorables) × caudal mínimo × autonomía mínima.",
+        "Caudal mínimo por boca y autonomía mínima de los hidrantes exteriores según el RIPCI.",
+      ],
+      primerPaso: "Separa las preguntas de BIE de las de hidrante: anota el diámetro de la BIE del enunciado (25 o 45 mm), recuerda la simultaneidad de las 2 más desfavorables y pasa la autonomía a minutos para calcular litros.",
+    },
     preguntas: [
       {
         id: 't33-agua-01-p1',

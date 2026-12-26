@@ -101,6 +101,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       'la finca hay una boca de riego con manómetro. De vuelta en el parque, la sesión de formación repasa ' +
       'presiones con un tubo en U transparente abierto por los dos extremos. Toma g = 9,81 m/s² y 1000 kg/m³ ' +
       'como densidad del agua; las presiones son manométricas (sobre la atmosférica).',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 9 (hidráulica básica): presión hidrostática en líquidos en reposo, manómetros de tubo en U y equivalencias de unidades de presión (RD 2032/2009).",
+      conceptosClave: [
+        "Presión manométrica en un fluido en reposo: p = ρ · g · h (solo depende de densidad, gravedad y profundidad).",
+        "Equivalencias de presión: 1 bar = 100 000 Pa = 100 kPa; densidad del agua ρ = 1 000 kg/m³ y g = 9,81 m/s².",
+        "Equilibrio en tubo en U con dos líquidos inmiscibles: ρ₁ · h₁ = ρ₂ · h₂.",
+        "Variación de presión por desnivel en reposo: p_lanza = p_bomba − ρ · g · Δh.",
+      ],
+      primerPaso: "Pasa todas las presiones a pascales (Pa) y las alturas a metros (m) antes de operar; en el tubo en U iguala las presiones al mismo nivel horizontal en la interfaz entre ambos líquidos.",
+    },
     preguntas: [
       {
         id: 't9-hidrostatica-01-p1',
@@ -235,6 +245,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       'de agua dulce, hay que recuperar un bidón metálico cerrado de 0,22 m³ y un lastre macizo de hierro de 0,035 m³ ' +
       'y 270 kg. Considera el gato ideal (sin rozamientos y con los dos pistones a la misma altura), g = 9,81 m/s² y ' +
       '1000 kg/m³ como densidad del agua.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 9 (hidráulica básica): principio de Pascal en prensas y gatos hidráulicos, principio de Arquímedes y peso aparente de cuerpos sumergidos.",
+      conceptosClave: [
+        "Principio de Pascal: la presión se transmite íntegra por el fluido, luego F₁ / A₁ = F₂ / A₂.",
+        "Multiplicación de fuerza y conservación del trabajo: si multiplicas fuerza, el émbolo menor recorre proporcionalmente más distancia.",
+        "Empuje de Arquímedes: F_E = ρ_fluido · V_sumergido · g (peso del volumen de fluido desalojado).",
+        "Peso aparente sumergido: P_aparente = m · g − F_E.",
+      ],
+      primerPaso: "En la prensa hidráulica comprueba que ambas secciones A₁ y A₂ estén en la misma unidad (cm² o m²); en el bidón sumergido calcula primero el empuje con el volumen sumergido y réstalo al peso real.",
+    },
     preguntas: [
       {
         id: 't9-pascal-arquimedes-01-p1',
@@ -346,6 +366,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       'En un incendio de pastos, una cisterna nodriza de 7560 litros abastece una línea de ataque. En un tramo de la ' +
       'línea, la sección interior es de 0,0012 m² y el agua circula a una velocidad media de 3,5 m/s. La boquilla de ' +
       'la lanza tiene una sección de salida de 0,0003 m². Supón el caudal constante y el agua incompresible.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 9 (hidráulica básica): concepto de caudal volumétrico, tiempo de vaciado o llenado y ecuación de continuidad en conducciones a presión.",
+      conceptosClave: [
+        "Caudal volumétrico: Q = A · v (en m³/s si A está en m² y v en m/s; recuerda que 1 m³ = 1 000 litros).",
+        "Tiempo de vaciado o llenado a caudal constante: t = V / Q.",
+        "Ecuación de continuidad para fluido incompresible: A₁ · v₁ = A₂ · v₂.",
+        "Al reducirse la sección de la manguera o boquilla, la velocidad aumenta en proporción inversa al área.",
+      ],
+      primerPaso: "Unifica unidades desde el principio (pasa cm² a m² o m³ a litros según lo que pida cada apartado) y usa Q = A · v como puente entre volumen, tiempo y velocidad.",
+    },
     preguntas: [
       {
         id: 't9-caudal-01-p1',
@@ -428,6 +458,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       'con un estrechamiento, una montante de sección constante que sube a una planta superior y un tramo recto ' +
       'con dos tubos piezométricos instalados. Toma 1000 kg/m³ como densidad del agua. Expresa las energías en ' +
       'metros de columna de agua (mca) cuando se indique.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 9 (hidráulica básica): ecuación de Bernoulli en flujo a presión, altura piezométrica y pérdidas de carga continuas en tuberías (Darcy-Weisbach).",
+      conceptosClave: [
+        "Bernoulli sin pérdidas (tubería horizontal): p₁ + ½ · ρ · v₁² = p₂ + ½ · ρ · v₂².",
+        "Balance de alturas con pérdidas: P₁/γ + z₁ + v₁²/(2g) = P₂/γ + z₂ + v₂²/(2g) + Σh (con γ = ρ · g).",
+        "Si la sección es constante (v₁ = v₂), los términos cinéticos se cancelan y la pérdida se ve directamente en presión y cota.",
+        "En Darcy-Weisbach (h_f = 8 · f · L · Q² / (π² · g · D⁵)), la pérdida es proporcional a L y a Q², e inversamente proporcional a D⁵.",
+      ],
+      primerPaso: "Identifica en cada apartado qué magnitudes cambian (velocidad, altura z o pérdidas Σh) y tacha los términos iguales a ambos lados de Bernoulli antes de despejar.",
+    },
     preguntas: [
       {
         id: 't9-bernoulli-perdidas-01-p1',
@@ -554,6 +594,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       'apuntada en vertical hacia arriba con el agua saliendo a 17 m/s. Toma g = 9,81 m/s² y 1000 kg/m³ como densidad ' +
       'del agua; desprecia el rozamiento del aire y las pérdidas en el agujero, y supón que el agua de la cuba está ' +
       'prácticamente en reposo.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 9 (hidráulica básica): teorema de Torricelli para descarga por orificios, fuerza de reacción de un chorro y tiro vertical sin rozamiento.",
+      conceptosClave: [
+        "Velocidad de salida por un orificio (Torricelli): v = √(2 · g · h), despejada de ρ · g · h = ½ · ρ · v².",
+        "Fuerza de reacción del chorro: F = (ρ · Q) · v = ρ · A · v² (caudal másico por velocidad de salida).",
+        "Altura máxima ideal de un chorro vertical (v = 0 en la cima): h = v₀² / (2 · g).",
+        "El alcance real en intervención es menor que el teórico por rozamiento con el aire y disgregación del chorro.",
+      ],
+      primerPaso: "Localiza si la pregunta trata de velocidad de salida (Torricelli), reacción en lanza (cantidad de movimiento) o altura máxima (cinemática vertical), y trabaja siempre en m/s, m² y kg/m³ para obtener newtons o metros.",
+    },
     preguntas: [
       {
         id: 't9-descarga-chorro-01-p1',
@@ -651,6 +701,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       'Para el llenado se usa una bomba que comunica al agua una potencia útil de 2,5 kW. Aparte, el grupo de presión ' +
       'del edificio impulsa 18 l/s con una altura manométrica de 32 m c.a. y un rendimiento total del 64 %. Toma ' +
       'g = 9,81 m/s² y 1000 kg/m³ como densidad del agua.',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 9 (hidráulica básica): trabajo de elevación de agua, potencia hidráulica, potencia al eje y rendimiento de grupos de bombeo (Guía técnica IDAE/RITE).",
+      conceptosClave: [
+        "Energía potencial para elevar una masa de agua: ΔU = m · g · Δy (1 litro de agua equivale a 1 kg).",
+        "Potencia media y tiempo de llenado: P = ΔW / Δt → Δt = ΔW / P.",
+        "Potencia hidráulica útil cedida al fluido: P_f = ρ · g · Q · H_m (con Q en m³/s y H_m en m.c.a.).",
+        "Rendimiento total del grupo: η_t = P_f / P_eje → P_eje = P_f / η_t (la potencia al eje siempre es mayor que la útil).",
+      ],
+      primerPaso: "Convierte el caudal a m³/s y las potencias a vatios (1 kW = 1 000 W) antes de sustituir; comprueba siempre al final que la potencia absorbida en el eje sea mayor que la potencia hidráulica útil.",
+    },
     preguntas: [
       {
         id: 't9-bombeo-01-p1',
@@ -760,6 +820,16 @@ export const SUPUESTOS_LOTE2: readonly Supuesto[] = [
       'Para subir material de excarcelación a la terraza de un bloque de viviendas, el equipo monta un sistema de izado. ' +
       'La carga, con su bolsa, tiene una masa de 64 kg y debe subir 8,5 m. Considera poleas y cuerdas ideales (sin ' +
       'rozamiento y de masa despreciable), la subida a velocidad constante y g = 9,81 m/s².',
+    guiaDidactica: {
+      queLeerPrimero: "Tema 22 (rescate en altura y sistemas de tracción): ventaja mecánica de poleas fijas y móviles, trabajo mecánico y potencia de izado.",
+      conceptosClave: [
+        "Peso de la carga: P = m · g (con g = 9,81 m/s²).",
+        "Polea fija: solo cambia la dirección de la fuerza (ventaja mecánica 1:1); polea móvil simple: divide la fuerza a la mitad (F = P / 2) duplicando la cuerda a recoger.",
+        "Trabajo útil de elevación a velocidad constante y sin rozamiento: W = m · g · Δy (independiente de la polea).",
+        "Potencia mecánica: P = ΔW / Δt (en vatios si W está en julios y Δt en segundos).",
+      ],
+      primerPaso: "Calcula primero el peso de la carga en newtons (m · g), identifica si la polea es fija o móvil para hallar la fuerza y la longitud de cuerda, y recuerda que las poleas reducen fuerza pero no el trabajo total.",
+    },
     preguntas: [
       {
         id: 't22-poleas-01-p1',
