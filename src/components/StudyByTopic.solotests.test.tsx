@@ -64,4 +64,16 @@ describe('StudyByTopic · Solo tests', () => {
     expect(await screen.findByText('183 conceptos')).toBeInTheDocument();
     expect(await screen.findByText('Solo tests')).toBeInTheDocument();
   });
+
+  it('con esquema publicado ofrece «Esquema» en lugar de «Ver conceptos», solo en ese tema', async () => {
+    rpc.mockImplementation((nombre: string) => Promise.resolve({
+      data: nombre === 'get_temas_con_esquema' ? [6] : nombre === 'get_topic_question_counts' ? {} :
+        [{ tema: 6, nombre: 'A', total: 3, dominados: 0, preguntas: 9 }, { tema: 7, nombre: 'B', total: 2, dominados: 0, preguntas: 4 }],
+      error: null,
+    }));
+    render(<StudyByTopic session={{ user: { id: 'user-1' } }} onNavigateHome={() => {}} />);
+    expect(await screen.findByRole('button', { name: 'Esquema del tema 6' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Esquema del tema 7' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Ver conceptos' })).toHaveLength(1);
+  });
 });

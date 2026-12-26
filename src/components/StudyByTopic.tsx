@@ -289,7 +289,8 @@ if (!started) {
                          'aria-label': 'Material del tema ' + t.numero,
                          className: 'shrink-0 min-h-11 rounded-lg border border-orange-300 px-3 text-xs font-semibold text-orange-700 hover:bg-orange-50'
                        }, 'Material') : null,
-                       conceptSummary[t.numero] ? h('button', {
+                       // El esquema ya incluye todos los conceptos: no se ofrecen dos listas de lo mismo.
+                       conceptSummary[t.numero] && !conEsquema.includes(t.numero) ? h('button', {
                          type: 'button',
                          'aria-expanded': outlineTema === t.numero,
                          onClick: () => setOutlineTema(outlineTema === t.numero ? null : t.numero),
@@ -297,7 +298,7 @@ if (!started) {
                        }, outlineTema === t.numero ? 'Ocultar' : 'Ver conceptos') : null
                      ) : null
                    ),
-                   outlineTema === t.numero ? h(ConceptOutline, { tema: t.numero }) : null
+                   outlineTema === t.numero && !conEsquema.includes(t.numero) ? h(ConceptOutline, { tema: t.numero }) : null
                  ))
                  ),
              h('fieldset', { className: 'mb-4' },
