@@ -3,7 +3,7 @@
 import '../test/setup';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { INITIAL_MICROCONCEPTS, INITIAL_QUESTIONS } from '../data/initialData';
+import { INITIAL_MICROCONCEPTS, PREGUNTAS_MUESTRA_SIMULACRO as INITIAL_QUESTIONS } from '../data/initialData';
 import MockExam from './MockExam';
 
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: vi.fn().mockResolvedValue({ data: null, error: null }) } }));

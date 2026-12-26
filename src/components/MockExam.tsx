@@ -7,7 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { conceptTopicLabel } from '../utils/conceptLabels';
 import { HelpCircle, Clock, CheckCircle2, XCircle, AlertTriangle, Play, RotateCcw, ArrowLeft, ArrowRight, Brain, Sparkles, Award } from 'lucide-react';
 import { Question, ConfidenceLevel, Microconcept } from '../types';
-import { INITIAL_QUESTIONS } from '../data/initialData';
+import { PREGUNTAS_MUESTRA_SIMULACRO } from '../data/initialData';
 import { supabase } from '../lib/supabase';
 import { formatDecimal, formatPoints } from '../utils/formatNumber';
 import { EXAM_CORRECT_POINTS, EXAM_INCORRECT_POINTS, examScoreBreakdown, isExamPassed, scoreOutOfTen, type ExamScoreBreakdown } from '../utils/examScoring';
@@ -270,9 +270,9 @@ export default function MockExam({
       
       // Fallback a las iniciales si falla o no hay datos suficientes
       if (!selected || selected.length === 0) {
-        // Sin cuenta: TODAS las preguntas públicas locales (hoy 15; el banco real de 55 requiere cuenta).
-        console.warn(`Usando el banco público local (${INITIAL_QUESTIONS.length} preguntas)`);
-        selected = [...INITIAL_QUESTIONS].sort(() => 0.5 - Math.random());
+        // Sin cuenta: la muestra pública (25 en el build público; el banco real de 55 requiere cuenta).
+        console.warn(`Usando la muestra pública local (${PREGUNTAS_MUESTRA_SIMULACRO.length} preguntas)`);
+        selected = [...PREGUNTAS_MUESTRA_SIMULACRO].sort(() => 0.5 - Math.random());
         esMuestra = true;
         setSampleMode(true);
         setBlueprintWarning(null);
@@ -611,8 +611,8 @@ export default function MockExam({
                 </>
               ) : (
                 <>
-                <li>Sin cuenta es un <strong>simulacro de muestra</strong> con las <strong>{INITIAL_QUESTIONS.length} preguntas públicas</strong> que hay hoy: todavía no sigue el reparto oficial (55 preguntas, 30 % de los temas 35-40).</li>
-                <li>Tiempo: <strong>{Math.round(examDurationSeconds(INITIAL_QUESTIONS.length, true) / 60)} minutos</strong>, el mismo ritmo que el examen real (60 minutos para 55 preguntas).</li>
+                <li>Sin cuenta es un <strong>simulacro de muestra de {PREGUNTAS_MUESTRA_SIMULACRO.length} preguntas</strong> con el reparto de las bases (30 % de los temas 35-40). El completo de 55 preguntas se hace con cuenta.</li>
+                <li>Tiempo: <strong>{Math.round(examDurationSeconds(PREGUNTAS_MUESTRA_SIMULACRO.length, true) / 60)} minutos</strong>, el mismo ritmo que el examen real (60 minutos para 55 preguntas).</li>
                 </>
               )}
               <li>Preguntas en orden aleatorio, como en el examen.</li>
@@ -652,7 +652,7 @@ export default function MockExam({
         <p role="note" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {useServerQuestions
             ? `Simulacro de muestra con las ${questions.length} preguntas públicas: no se pudo cargar el banco completo.`
-            : `Simulacro de muestra con las ${questions.length} preguntas públicas disponibles; todavía no es el simulacro oficial de 55 preguntas.`}
+            : `Simulacro de muestra: ${questions.length} preguntas con el reparto de las bases. El completo de 55 preguntas se hace con cuenta.`}
         </p>
       )}
       {examStarted && !examFinished && blueprintWarning && (

@@ -5,7 +5,7 @@
 import '../test/setup';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { INITIAL_MICROCONCEPTS, INITIAL_QUESTIONS } from '../data/initialData';
+import { INITIAL_MICROCONCEPTS, PREGUNTAS_MUESTRA_SIMULACRO as INITIAL_QUESTIONS } from '../data/initialData';
 import MockExam from './MockExam';
 import { loadPrioridad } from '../utils/planDiario';
 

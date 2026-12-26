@@ -4,7 +4,7 @@ import '../test/setup';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { INITIAL_MICROCONCEPTS, INITIAL_QUESTIONS } from '../data/initialData';
+import { INITIAL_MICROCONCEPTS, INITIAL_QUESTIONS, PREGUNTAS_MUESTRA_SIMULACRO } from '../data/initialData';
 import MockExam from './MockExam';
 import { supabase } from '../lib/supabase';
 
@@ -324,7 +324,7 @@ describe('MockExam', () => {
     (supabase.rpc as any).mockClear();
     render(<MockExam microconcepts={INITIAL_MICROCONCEPTS} onFinishExam={vi.fn()} onNavigateHome={vi.fn()} />);
     await user.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
-    expect(await screen.findByText(new RegExp(`pregunta 1 de ${INITIAL_QUESTIONS.length}`, "i"))).toBeInTheDocument();
+    expect(await screen.findByText(new RegExp(`pregunta 1 de ${PREGUNTAS_MUESTRA_SIMULACRO.length}`, "i"))).toBeInTheDocument();
     // Solo la medición anónima del embudo (migración 37); nunca el banco real.
     expect((supabase.rpc as any).mock.calls.every((c: unknown[]) => c[0] === 'log_funnel_event')).toBe(true);
     expect(screen.getByRole('note').textContent).toMatch(/muestra/i);
@@ -336,7 +336,7 @@ describe('MockExam', () => {
     (supabase.rpc as any).mockResolvedValue({ data: null, error: { code: '42501', message: 'permission denied' } });
     render(<MockExam microconcepts={INITIAL_MICROCONCEPTS} onFinishExam={vi.fn()} onNavigateHome={vi.fn()} useServerQuestions />);
     await user.click(screen.getByRole('button', { name: /comenzar simulacro/i }));
-    expect(await screen.findByText(new RegExp(`pregunta 1 de ${INITIAL_QUESTIONS.length}`, "i"))).toBeInTheDocument();
+    expect(await screen.findByText(new RegExp(`pregunta 1 de ${PREGUNTAS_MUESTRA_SIMULACRO.length}`, "i"))).toBeInTheDocument();
     expect(screen.getByRole('note').textContent).toMatch(/muestra/i);
   });
 });
