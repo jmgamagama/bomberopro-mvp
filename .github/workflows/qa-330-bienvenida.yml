@@ -1,0 +1,61 @@
+name: Ensayo de bienvenida sobre main fijado
+on:
+  push:
+    branches: [codex/qa-330-1c2ae32]
+permissions:
+  contents: read
+jobs:
+  bienvenida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:9
+      VITE_SUPABASE_ANON_KEY: e2e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c2ae32716fa0972cc7bf233d51e4e9e871f58be
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3559a7cfcfa096caa8a7362ba1fd23272f7264d8
+          path: candidato
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Combinación temporal sin modificar referencias
+        run: |
+          git rev-parse HEAD
+          git -C candidato rev-parse HEAD
+          for f in docs/qa/catalogo-publicado/catalogo-publicado-resumen.md docs/qa/catalogo-publicado/check.mjs e2e/cifras-portada-360.cjs src/components/Onboarding.invitado.test.tsx src/components/Onboarding.tsx src/lib/publishedConceptSummary.ts; do
+            mkdir -p "$(dirname "$f")"
+            cp "candidato/$f" "$f"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          f = Path('src/App.revision.test.tsx')
+          s = f.read_text()
+          old, = [l for l in s.splitlines() if 'Todos los temas' in l]
+          new, = [l for l in (Path('candidato')/f).read_text().splitlines() if 'Todos los temas' in l]
+          assert '3460 fichas' in old and 'toBeInTheDocument' in new
+          f.write_text(s.replace(old, new))
+          f = Path('e2e/cifras-portada-360.cjs')
+          s = f.read_text()
+          assert s.count("if (mode === 'denied')") == 1
+          s = s.replace("if (mode === 'denied')", "if (mode === 'anon401') return route.fulfill({ status: 401, json: { code: '42501', message: 'denegado' } });\n      if (mode === 'denied')")
+          f.write_text(s.replace("'guest-published', 'denied'", "'guest-published', 'anon401', 'denied'"))
+          PY
+          mv candidato "$RUNNER_TEMP/pr330"
+          git diff -- src/App.revision.test.tsx
+      - run: npm ci --no-audit --no-fund
+      - run: npm test -- Onboarding.invitado App.revision App.onboarding
+      - run: npm run build
+      - name: Acceso y denegación
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          npm run preview -- --host 127.0.0.1 --port 4324 --strictPort &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4324/ >/dev/null
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node e2e/cifras-portada-360.cjs | tee "$RUNNER_TEMP/resultado"
+          test "$(grep -c '"mode":"anon401","result":"PASS"' "$RUNNER_TEMP/resultado")" = 2
