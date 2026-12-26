@@ -22,8 +22,9 @@ afterEach(() => {
 describe('RecallStats · aprendizaje', () => {
   it('muestra estados y recuerdo diferido de los mazos visibles', () => {
     recordRecallGrade('tema40', 'x-no-existe', GRADE_GOOD, new Date(2026, 9, 1, 12));
-    recordRecallGrade('tema40', 'x-no-existe', GRADE_GOOD, new Date(2026, 9, 3, 12));
-    render(<RecallStats onBack={vi.fn()} date={new Date(2026, 9, 3, 12)} />);
+    // Primera «La sabía» → en 3 días (26/12/2026): el segundo recuerdo espaciado llega el día 4.
+    recordRecallGrade('tema40', 'x-no-existe', GRADE_GOOD, new Date(2026, 9, 4, 12));
+    render(<RecallStats onBack={vi.fn()} date={new Date(2026, 9, 4, 12)} />);
     expect(screen.getByRole('heading', { name: 'Cómo lo recuerdas con el tiempo' })).toBeInTheDocument();
     expect(document.querySelector('[data-estado="CONSOLIDADO"]')).toHaveTextContent('Consolidadas 1');
     expect(document.querySelector('[data-estado="NO_EVALUADO"]')).toHaveTextContent('Sin empezar 3459');

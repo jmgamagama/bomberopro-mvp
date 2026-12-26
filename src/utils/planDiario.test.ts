@@ -73,8 +73,8 @@ describe('prioridad de mañana', () => {
     expect(loadPrioridad()).toEqual({});
   });
 
-  it('el algoritmo sigue igual (scheduleReview)', () => {
-    expect(scheduleReview(undefined, 2, today).due).toBe(today + 1);
+  it('el algoritmo sigue igual (scheduleReview): ficha nueva «La sabía» → en 3 días (26/12/2026)', () => {
+    expect(scheduleReview(undefined, 2, today).due).toBe(today + 3);
   });
 });
 

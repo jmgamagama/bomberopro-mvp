@@ -44,14 +44,14 @@ describe('autoevaluación y repaso espaciado', () => {
     expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual([
       'No la sabía · próximo repaso:mañana',
       'Dudosa · próximo repaso:mañana',
-      'La sabía · próximo repaso:mañana',
+      'La sabía · próximo repaso:en 3 días',
     ]);
     await user.click(within(group).getByRole('button', { name: /^La sabía/ }));
     expect(screen.getByText(/Recuerdo · 2 \/ 30/)).toBeInTheDocument();
     const store = loadSrs();
     const saved = Object.values(store).flatMap((cards) => Object.values(cards));
     expect(saved).toHaveLength(1);
-    expect(saved[0]).toMatchObject({ interval: 1, reps: 1, correct: 1, lastGrade: 2 });
+    expect(saved[0]).toMatchObject({ interval: 3, reps: 1, correct: 1, lastGrade: 2 });
   });
 
   it('Recuerdo: autoevaluar una ficha la guarda, avanza y muestra su próximo repaso', async () => {
