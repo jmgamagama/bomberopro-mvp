@@ -79,9 +79,18 @@ jobs:
               const cdp=await ctx.newCDPSession(p);
               await cdp.send('Network.enable');
               await cdp.send('Network.overrideNetworkState',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+              const offline=async()=>{
+                await cdp.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0,connectionType:'none'});
+                await cdp.send('Network.overrideNetworkState',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0,connectionType:'none'});
+                log('Estado de red '+await p.evaluate(()=>navigator.onLine)+' sonda '+await probe());
+              };
+              await offline();
               const reload = async () => {
                 const r=await p.reload({waitUntil:'domcontentloaded'});
                 assert.ok(r.ok() && r.fromServiceWorker());
+                log('Tras recarga, estado de red '+await p.evaluate(()=>navigator.onLine)+' sonda '+await probe());
+                assert.equal(await probe(),false);
+                await offline();
                 await p.waitForFunction(()=>navigator.onLine===false);
                 assert.equal(await p.evaluate(()=>navigator.onLine),false);
                 assert.equal(await probe(),false);
