@@ -14,11 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1c2ae32716fa0972cc7bf233d51e4e9e871f58be
+          ref: cc5f81a6803d2c1be6fd673bfddb4206af336a8f
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 3559a7cfcfa096caa8a7362ba1fd23272f7264d8
+          ref: 72f4e047e9fadd7f80f0cb4ccc1443899f2f65c4
           path: candidato
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -47,12 +47,8 @@ jobs:
           new, = [l for l in (Path('candidato')/f).read_text().splitlines() if 'Todos los temas' in l]
           assert '3460 fichas' in old and 'toBeInTheDocument' in new
           f.write_text(s.replace(old, new))
-          f = Path('e2e/cifras-portada-360.cjs')
-          s = f.read_text()
-          assert s.count("if (mode === 'denied')") == 1
-          s = s.replace("if (mode === 'denied')", "if (mode === 'anon401') return route.fulfill({ status: 401, json: { code: '42501', message: 'denegado' } });\n      if (mode === 'denied')")
-          f.write_text(s.replace("'guest-published', 'denied'", "'guest-published', 'anon401', 'denied'"))
           PY
+          cmp candidato/e2e/cifras-portada-360.cjs e2e/cifras-portada-360.cjs
           mv candidato "$RUNNER_TEMP/pr330"
           git diff -- src/App.revision.test.tsx
       - name: Candidato paralelo
