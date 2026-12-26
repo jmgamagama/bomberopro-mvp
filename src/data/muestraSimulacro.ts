@@ -15,9 +15,9 @@ export const MUESTRA_SIMULACRO_MICROCONCEPTS: Microconcept[] = [
   {
     id: "MUESTRA-15551",
     topic_id: 'T2',
-    article: "Estatuto de Autonomía de Extremadura, art. 4.2 (BOE-A-2011-1638, texto consolidado)",
+    article: "Estatuto de Autonomía de Extremadura, art. 4.2 (BOE-A-2011-1638, texto consolidado, act. 21/10/2026)",
     text: "¿Cuál de estas afirmaciones sobre el escudo y el himno es correcta según el art. 4.2 EAEXT? Se regulan por ley de la Asamblea aprobada por dos tercios de los diputados.",
-    explanation: "Pregunta publicada y revisada del tema 2. Fuente: Estatuto de Autonomía de Extremadura, art. 4.2 (BOE-A-2011-1638, texto consolidado).",
+    explanation: "Pregunta publicada y revisada del tema 2. Fuente: Estatuto de Autonomía de Extremadura, art. 4.2 (BOE-A-2011-1638, texto consolidado, act. 21/10/2026).",
     difficulty: 'media',
     confusion_risk: 'medio',
     type: 'dato literal'
@@ -25,9 +25,9 @@ export const MUESTRA_SIMULACRO_MICROCONCEPTS: Microconcept[] = [
   {
     id: "MUESTRA-15127",
     topic_id: 'T3',
-    article: "Ley 7/1985, Reguladora de las Bases del Régimen Local, art. 33.2 (BOE-A-1985-5392, texto consolidado)",
+    article: "Ley 7/1985, Reguladora de las Bases del Régimen Local, art. 33.2 (BOE-A-1985-5392, texto consolidado, act. 05/10/2026)",
     text: "¿Cuál de estas atribuciones corresponde en todo caso al Pleno según el art. 33.2 LBRL? La organización de la Diputación y la aprobación de sus ordenanzas.",
-    explanation: "Pregunta publicada y revisada del tema 3. Fuente: Ley 7/1985, Reguladora de las Bases del Régimen Local, art. 33.2 (BOE-A-1985-5392, texto consolidado).",
+    explanation: "Pregunta publicada y revisada del tema 3. Fuente: Ley 7/1985, Reguladora de las Bases del Régimen Local, art. 33.2 (BOE-A-1985-5392, texto consolidado, act. 05/10/2026).",
     difficulty: 'media',
     confusion_risk: 'medio',
     type: 'dato literal'
@@ -35,9 +35,9 @@ export const MUESTRA_SIMULACRO_MICROCONCEPTS: Microconcept[] = [
   {
     id: "MUESTRA-14521",
     topic_id: 'T6',
-    article: "Ley 31/1995 de Prevención de Riesgos Laborales, art. 29.1 (BOE-A-1995-24292, texto consolidado)",
+    article: "Ley 31/1995 de Prevención de Riesgos Laborales, art. 29.1 (BOE-A-1995-24292, texto consolidado, act. 23/10/2026)",
     text: "Según el art. 29.1 de la Ley 31/1995, el trabajador vela por la seguridad de los demás a causa de: Sus actos y omisiones en el trabajo.",
-    explanation: "Pregunta publicada y revisada del tema 6. Fuente: Ley 31/1995 de Prevención de Riesgos Laborales, art. 29.1 (BOE-A-1995-24292, texto consolidado).",
+    explanation: "Pregunta publicada y revisada del tema 6. Fuente: Ley 31/1995 de Prevención de Riesgos Laborales, art. 29.1 (BOE-A-1995-24292, texto consolidado, act. 23/10/2026).",
     difficulty: 'media',
     confusion_risk: 'medio',
     type: 'dato literal'
@@ -45,9 +45,9 @@ export const MUESTRA_SIMULACRO_MICROCONCEPTS: Microconcept[] = [
   {
     id: "MUESTRA-15280",
     topic_id: 'T7',
-    article: "Ley 8/2011 de Igualdad y contra la Violencia de Género en Extremadura, art. 83.5 (BOE-A-2011-6651, texto consolidado)",
+    article: "Ley 8/2011 de Igualdad y contra la Violencia de Género en Extremadura, art. 83.5 (BOE-A-2011-6651, texto consolidado, act. 19/12/2025)",
     text: "Según el art. 83.5 de la Ley 8/2011, ¿para qué se limita el cómputo a los ingresos personales de la mujer solicitante? Para determinar los requisitos de necesidad económica",
-    explanation: "Pregunta publicada y revisada del tema 7. Fuente: Ley 8/2011 de Igualdad y contra la Violencia de Género en Extremadura, art. 83.5 (BOE-A-2011-6651, texto consolidado).",
+    explanation: "Pregunta publicada y revisada del tema 7. Fuente: Ley 8/2011 de Igualdad y contra la Violencia de Género en Extremadura, art. 83.5 (BOE-A-2011-6651, texto consolidado, act. 19/12/2025).",
     difficulty: 'media',
     confusion_risk: 'medio',
     type: 'dato literal'
@@ -105,9 +105,9 @@ export const MUESTRA_SIMULACRO_MICROCONCEPTS: Microconcept[] = [
   {
     id: "MUESTRA-14899",
     topic_id: 'T31',
-    article: "Real Decreto 1215/1997 sobre equipos de trabajo, art. 4.4 (BOE-A-1997-17824, texto consolidado)",
+    article: "Real Decreto 1215/1997 sobre equipos de trabajo, art. 4.4 (BOE-A-1997-17824, texto consolidado, act. 18/12/2025)",
     text: "¿Qué debe acompañar a un equipo de trabajo que se emplea fuera de la empresa según el art. 4.4? Una prueba material de que se realizó la última comprobación.",
-    explanation: "Pregunta publicada y revisada del tema 31. Fuente: Real Decreto 1215/1997 sobre equipos de trabajo, art. 4.4 (BOE-A-1997-17824, texto consolidado).",
+    explanation: "Pregunta publicada y revisada del tema 31. Fuente: Real Decreto 1215/1997 sobre equipos de trabajo, art. 4.4 (BOE-A-1997-17824, texto consolidado, act. 18/12/2025).",
     difficulty: 'media',
     confusion_risk: 'medio',
     type: 'dato literal'
@@ -115,9 +115,9 @@ export const MUESTRA_SIMULACRO_MICROCONCEPTS: Microconcept[] = [
   {
     id: "MUESTRA-14801",
     topic_id: 'T33',
-    article: "Real Decreto 513/2017, RIPCI, art. 1.1 (BOE-A-2017-6606, texto consolidado)",
+    article: "Real Decreto 513/2017, RIPCI, art. 1.1 (BOE-A-2017-6606, texto consolidado, act. 19/12/2025)",
     text: "Según el art. 1.1 del RIPCI, los equipos, sistemas y componentes que regula conforman las instalaciones de protección: Activa contra incendios.",
-    explanation: "Pregunta publicada y revisada del tema 33. Fuente: Real Decreto 513/2017, RIPCI, art. 1.1 (BOE-A-2017-6606, texto consolidado).",
+    explanation: "Pregunta publicada y revisada del tema 33. Fuente: Real Decreto 513/2017, RIPCI, art. 1.1 (BOE-A-2017-6606, texto consolidado, act. 19/12/2025).",
     difficulty: 'media',
     confusion_risk: 'medio',
     type: 'dato literal'
@@ -125,9 +125,9 @@ export const MUESTRA_SIMULACRO_MICROCONCEPTS: Microconcept[] = [
   {
     id: "MUESTRA-15061",
     topic_id: 'T34',
-    article: "Real Decreto 164/2025, RSCIEI, art. 15.2 (BOE-A-2025-7190, texto consolidado)",
+    article: "Real Decreto 164/2025, RSCIEI, art. 15.2 (BOE-A-2025-7190, texto consolidado, act. 20/12/2025)",
     text: "¿A quién remite el organismo de control el certificado de calificación negativa según el art. 15.2 del RSCIEI? Al órgano competente de la comunidad autónoma, para su conocimiento y efectos.",
-    explanation: "Pregunta publicada y revisada del tema 34. Fuente: Real Decreto 164/2025, RSCIEI, art. 15.2 (BOE-A-2025-7190, texto consolidado).",
+    explanation: "Pregunta publicada y revisada del tema 34. Fuente: Real Decreto 164/2025, RSCIEI, art. 15.2 (BOE-A-2025-7190, texto consolidado, act. 20/12/2025).",
     difficulty: 'media',
     confusion_risk: 'medio',
     type: 'dato literal'
@@ -185,7 +185,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     options: ["Se regulan por ley de la Asamblea aprobada por mayoría simple de la Cámara.", "Se regulan por ley de la Asamblea aprobada por dos tercios de los diputados.", "Se regulan por decreto del Presidente previa deliberación de la Junta."],
     correct_answer: "Se regulan por ley de la Asamblea aprobada por dos tercios de los diputados.",
     explanation: "Art. 4.2: ley de la Asamblea con dos tercios, no decreto ni mayoría simple.",
-    fuente: "Estatuto de Autonomía de Extremadura, art. 4.2 (BOE-A-2011-1638, texto consolidado)",
+    fuente: "Estatuto de Autonomía de Extremadura, art. 4.2 (BOE-A-2011-1638, texto consolidado, act. 21/10/2026)",
     cita: "El escudo y el himno de Extremadura se regularán por ley de la Asamblea aprobada por mayoría de dos tercios de los diputados",
     tema: { numero: 2, titulo: "El Estatuto de Autonomía de Extremadura" }
   },
@@ -199,7 +199,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     options: ["La organización de la Diputación y la aprobación de sus ordenanzas.", "La jefatura superior de todo el personal de la Corporación.", "La convocatoria y presidencia de las sesiones de la Junta de Gobierno."],
     correct_answer: "La organización de la Diputación y la aprobación de sus ordenanzas.",
     explanation: "Art. 33.2.a) y b): organización y ordenanzas son del Pleno; jefatura de personal y convocatoria, del Presidente.",
-    fuente: "Ley 7/1985, Reguladora de las Bases del Régimen Local, art. 33.2 (BOE-A-1985-5392, texto consolidado)",
+    fuente: "Ley 7/1985, Reguladora de las Bases del Régimen Local, art. 33.2 (BOE-A-1985-5392, texto consolidado, act. 05/10/2026)",
     cita: "La aprobación de las ordenanzas",
     tema: { numero: 3, titulo: "LBRL: la Provincia (organización y competencias)" }
   },
@@ -213,7 +213,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     options: ["Sus antecedentes profesionales.", "Las decisiones del comité de empresa.", "Sus actos y omisiones en el trabajo."],
     correct_answer: "Sus actos y omisiones en el trabajo.",
     explanation: "Art. 29.1: «a causa de sus actos y omisiones en el trabajo».",
-    fuente: "Ley 31/1995 de Prevención de Riesgos Laborales, art. 29.1 (BOE-A-1995-24292, texto consolidado)",
+    fuente: "Ley 31/1995 de Prevención de Riesgos Laborales, art. 29.1 (BOE-A-1995-24292, texto consolidado, act. 23/10/2026)",
     cita: "Corresponde a cada trabajador velar, según sus posibilidades y mediante el cumplimiento de las medidas de prevención que en cada caso sean adoptadas, por su propia seguridad y salud en el trabajo",
     tema: { numero: 6, titulo: "Ley 31/1995 de Prevención de Riesgos Laborales" }
   },
@@ -227,7 +227,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     options: ["Para calcular el importe de la asistencia jurídica gratuita", "Para determinar los requisitos de necesidad económica", "Para fijar la cuantía de las pensiones alimenticias"],
     correct_answer: "Para determinar los requisitos de necesidad económica",
     explanation: "Art. 83.5: se aplica para determinar los requisitos de necesidad económica.",
-    fuente: "Ley 8/2011 de Igualdad y contra la Violencia de Género en Extremadura, art. 83.5 (BOE-A-2011-6651, texto consolidado)",
+    fuente: "Ley 8/2011 de Igualdad y contra la Violencia de Género en Extremadura, art. 83.5 (BOE-A-2011-6651, texto consolidado, act. 19/12/2025)",
     cita: "sólo se tendrán en cuenta las rentas o ingresos personales de que disponga la mujer solicitante",
     tema: { numero: 7, titulo: "Ley 8/2011 de Igualdad y contra la violencia de género en Extremadura" }
   },
@@ -311,7 +311,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     options: ["Un certificado del fabricante sobre su fecha de fabricación.", "Una prueba material de que se realizó la última comprobación.", "Una copia de todos los resultados de las comprobaciones desde su instalación."],
     correct_answer: "Una prueba material de que se realizó la última comprobación.",
     explanation: "Art. 4.4 párr. 2: basta la prueba de la última comprobación, no todo el historial.",
-    fuente: "Real Decreto 1215/1997 sobre equipos de trabajo, art. 4.4 (BOE-A-1997-17824, texto consolidado)",
+    fuente: "Real Decreto 1215/1997 sobre equipos de trabajo, art. 4.4 (BOE-A-1997-17824, texto consolidado, act. 18/12/2025)",
     cita: "Cuando los equipos de trabajo se empleen fuera de la empresa, deberán ir acompañados de una prueba material de la realización de la última comprobación",
     tema: { numero: 31, titulo: "RD 1215/1997 sobre equipos de trabajo" }
   },
@@ -325,7 +325,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     options: ["Activa contra incendios.", "Pasiva contra incendios.", "Estructural frente al fuego."],
     correct_answer: "Activa contra incendios.",
     explanation: "Art. 1.1: instalaciones de protección activa contra incendios.",
-    fuente: "Real Decreto 513/2017, RIPCI, art. 1.1 (BOE-A-2017-6606, texto consolidado)",
+    fuente: "Real Decreto 513/2017, RIPCI, art. 1.1 (BOE-A-2017-6606, texto consolidado, act. 19/12/2025)",
     cita: "la determinación de las condiciones y los requisitos exigibles al diseño, instalación/aplicación, mantenimiento e inspección de los equipos, sistemas y componentes que conforman las instalaciones de protección activa contra incendios",
     tema: { numero: 33, titulo: "Reglamento de instalaciones de protección contra incendios (RIPCI)" }
   },
@@ -339,7 +339,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     options: ["Al órgano competente de la comunidad autónoma, para su conocimiento y efectos.", "Al Ministerio de Industria y Turismo, para su archivo y custodia.", "A la Conferencia Sectorial de Industria y PYME, para su valoración."],
     correct_answer: "Al órgano competente de la comunidad autónoma, para su conocimiento y efectos.",
     explanation: "Art. 15.2: el destinatario es el órgano competente de la comunidad autónoma o de Ceuta y Melilla.",
-    fuente: "Real Decreto 164/2025, RSCIEI, art. 15.2 (BOE-A-2025-7190, texto consolidado)",
+    fuente: "Real Decreto 164/2025, RSCIEI, art. 15.2 (BOE-A-2025-7190, texto consolidado, act. 20/12/2025)",
     cita: "el organismo de control emitirá un certificado de inspección con calificación negativa",
     tema: { numero: 34, titulo: "Reglamento de seguridad contra incendios en establecimientos industriales (RSCIEI)" }
   },
