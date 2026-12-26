@@ -49,6 +49,7 @@ describe('mazos pendientes de revisión ocultos al alumno', () => {
     await screen.findAllByRole('button', { name: 'Temas' });
     await user.click(document.querySelector<HTMLButtonElement>('#nav-btn-mas')!);
     await user.click(document.querySelector<HTMLButtonElement>('#mas-sesion_diaria')!);
+    await vi.dynamicImportSettled();
     await waitFor(() => expect(document.querySelector('#daily-session-decks')).not.toBeNull());
     const text = document.querySelector('#daily-session-decks')!.textContent ?? '';
     expect(text).not.toMatch(/\bT21\b|\bT25\b/);
