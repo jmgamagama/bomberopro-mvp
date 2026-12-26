@@ -2,8 +2,11 @@
  * Ampliación del simulacro de muestra sin cuenta (26/12/2026): 16 preguntas YA PUBLICADAS en
  * producción (id de `questions` en el comentario), ligadas a conceptos publicados y de fuente oficial
  * pública (BOE, DOE, BOP, INE, DGT, INSARAG). Ninguna sale de material interno del CPEI (T38, T40, SOS).
- * Con las 9 públicas de ./initialData suman 25, con 8 de los temas 35-40 (30 % de las bases).
+ * Con las 9 públicas de ./initialData suman 25, con 8 de los temas 35-40 (32 %, cerca del 30 % de las bases).
  * Revisión ciega independiente: 25 de 25 coincidencias con la clave (ver PR).
+ * Explicaciones: copia literal de `questions.explicacion` en producción (26/12), salvo la errata «M RI»
+ * y la coletilla «Fuente: …» de 11357, que ya va en `fuente`. Las etiquetas `fuente` se reescribieron
+ * para quitar nombres de ficheros internos y desarrollar siglas; apuntan a la misma norma y apartado.
  * No se importan aquí ./initialData ni ./initialDataInterno para no crear ciclos.
  */
 import { Microconcept, Question } from '../types';
@@ -195,7 +198,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "¿Cuál de estas atribuciones corresponde en todo caso al Pleno según el art. 33.2 LBRL?",
     options: ["La organización de la Diputación y la aprobación de sus ordenanzas.", "La jefatura superior de todo el personal de la Corporación.", "La convocatoria y presidencia de las sesiones de la Junta de Gobierno."],
     correct_answer: "La organización de la Diputación y la aprobación de sus ordenanzas.",
-    explanation: "Art. 33.2.a) y b): la organización y las ordenanzas son del Pleno; la jefatura del personal y la convocatoria de la Junta de Gobierno, del Presidente.",
+    explanation: "Art. 33.2.a) y b): organización y ordenanzas son del Pleno; jefatura de personal y convocatoria, del Presidente.",
     fuente: "Ley 7/1985, Reguladora de las Bases del Régimen Local, art. 33.2 (BOE-A-1985-5392, texto consolidado)",
     cita: "La aprobación de las ordenanzas",
     tema: { numero: 3, titulo: "LBRL: la Provincia (organización y competencias)" }
@@ -209,7 +212,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según el art. 29.1 de la Ley 31/1995, el trabajador vela por la seguridad de los demás a causa de:",
     options: ["Sus antecedentes profesionales.", "Las decisiones del comité de empresa.", "Sus actos y omisiones en el trabajo."],
     correct_answer: "Sus actos y omisiones en el trabajo.",
-    explanation: "Art. 29.1: cada trabajador vela por su seguridad y por la de las personas a las que pueda afectar su actividad «a causa de sus actos y omisiones en el trabajo».",
+    explanation: "Art. 29.1: «a causa de sus actos y omisiones en el trabajo».",
     fuente: "Ley 31/1995 de Prevención de Riesgos Laborales, art. 29.1 (BOE-A-1995-24292, texto consolidado)",
     cita: "Corresponde a cada trabajador velar, según sus posibilidades y mediante el cumplimiento de las medidas de prevención que en cada caso sean adoptadas, por su propia seguridad y salud en el trabajo",
     tema: { numero: 6, titulo: "Ley 31/1995 de Prevención de Riesgos Laborales" }
@@ -223,7 +226,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según el art. 83.5 de la Ley 8/2011, ¿para qué se limita el cómputo a los ingresos personales de la mujer solicitante?",
     options: ["Para calcular el importe de la asistencia jurídica gratuita", "Para determinar los requisitos de necesidad económica", "Para fijar la cuantía de las pensiones alimenticias"],
     correct_answer: "Para determinar los requisitos de necesidad económica",
-    explanation: "Art. 83.5: solo cuentan los ingresos personales de la mujer solicitante para determinar los requisitos de necesidad económica.",
+    explanation: "Art. 83.5: se aplica para determinar los requisitos de necesidad económica.",
     fuente: "Ley 8/2011 de Igualdad y contra la Violencia de Género en Extremadura, art. 83.5 (BOE-A-2011-6651, texto consolidado)",
     cita: "sólo se tendrán en cuenta las rentas o ingresos personales de que disponga la mujer solicitante",
     tema: { numero: 7, titulo: "Ley 8/2011 de Igualdad y contra la violencia de género en Extremadura" }
@@ -237,7 +240,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según el manual de rescate en accidentes de tráfico de la DGT, ¿cuáles son los apoyos de la maniobra de Rautek?",
     options: ["Facial, biaxilar y antebraquial", "Cervical, lumbar y pélvico", "Axilar, pélvico y de tobillos"],
     correct_answer: "Facial, biaxilar y antebraquial",
-    explanation: "Manual DGT, pág. 120: «La maniobra de Rautek consta de tres apoyos. Facial, biaxilar y antebraquial».",
+    explanation: "Manual DGT-APRAT, pág. 120: «La maniobra de Rautek consta de tres apoyos. Facial, biaxilar y antebraquial».",
     fuente: "Manual básico de rescate en accidentes de tráfico de la DGT, pág. 120 (DGT-APRAT, 2019, NIPO 128-19-003-4)",
     cita: "La maniobra de Rautek consta de tres apoyos. Facial, biaxilar y antebraquial.",
     tema: { numero: 21, titulo: "Rescate en accidentes de tráfico" }
@@ -251,7 +254,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según la Directriz Básica de inundaciones (BOE n.º 102, de 27/04/2026), el daño que define puede ser resultado de las inundaciones de forma:",
     options: ["Solo directo", "Solo si hay víctimas mortales", "Directo o indirecto"],
     correct_answer: "Directo o indirecto",
-    explanation: "Anexo I, «Daño»: pérdidas y deterioro «como resultado directo o indirecto de inundaciones».",
+    explanation: "Directriz Básica de inundaciones, anexo I, «Daño»: «Daño: La pérdida de vidas humanas, las lesiones corporales, los perjuicios materiales y el deterioro grave del medio ambiente, como resultado directo o indirecto de inundaciones».",
     fuente: "Directriz Básica de Planificación de Protección Civil ante el riesgo de inundaciones, anexo I, «Daño» (BOE n.º 102, de 27/04/2026)",
     cita: "Daño: La pérdida de vidas humanas, las lesiones corporales, los perjuicios materiales y el deterioro grave del medio ambiente, como resultado directo o indirecto de inundaciones.",
     tema: { numero: 23, titulo: "Directriz Básica de Protección Civil ante el riesgo de inundaciones" }
@@ -279,7 +282,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según el RADIOCAEX, en la situación 2 se prevé que los riesgos pueden afectar a las personas:",
     options: ["Solo a las personas que integran los grupos de acción", "Solo en el interior de la instalación radiactiva afectada", "Tanto en el interior como en el exterior de la instalación"],
     correct_answer: "Tanto en el interior como en el exterior de la instalación",
-    explanation: "Apdo. 4.3.4: en la situación 2 los riesgos pueden afectar a las personas «tanto en el interior como en el exterior de la instalación».",
+    explanation: "Apdo. 4.3.4: «se prevea que los riesgos pueden afectar a las personas tanto en el interior como en el exterior de la instalación».",
     fuente: "RADIOCAEX, apdo. 4.3.4 (Decreto 200/2019, de 22 de octubre, DOE n.º 247, de 26/12/2019)",
     cita: "Situación de emergencia en la que se prevea que los riesgos pueden afectar a las personas tanto en el interior como en el exterior de la instalación",
     tema: { numero: 30, titulo: "Planes de protección civil de Extremadura" }
@@ -293,7 +296,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según el TRANSCAEX, en las situaciones 1 y 2, el Delegado del Gobierno forma parte del Comité de Dirección:",
     options: ["Nunca, hasta que se haya declarado la situación 3 de interés nacional", "Cuando lo solicite el Alcalde del municipio en el que se produce el accidente", "Cuando así lo estime la Dirección del Plan"],
     correct_answer: "Cuando así lo estime la Dirección del Plan",
-    explanation: "Apdo. 4.3.2: en situaciones 1 y 2, «cuando así lo estime la Dirección del Plan»; en la 3, siempre.",
+    explanation: "Apdo. 4.3.2: «cuando así lo estime la Dirección del Plan, en situación 1 y 2».",
     fuente: "TRANSCAEX, apdo. 4.3.2 (Decreto 189/2019, de 15 de octubre, DOE n.º 247, de 26/12/2019)",
     cita: "cuando así lo estime la Dirección del Plan, en situación 1 y 2 y siempre, en situación 3",
     tema: { numero: 30, titulo: "Planes de protección civil de Extremadura" }
@@ -307,7 +310,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "¿Qué debe acompañar a un equipo de trabajo que se emplea fuera de la empresa según el art. 4.4?",
     options: ["Un certificado del fabricante sobre su fecha de fabricación.", "Una prueba material de que se realizó la última comprobación.", "Una copia de todos los resultados de las comprobaciones desde su instalación."],
     correct_answer: "Una prueba material de que se realizó la última comprobación.",
-    explanation: "Art. 4.4: fuera de la empresa basta la prueba material de la última comprobación, no todo el historial.",
+    explanation: "Art. 4.4 párr. 2: basta la prueba de la última comprobación, no todo el historial.",
     fuente: "Real Decreto 1215/1997 sobre equipos de trabajo, art. 4.4 (BOE-A-1997-17824, texto consolidado)",
     cita: "Cuando los equipos de trabajo se empleen fuera de la empresa, deberán ir acompañados de una prueba material de la realización de la última comprobación",
     tema: { numero: 31, titulo: "RD 1215/1997 sobre equipos de trabajo" }
@@ -321,7 +324,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según el art. 1.1 del RIPCI, los equipos, sistemas y componentes que regula conforman las instalaciones de protección:",
     options: ["Activa contra incendios.", "Pasiva contra incendios.", "Estructural frente al fuego."],
     correct_answer: "Activa contra incendios.",
-    explanation: "Art. 1.1: el RIPCI regula las instalaciones de protección activa contra incendios.",
+    explanation: "Art. 1.1: instalaciones de protección activa contra incendios.",
     fuente: "Real Decreto 513/2017, RIPCI, art. 1.1 (BOE-A-2017-6606, texto consolidado)",
     cita: "la determinación de las condiciones y los requisitos exigibles al diseño, instalación/aplicación, mantenimiento e inspección de los equipos, sistemas y componentes que conforman las instalaciones de protección activa contra incendios",
     tema: { numero: 33, titulo: "Reglamento de instalaciones de protección contra incendios (RIPCI)" }
@@ -335,7 +338,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "¿A quién remite el organismo de control el certificado de calificación negativa según el art. 15.2 del RSCIEI?",
     options: ["Al órgano competente de la comunidad autónoma, para su conocimiento y efectos.", "Al Ministerio de Industria y Turismo, para su archivo y custodia.", "A la Conferencia Sectorial de Industria y PYME, para su valoración."],
     correct_answer: "Al órgano competente de la comunidad autónoma, para su conocimiento y efectos.",
-    explanation: "Art. 15.2: el certificado con calificación negativa se remite al órgano competente de la comunidad autónoma (o de Ceuta y Melilla).",
+    explanation: "Art. 15.2: el destinatario es el órgano competente de la comunidad autónoma o de Ceuta y Melilla.",
     fuente: "Real Decreto 164/2025, RSCIEI, art. 15.2 (BOE-A-2025-7190, texto consolidado)",
     cita: "el organismo de control emitirá un certificado de inspección con calificación negativa",
     tema: { numero: 34, titulo: "Reglamento de seguridad contra incendios en establecimientos industriales (RSCIEI)" }
@@ -349,7 +352,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "¿Qué grupo reúne a los cinco municipios de la provincia de Badajoz con más de 20.000 habitantes (1 de enero de 2025)?",
     options: ["Badajoz, Mérida, Don Benito, Almendralejo y Villanueva de la Serena", "Badajoz, Mérida, Don Benito, Almendralejo y Zafra", "Badajoz, Mérida, Almendralejo, Villanueva de la Serena y Montijo"],
     correct_answer: "Badajoz, Mérida, Don Benito, Almendralejo y Villanueva de la Serena",
-    explanation: "Solo cinco municipios superan los 20.000 habitantes: Badajoz, Mérida, Don Benito, Almendralejo y Villanueva de la Serena. Zafra (16.735) y Montijo (15.198) quedan por debajo.",
+    explanation: "Los únicos municipios de más de 20.000 habitantes son Badajoz, Mérida, Don Benito, Almendralejo y Villanueva de la Serena. Zafra (16.735) y Montijo (15.198) están en el tramo de 5.001 a 20.000.",
     fuente: "INE, cifras oficiales de población de los municipios, tabla 2859 «Badajoz: población por municipios», 1 de enero de 2025",
     cita: "Badajoz 150.209; Mérida 60.225; Don Benito 37.986; Almendralejo 34.587; Villanueva de la Serena 25.773",
     tema: { numero: 36, titulo: "La provincia de Badajoz: territorio y población" }
@@ -363,7 +366,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "¿Qué población oficial tenía Mérida a 1 de enero de 2025?",
     options: ["60.225 habitantes", "37.986 habitantes", "34.587 habitantes"],
     correct_answer: "60.225 habitantes",
-    explanation: "Mérida tenía 60.225 habitantes. Las otras cifras son de Don Benito (37.986) y Almendralejo (34.587).",
+    explanation: "Mérida tenía 60.225 habitantes. Las otras cifras corresponden a Don Benito (37.986) y Almendralejo (34.587).",
     fuente: "INE, cifras oficiales de población de los municipios, tabla 2859 «Badajoz: población por municipios», 1 de enero de 2025",
     cita: "Mérida — Total 2025: 60.225 (unidades: personas)",
     tema: { numero: 36, titulo: "La provincia de Badajoz: territorio y población" }
@@ -377,7 +380,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "¿Qué estados de los recursos debe comunicar el MRI al operador de la CECOB?",
     options: ["Solo la llegada al siniestro y la finalización", "Activación, evaluación inicial y desmovilización", "Salida del parque, llegada al siniestro, finalización del siniestro y regreso al parque"],
     correct_answer: "Salida del parque, llegada al siniestro, finalización del siniestro y regreso al parque",
-    explanation: "Apdo. 5.2: el MRI comunica a la CECOB la salida del parque, la llegada al siniestro, la finalización del siniestro y el regreso al parque.",
+    explanation: "El MRI informa al operador de la CECOB de los estados de los recursos: salida del parque, llegada al siniestro, finalización del siniestro y regreso al parque.",
     fuente: "Protocolo de movilización ante siniestros del CPEI de Badajoz, apdo. 5.2 (BOP Badajoz n.º 224, 24/11/2025)",
     cita: "Estados en que se encuentran los recursos: salida del parque, llegada al siniestro, finalización del siniestro y regreso al parque.",
     tema: { numero: 39, titulo: "Protocolo de movilización CPEI + SOS operativo + SOS personal" }
@@ -391,7 +394,7 @@ export const MUESTRA_SIMULACRO_EXTRA: Question[] = [
     question: "Según las normas de radiocomunicación del Protocolo de Movilización del CPEI Badajoz, ¿en qué plazo máximo debe realizarse la evaluación del siniestro desde la llegada del MRI o de la persona en la que delegue?",
     options: ["En un plazo no superior a 5 minutos", "En un plazo no superior a 10 minutos", "En un plazo no superior a 15 minutos"],
     correct_answer: "En un plazo no superior a 5 minutos",
-    explanation: "Anexo VII, 3.3: la evaluación del siniestro se hace en no más de 5 minutos desde la llegada, por el MRI o la persona en quien delegue.",
+    explanation: "La evaluación del siniestro se realiza en un plazo no superior a 5 minutos desde su llegada, por parte del MRI o persona en la que delegue.",
     fuente: "Protocolo de movilización ante siniestros del CPEI de Badajoz, anexo VII, apdo. 3.3, p. 28 (BOP Badajoz n.º 224, 24/11/2025)",
     cita: "Evaluación del siniestro en un plazo no superior a 5 minutos desde su llegada por parte del MRI o persona en la que delegue.",
     tema: { numero: 39, titulo: "Protocolo de movilización CPEI + SOS operativo + SOS personal" }

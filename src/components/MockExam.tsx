@@ -88,6 +88,9 @@ function isRedundantExplanation(f: FailedQuestion): boolean {
   return /^Ficha:/.test(e) && (!f.correctAnswer || e.includes(f.correctAnswer.replace(/\.$/, '')));
 }
 
+/** Preguntas de los temas 35-40 en la muestra sin cuenta (8 de 25 en la build pública). */
+const MUESTRA_TEMAS_LOCALES = PREGUNTAS_MUESTRA_SIMULACRO.filter((q) => (q.tema?.numero ?? 0) >= 35).length;
+
 /** Línea de la fórmula de las bases (BOP de Badajoz nº 135, de 17/07/2026). */
 export const EXAM_FORMULA_TEXT = `Fórmula de las bases (BOP de Badajoz nº 135, de 17/07/2026): ${formatPoints(EXAM_CORRECT_POINTS)} por acierto, ${formatPoints(EXAM_INCORRECT_POINTS)} por error y 0 en blanco.`;
 
@@ -611,7 +614,7 @@ export default function MockExam({
                 </>
               ) : (
                 <>
-                <li>Sin cuenta es un <strong>simulacro de muestra de {PREGUNTAS_MUESTRA_SIMULACRO.length} preguntas</strong> con el reparto de las bases (30 % de los temas 35-40). El completo de 55 preguntas se hace con cuenta.</li>
+                <li>Sin cuenta es un <strong>simulacro de muestra de {PREGUNTAS_MUESTRA_SIMULACRO.length} preguntas</strong> con {MUESTRA_TEMAS_LOCALES} de los temas 35-40, cerca del 30 % de las bases. El completo de 55 preguntas se hace con cuenta.</li>
                 <li>Tiempo: <strong>{Math.round(examDurationSeconds(PREGUNTAS_MUESTRA_SIMULACRO.length, true) / 60)} minutos</strong>, el mismo ritmo que el examen real (60 minutos para 55 preguntas).</li>
                 </>
               )}
