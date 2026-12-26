@@ -322,7 +322,8 @@ export default function DailySession({ onNavigateHome, onOpenOrdenaPasos, autoSt
   const [writeFailed, setWriteFailed] = useState(false);
   React.useLayoutEffect(() => {
     mounted.current = true;
-    if (typeof navigator.locks?.request === 'function' && typeof indexedDB !== 'undefined') {
+    // Incluso leer window.indexedDB puede lanzar SecurityError. Acceder solo dentro de dailyRevision.
+    if (typeof navigator.locks?.request === 'function') {
       revision.current = dailyRevision(scope);
     }
     return () => {
