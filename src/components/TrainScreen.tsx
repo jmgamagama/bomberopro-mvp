@@ -141,6 +141,9 @@ export default function TrainScreen({
     return () => window.removeEventListener('keydown', oyente);
   }, []);
 
+  // Sin pregunta, el teclado no hace nada: si la misma instancia pasa a «Sesión sin preguntas», el
+  // manejador de la pregunta anterior no debe seguir enviando ni avanzando (revisión de Codex, PR #356).
+  atajoRef.current = () => {};
   if (!question) {
     return (
       <div

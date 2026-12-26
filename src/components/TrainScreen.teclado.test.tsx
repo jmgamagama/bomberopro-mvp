@@ -28,3 +28,34 @@ it('A/B/C eligen, 1/2/3 corrigen con la seguridad de izquierda a derecha e Intro
   expect(onNextQuestion).toHaveBeenCalledOnce();
   expect(screen.queryByTestId('ayuda-teclado')).toBeNull(); // la ayuda va con la fila de seguridad
 });
+
+it('si la misma instancia se queda sin pregunta, el teclado no envía ni avanza; vuelve con una pregunta válida', async () => {
+  const [q1, q2] = INITIAL_QUESTIONS;
+  const onAnswer = vi.fn(() => ({ feedbackTitle: 'Respuesta registrada', feedbackMessage: 'ok', feedbackType: 'correct_strong' as const, updatedState: null }));
+  const onNextQuestion = vi.fn();
+  const props = { selectionReason: 'Repaso', microconcepts: INITIAL_MICROCONCEPTS, memoryStates: {}, sessionCurrent: 1, sessionTotal: 10,
+    onAnswer, onNextQuestion, onNavigateHome: vi.fn() };
+  const view = render(<TrainScreen question={q1} {...props} />);
+  fireEvent.keyDown(window, { key: 'b' }); // opción elegida, sin corregir
+  view.rerender(<TrainScreen question={null} {...props} />);
+  fireEvent.keyDown(window, { key: '1' });
+  fireEvent.keyDown(window, { key: 'Enter' });
+  fireEvent.keyDown(window, { key: ' ' });
+  expect(onAnswer).not.toHaveBeenCalled();
+  expect(onNextQuestion).not.toHaveBeenCalled();
+  // Corregida y luego vaciada: Intro tampoco avanza.
+  view.rerender(<TrainScreen question={q1} {...props} />);
+  fireEvent.keyDown(window, { key: 'a' });
+  fireEvent.keyDown(window, { key: '3' });
+  await screen.findByText('Respuesta registrada');
+  view.rerender(<TrainScreen question={null} {...props} />);
+  fireEvent.keyDown(window, { key: 'Enter' });
+  fireEvent.keyDown(window, { key: ' ' });
+  expect(onNextQuestion).not.toHaveBeenCalled();
+  // Con otra pregunta válida los atajos vuelven a funcionar.
+  view.rerender(<TrainScreen question={q2} {...props} />);
+  fireEvent.keyDown(window, { key: 'a' });
+  fireEvent.keyDown(window, { key: '2' });
+  await waitFor(() => expect(onAnswer).toHaveBeenCalledTimes(2));
+  expect((onAnswer.mock.calls[1] as unknown[])[0]).toBe(q2.id);
+});
