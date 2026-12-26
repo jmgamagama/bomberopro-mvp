@@ -12,13 +12,14 @@ import { flushConceptEvents, recordConceptEvent, type VisibleState } from '../li
 import { CONCEPTS_SAVED_EVENT } from '../lib/useRemoteConceptProgress';
 import Skeleton from './Skeleton';
 import { DOCUMENTOS } from './ConceptOutline';
+import { Distinguir, Entender, Secuencias, type PlantillaBloque } from './PlantillaBloque';
 
 export interface LineaEsquema {
   id: string; linea: string; imprescindible: boolean; respuesta: string; desarrollo: string | null; trampa: string | null;
   cita: string | null; fuente: string | null; pagina: number | null; estado: VisibleState;
   cuenta_si: boolean; cuenta_no: boolean;
 }
-export interface BloqueEsquema { documento: string; bloque: string; lineas: LineaEsquema[] }
+export interface BloqueEsquema extends PlantillaBloque { documento: string; bloque: string; lineas: LineaEsquema[] }
 type Filtro = 'imprescindible' | 'todo' | 'fallos';
 type Marca = 'si' | 'no';
 
@@ -193,6 +194,7 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
                         <span className="text-xs font-semibold text-slate-600">{b.lineas.length}</span>
                       </button>
                     </h3>
+                    {abierto && !memorizar && filtro !== 'fallos' && <Entender b={b} />}
                     {abierto && (
                       <ul className="divide-y divide-slate-100 border-t border-slate-100">
                         {b.lineas.map((l) => {
@@ -223,6 +225,9 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
                         })}
                       </ul>
                     )}
+                    {/* Las tablas llevan las respuestas: no se enseñan mientras se memoriza. */}
+                    {abierto && !memorizar && filtro !== 'fallos' && <Distinguir tablas={b.tablas ?? []} />}
+                    {abierto && filtro !== 'fallos' && <Secuencias secuencias={b.secuencias ?? []} practicar={memorizar} />}
                   </div>
                 </section>
               );
