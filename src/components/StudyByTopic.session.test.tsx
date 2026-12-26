@@ -297,4 +297,17 @@ describe('StudyByTopic registra la sesión', () => {
     expect(await screen.findByText('¿Pregunta de prueba?')).toBeInTheDocument();
     expect(rpc.mock.calls.filter(c => c[0] === 'start_study_session').map(c => c[1].p_session_id)).toHaveLength(2);
   });
+  it('con teclado: la letra responde como un toque (una sola vez) e Intro pasa a resultados', async () => {
+    render(<StudyByTopic session={{ user: { id: 'user-1' } }} onNavigateHome={() => {}} />);
+    fireEvent.click(await screen.findByRole('checkbox'));
+    fireEvent.click(screen.getByText(/Empezar/));
+    await screen.findByText('¿Pregunta de prueba?');
+    fireEvent.keyDown(window, { key: 'a' });
+    fireEvent.keyDown(window, { key: 'b' }); // segunda tecla mientras corrige: se ignora
+    await waitFor(() => expect(saveAttemptToServer).toHaveBeenCalledTimes(1));
+    expect(saveAttemptToServer.mock.calls[0][0]).toMatchObject({ p_respuesta: 'Correcta', p_acierto: true });
+    await screen.findByText('Porque sí.');
+    fireEvent.keyDown(window, { key: 'Enter' });
+    await screen.findByText('Sesión completada');
+  });
 });

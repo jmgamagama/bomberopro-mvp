@@ -11,6 +11,7 @@ import { saveAttemptToServer, toLevelInt } from '../lib/saveAttemptToServer';
 import StudentConsultation from './StudentConsultationModal';
 import ReportQuestionButton from './ReportQuestionButton';
 import { shuffleAllOptions } from '../utils/shuffleOptions';
+import { hayVentanaModal, leerAtajo } from '../utils/atajosEstudio';
 import { checkAnswer, describeCheckError, fetchQuestionSession, needsNewQuestionSession, withRevealedKey } from '../lib/secureQuestions';
 import { useActiveTimer } from '../hooks/useActiveTimer';
 import { validResponseMs } from '../utils/activeTimer';
@@ -225,6 +226,27 @@ useEffect(() => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [userId]);
 
+// Atajos de teclado en ordenador (../utils/atajosEstudio): A/B/C responden (como un toque) e Intro pasa
+// a la siguiente. El oyente se registra una vez y lee el estado actual por la referencia.
+const atajoRef = useRef<(e: KeyboardEvent) => void>(() => {});
+atajoRef.current = (e: KeyboardEvent) => {
+  if (!started || !currentQuestion || esquemaTema !== null || hayVentanaModal()) return;
+  const opciones = currentQuestion.options || [];
+  const a = leerAtajo(e, opciones.length);
+  if (!a) return;
+  if (answered) {
+    if (a.tipo === 'principal') { e.preventDefault(); nextQuestion(); }
+  } else if (a.tipo === 'opcion' && !answeringRef.current) {
+    e.preventDefault();
+    void confirmAnswer(opciones[a.indice]);
+  }
+};
+useEffect(() => {
+  const oyente = (e: KeyboardEvent) => atajoRef.current(e);
+  window.addEventListener('keydown', oyente);
+  return () => window.removeEventListener('keydown', oyente);
+}, []);
+
 const h = React.createElement;
 
 if (esquemaTema !== null && cuenta) {
@@ -408,9 +430,13 @@ return h('div', { className: 'min-h-screen bg-fondo p-4' },
                    onClick: () => { void confirmAnswer(opt); },
                    disabled: answered,
                    className: 'text-left p-3 rounded-lg border ' + cls
-                 }, opt);
+                 }, h('span', { className: 'font-bold mr-1', 'aria-hidden': 'true' }, String.fromCharCode(65 + i) + ')'), h('span', null, opt));
                })
                ),
+             !answered
+             ? h('p', { className: 'mt-3 hidden text-xs text-slate-500 pointer-fine:block', 'data-testid': 'ayuda-teclado' },
+                 'Teclado: A, B o C para responder · Intro para seguir.')
+             : null,
              answered && currentQuestion.explanation
              ? h('div', { className: 'mt-4 p-3 bg-slate-50 rounded-lg text-sm text-slate-700 flex gap-2' },
                  answer === currentQuestion.correct_answer
