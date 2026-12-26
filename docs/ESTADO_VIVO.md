@@ -12,8 +12,9 @@
 - Temas 5 (RRI CPEI) y 30 (INUNCAEX, TRANSCAEX, RADIOCAEX, PLASISMEX): filtro de calidad aplicado. 406 preguntas de nivel 1 «Sí/No» (casi siempre «Sí») reescritas y 4 distractores absolutos cambiados; revisión ciega 410/410. Staging actualizado, huellas iguales a la carga local. Producción sin tocar: paquete en `docs/lanzamiento/tema5-rri-arts-1-16.md` (T5) y en la carpeta privada del proyecto (T30, fuera del repo). Espera «sí» de JM. Revisadas además las 103 preguntas antiguas publicadas del T30 (42 vincular, 37 duplicadas, 8 a borrador, 16 se quedan); la 13096 (clave mal, tipo 2 de accidente TRANSCAEX) **corregida en producción el 24/12** con registro. **24/12: T30 PUBLICADO en producción** («Sigue» de JM, 11:09): 363 conceptos y 1.089 preguntas, huellas = staging; antiguas revisadas con registro (42 vinculadas, 37 duplicadas, 8 a borrador, la 7382 movida al T29). Publicar el T5 sigue esperando «sí».
 
 ## Primera impresión frente a la competencia (26/12, Claude)
-- JM: no invitar hasta que la plataforma esté «muy muy completa» y supere a la competencia en primera impresión. Propuesta con 8 criterios para invitar en el Claude Doc del hilo; sin aprobar.
-- PR #355 (borrador, solo cliente): título SEO en Google, franja de invitado de marca, cita sin duplicar, simulacro de muestra al ritmo real. Fusionar requiere «sí» de JM.
+- JM: no invitar hasta que la plataforma esté «muy muy completa» y supere a la competencia en primera impresión. JM aprobó el 26/12 los 8 criterios del Claude Doc del hilo: se invita al cumplir los 8.
+- PR #355 (borrador, solo cliente): título SEO en Google, franja de invitado de marca, cita sin duplicar, simulacro de muestra al ritmo real (25 preguntas, 8 de T35-40). Fusionar requiere «sí» de JM.
+- Criterio 5 (explicaciones): paquete T35 en la carpeta del proyecto `revisiones/explicaciones-t35/` (66 preguntas de longitud y categoría; SQL con registro y vuelta atrás, probado en PGlite). Producción solo con «sí» de JM. Falta T1 (111 sin explicación) y T36-40.
 
 ## Esquema por conceptos (26/12, «sí» de JM)
 - Migración 70: `concept_esquema` + `get_concept_esquema` + `get_temas_con_esquema`. Botón «Esquema» en Temas solo si el tema tiene líneas publicadas. Primer tema: 40 (267 líneas). El texto está en la BD y en el repositorio privado, nunca aquí.
