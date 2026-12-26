@@ -1,4 +1,4 @@
-name: Intervalos y progreso táctil 339 + 356
+name: Continuidad entre versiones 339 + 356
 on:
   push:
     branches: [codex/qa-339-356-intervalos]
@@ -26,76 +26,111 @@ jobs:
           ref: a10bb42badc920e9f7a327cdd22b38f9646d9dc9
           path: .ensayo
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 529cdd8eb51e1ad42f27e4d97e751b019157edd6
+          path: .estable
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Preparar combinación efímera y escenarios de vencimiento
+      - name: Preparar prueba de ida y vuelta sin publicar
         run: |
-          git rev-parse HEAD
-          git -C .candidato rev-parse HEAD
-          git -C .ensayo rev-parse HEAD
-          cp .candidato/src/components/DailySession{,.espera.test}.tsx src/components/
-          cp .ensayo/e2e/tanda-tactil.cjs "$RUNNER_TEMP/base.cjs"
-          mv .ensayo .candidato "$RUNNER_TEMP/"
-          python - <<'PY'
-          import os,pathlib
-          p=pathlib.Path(os.environ['RUNNER_TEMP'])
-          base=(p/'base.cjs').read_text().split('(async () => {\n  if (process.argv[2]')[0]
-          assert base.endswith('\n')
-          start=base.index('const casos = [[0, 2, 1, 0]')
-          end=base.index(';',start)
-          for name,cases in [('sabia',[[0,2,3,0],[3,2,8,1],[11,1,10,0],[21,2,24,1]]),('duda',[[0,1,1,0],[1,2,3,0],[4,2,7,1]])]:
-              script=base[:start]+'const casos = '+str(cases)+base[end:]
-              if name=='duda':
-                  # Catorce dudosas vencen mañana. Conservar la prueba de fallo en última posición.
-                  script=script.replace('i < 30; i++) await responder(p, 2);','i < 30; i++) await responder(p, i <= 14 ? 1 : 2);')
-              else:
-                  # En la tanda original las otras 29 se aplazan a D+3.
-                  i=script.index('await responder(p, 2);',script.index('assert.equal(await minutos.getAttribute'))
-                  j=script.index("await p.locator('#daily-session-root').getByRole",i)
-                  script=script[:i]+"""
-                assert.ok(await pregunta(p) === fallada, 'El único fallo vencido debe ir primero');
-                await responder(p, 2);
-                await p.locator('#btn-reveal-recall').waitFor();
-                const antes = await estado(p);
-                assert.equal(antes.posicion.total, 15);
-                assert.equal(antes.posicion.keys.length,14);
-                assert.ok(!antes.posicion.keys.includes(clave));
-                assert.equal(antes.notas.length,31);
-                assert.deepEqual(antes.notas.slice(0,30),ayer.notas);
-                assert.deepEqual(antes.notas[30].slice(0,4),[primera.notas[0][0]+1,deck,id,2]);
-                const segunda = await pregunta(p);
-                assert.ok(segunda !== fallada);
-                """+script[j:]
-                  script=script.replace("=== fallada, 'El fallo cambió al retomar'", "=== segunda, 'Segunda distinta al retomar'").replace('slice(0, 44), antes.notas','slice(0, 31), antes.notas').replace('final.notas.at(-1).slice(0, 4), [primera','final.notas[30].slice(0, 4), [primera').replace('fallo D+1 retomado','fallo primero D+1 y segunda retomada')
-                  k=script.index("await responder(p, 2);",script.index("Segunda distinta al retomar"))
-                  script=script[:k]+"for(let k=0;k<14;k++) "+script[k:]
-                  assert script.count("k<14")==1
-              script+="""
-          (async () => {
-            for (const engine of [webkit, chromium]) {
-              try { await tanda(engine, process.argv[2]); }
-              catch (e) { console.error(engine.name(),e); process.exitCode=1; }
+          for repo in . .estable .candidato .ensayo; do git -C "$repo" rev-parse HEAD; done
+          cmp package-lock.json .estable/package-lock.json
+          sed '/^  try {$/,$d' .ensayo/e2e/tanda-tactil.cjs > "$RUNNER_TEMP/cambio.cjs"
+          cat >> "$RUNNER_TEMP/cambio.cjs" <<'TEST'
+            const fs = require('node:fs');
+            const scripts = new Map();
+            let prev, pending;
+            async function version(dir) {
+              fs.rmSync('actual',{force:true});
+              fs.symlinkSync(dir,'actual','dir');
+              const p = await abrir();
+              const src = await p.locator('script[type=module][src]').first().getAttribute('src');
+              assert.ok(src && fs.readFileSync(dir+'/index.html','utf8').includes(src));
+              if (scripts.has(dir)) assert.equal(src,scripts.get(dir));
+              else assert.ok(![...scripts.values()].includes(src));
+              scripts.set(dir,src);
+              await iniciar(p,!!prev);
+              if(prev) {
+                assert.deepEqual(await estado(p),prev);
+                assert.ok(await pregunta(p)===pending,'Ficha distinta al cambiar de versión');
+              }
+              return p;
+            }
+            async function paso(dir,interval) {
+              const p=await version(dir);
+              await responder(p,2);
+              await p.locator('#btn-reveal-recall').waitFor();
+              const e=await estado(p);
+              assert.equal(e.notas.length,(prev?.notas.length||0)+1);
+              assert.deepEqual(e.notas.slice(0,-1),prev?.notas||[]);
+              const [day,deck,id,grade]=e.notas.at(-1);
+              assert.equal(grade,2);
+              assert.equal(e.srs[deck][id][0],interval);
+              assert.equal(e.srs[deck][id][2],day+interval);
+              if(prev) {
+                assert.deepEqual(e.posicion.keys,prev.posicion.keys.slice(1));
+                for(const [,d,k] of prev.notas) assert.deepEqual(e.srs[d][k],prev.srs[d][k]);
+              }
+              prev=e;
+              pending=await pregunta(p);
+              await ctx.close();
+              log('OK '+dir+' notas='+e.notas.length+' intervalo='+interval);
+            }
+            try {
+              await paso('estable',1);
+              await paso('nuevo',3);
+              await paso('combinado',3);
+              await paso('estable',1);
+              const p=await version('combinado');
+              for(let i=4;i<30;i++) await responder(p,2);
+              await p.locator('#daily-session-grades').waitFor();
+              const final=await estado(p);
+              assert.equal(final.posicion,null);
+              assert.equal(final.notas.length,30);
+              assert.deepEqual(final.notas.slice(0,4),prev.notas);
+              assert.equal(new Set(final.notas.map(n=>JSON.stringify(n.slice(1,3)))).size,30);
+              for(const [i,[day,d,k,grade]] of final.notas.entries()){
+                assert.equal(grade,2);
+                assert.equal(final.srs[d][k][2],day+([0,3].includes(i)?1:3));
+              }
+              await ctx.close();
+              fs.unlinkSync('actual');
+              fs.symlinkSync('estable','actual','dir');
+              const r=await abrir();
+              assert.deepEqual(await estado(r),final);
+              log('OK 30 únicas, 2 vencen D+1 y 28 D+3, sin tanda pendiente tras volver a main');
+            } finally { await ctx?.close(); rmSync(profile,{recursive:true,force:true}); }
+          }
+          (async()=>{
+            for(const engine of [webkit,chromium]) {
+              try { await tanda(engine); } catch(e) { console.error(engine.name(),e); process.exitCode=1; }
             }
           })();
-          """
-              (p/(name+'.cjs')).write_text(script)
-          PY
+          TEST
+          node --check "$RUNNER_TEMP/cambio.cjs"
+          mv .ensayo .candidato .estable "$RUNNER_TEMP/"
       - run: npm ci --no-audit --no-fund
-      - run: npm test -- DailySession.espera recallSrs
-      - run: |
-          npm install --prefix "$RUNNER_TEMP" --no-audit --no-fund playwright@1.62.1
-          "$RUNNER_TEMP/node_modules/.bin/playwright" install --with-deps chromium webkit
-      - run: npm run build
-      - name: Verificar calendario, resumen, semana y reanudación
+      - name: Construir las tres variantes con las mismas dependencias
         run: |
-          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4318 --strictPort &
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/.estable/node_modules"
+          (cd "$RUNNER_TEMP/.estable" && npm run build)
+          mv "$RUNNER_TEMP/.estable/dist" "$RUNNER_TEMP/estable"
+          npm run build
+          mv dist "$RUNNER_TEMP/nuevo"
+          cp "$RUNNER_TEMP/.candidato/src/components/DailySession.tsx" src/components/
+          npm run build
+          mv dist "$RUNNER_TEMP/combinado"
+      - name: Retomar al cambiar de versión en el mismo origen
+        run: |
+          cd "$RUNNER_TEMP"
+          npm install --prefix "$RUNNER_TEMP" --no-audit --no-fund playwright@1.62.1
+          node_modules/.bin/playwright install --with-deps chromium webkit
+          ln -s estable actual
+          python3 -m http.server 4318 --bind 127.0.0.1 --directory actual > http.log 2>&1 &
           pid=$!
           trap 'kill "$pid"' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4318/ >/dev/null
-          status=0
-          for caso in sabia:corta duda:corta; do
-            echo "QA $caso"
-            node "$RUNNER_TEMP/${caso%:*}.cjs" "${caso#*:}" || status=1
-          done
-          exit "$status"
+          node cambio.cjs
