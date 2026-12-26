@@ -89,6 +89,16 @@ describe('EsquemaTema', () => {
     window.removeEventListener('bomberopro:concepts-saved', aviso);
   });
 
+  it('dos documentos con un bloque del mismo nombre se abren por separado', async () => {
+    rpc.mockResolvedValue({ data: [{ documento: 'X', bloque: 'General', lineas: [l('a', 'Uno **alfa**.')] }, { documento: 'Y', bloque: 'General', lineas: [l('b', 'Dos **beta**.')] }], error: null });
+    pintar();
+    await screen.findByText('alfa');
+    expect(screen.queryByText('beta')).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: /General/ })[1]);
+    expect(screen.getByText('beta')).toBeInTheDocument();
+    expect(screen.getByText('alfa')).toBeInTheDocument();
+  });
+
   it('no repite la respuesta que ya está en la línea', () => {
     expect(respuestaAporta({ linea: 'De 2 a 6: **cada 2 años**.', respuesta: 'Cada 2 años.' })).toBe(false);
     expect(respuestaAporta({ linea: 'Manda el **jefe**.', respuesta: 'El jefe, con apoyo del turno.' })).toBe(true);

@@ -25,6 +25,9 @@ type Marca = 'si' | 'no';
 /** A partir de aquí se aconseja parar: cada «Lo sabía» trae mañana su comprobación en «Estudiar». */
 export const TANDA = 25;
 
+/** Dos documentos pueden tener un bloque con el mismo nombre. */
+const claveBloque = (b: BloqueEsquema) => `${b.documento}|${b.bloque}`;
+
 /** Parte «a **b** c» en trozos; los impares son la negrita. */
 export const trozos = (linea: string) => linea.split('**');
 
@@ -96,7 +99,7 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
         else {
           setBloques(data as BloqueEsquema[]);
           // Empieza con el primer bloque abierto: la lista de bloques es el índice del tema.
-          setPlegados(Object.fromEntries((data as BloqueEsquema[]).slice(1).map((b) => [b.bloque, true])));
+          setPlegados(Object.fromEntries((data as BloqueEsquema[]).slice(1).map((b) => [claveBloque(b), true])));
         }
       })
       .catch(() => { if (vivo) setError(true); });
@@ -174,15 +177,15 @@ export default function EsquemaTema({ tema, nombre, userId, onVolver }: { tema: 
             {visibles.length === 0 && <p className="text-sm text-slate-700">No tienes fallos en este tema.</p>}
 
             {visibles.map((b, i) => {
-              const abierto = filtro === 'fallos' || !plegados[b.bloque];
+              const abierto = filtro === 'fallos' || !plegados[claveBloque(b)];
               return (
-                <section key={b.bloque} aria-label={b.bloque} className="mb-2">
+                <section key={claveBloque(b)} aria-label={b.bloque} className="mb-2">
                   {b.documento !== visibles[i - 1]?.documento && (
                     <h2 className="mb-2 mt-4 text-sm font-semibold text-slate-600">{DOCUMENTOS[b.documento] ?? b.documento}</h2>
                   )}
                   <div className="rounded-lg border border-slate-200 bg-white">
                     <h3>
-                      <button type="button" aria-expanded={abierto} onClick={() => setPlegados((p) => ({ ...p, [b.bloque]: !p[b.bloque] }))}
+                      <button type="button" aria-expanded={abierto} onClick={() => setPlegados((p) => ({ ...p, [claveBloque(b)]: !p[claveBloque(b)] }))}
                         className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-base font-bold text-slate-900">
                         <span className="flex items-center gap-1.5">
                           {abierto ? <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" /> : <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />}{b.bloque}

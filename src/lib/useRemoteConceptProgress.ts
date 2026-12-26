@@ -46,10 +46,20 @@ export function useRemoteConceptProgress(userId: string | null, active: boolean)
       window.clearTimeout(timer);
       timer = window.setTimeout(() => { void refresh(); }, 100);
     };
+    // Respuestas de conceptos que quedaron sin conexión fuera de «Estudiar» (que ya reintenta por su cuenta).
+    // El motor se carga solo si hay algo pendiente, para no pesar en el inicio.
+    const reenviar = () => {
+      let cola: string | null = null;
+      try { cola = window.localStorage.getItem('bomberopro:concept-events:v1'); } catch { /* sin almacenamiento */ }
+      if (!cola || cola === '[]') return;
+      void import('./conceptEngine').then((m) => m.flushConceptEvents(userId)).then(schedule).catch(() => { /* se reintenta al volver la red */ });
+    };
+    reenviar();
     const saved = (event: Event) => { if ((event as CustomEvent).detail?.state === 'saved') schedule(); };
     const storage = (event: StorageEvent) => { if (event.key?.startsWith('bomberopro:concept-events:v1')) schedule(); };
     window.addEventListener('focus', schedule);
     window.addEventListener('online', schedule);
+    window.addEventListener('online', reenviar);
     window.addEventListener('storage', storage);
     window.addEventListener(SAVE_STATE_EVENT, saved);
     window.addEventListener(CONCEPTS_SAVED_EVENT, schedule);
@@ -58,6 +68,7 @@ export function useRemoteConceptProgress(userId: string | null, active: boolean)
       window.clearTimeout(timer);
       window.removeEventListener('focus', schedule);
       window.removeEventListener('online', schedule);
+      window.removeEventListener('online', reenviar);
       window.removeEventListener('storage', storage);
       window.removeEventListener(SAVE_STATE_EVENT, saved);
       window.removeEventListener(CONCEPTS_SAVED_EVENT, schedule);
