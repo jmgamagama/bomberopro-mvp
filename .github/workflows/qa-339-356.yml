@@ -72,12 +72,20 @@ jobs:
               log('OK controlador sustituido mientras se ve la segunda ficha');
               assert.ok(await pregunta(p)===second);
               assert.deepEqual(await estado(p),one);
+              const probe=()=>p.evaluate(()=>fetch('/index.html?qa-probe=unlisted',{cache:'no-store'}).then(()=>true,()=>false));
+              assert.equal(await probe(),true);
               select(null);
               await ctx.setOffline(true);
+              const cdp=await ctx.newCDPSession(p);
+              await cdp.send('Network.enable');
+              await cdp.send('Network.overrideNetworkState',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
               const reload = async () => {
                 const r=await p.reload({waitUntil:'domcontentloaded'});
                 assert.ok(r.ok() && r.fromServiceWorker());
+                await p.waitForFunction(()=>navigator.onLine===false);
                 assert.equal(await p.evaluate(()=>navigator.onLine),false);
+                assert.equal(await probe(),false);
+                log('OK respuesta SW, navigator offline y sonda sin acceso');
                 assert.notEqual(await entry(p,'combinado'),old);
                 await p.locator('#btn-exit-demo').waitFor();
               };
@@ -120,7 +128,7 @@ jobs:
           node --check "$RUNNER_TEMP/cambio.cjs"
           mv .ensayo .candidato .estable "$RUNNER_TEMP/"
       - run: npm ci --no-audit --no-fund
-      - name: Construir las tres variantes con las mismas dependencias
+      - name: Construir las dos variantes con las mismas dependencias
         run: |
           ln -s "$PWD/node_modules" "$RUNNER_TEMP/.estable/node_modules"
           (cd "$RUNNER_TEMP/.estable" && npm run build)
