@@ -241,8 +241,14 @@ async function tanda(engine, errores = false) {
       assert.ok([...deuda].every(k => vistas.has(k)));
       return;
     }
-    if (errores === 'turnos' || errores === 'lectura-antigua') {
+    const denegada = errores === 'turnos-sin-idb';
+    const antigua = errores === 'lectura-antigua' || denegada;
+    if (errores === 'turnos' || antigua) {
+      const bloquear = () => Object.defineProperty(window, 'indexedDB', { get() {
+        throw new DOMException('QA', 'SecurityError');
+      } }) && true;
       const p = await abrir();
+      if (denegada) await p.evaluate(bloquear);
       await iniciar(p, false);
       await responder(p, 1);
       await p.locator('#btn-reveal-recall').waitFor();
@@ -251,6 +257,7 @@ async function tanda(engine, errores = false) {
       await otra.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
       await otra.goto(base + '/');
       await otra.locator('#btn-exit-demo').waitFor();
+      if (denegada) await otra.evaluate(bloquear);
       await iniciar(otra, true);
       assert.ok(await pregunta(p) === await pregunta(otra));
       // El tercer documento retiene el turno real hasta que ambas respuestas estén en cola.
@@ -284,7 +291,7 @@ async function tanda(engine, errores = false) {
           };
         });
       }
-      if (errores === 'lectura-antigua') {
+      if (antigua) {
         // Solo en el segundo documento. Mantener el estado que vio al abrir,
         // sin tocar los Web Locks ni la base transaccional del navegador.
         await otra.evaluate(() => {
@@ -307,13 +314,13 @@ async function tanda(engine, errores = false) {
       await otra.locator('#btn-grade-0').tap();
       await cola(2);
       assert.ok(require('node:util').isDeepStrictEqual(una, await estado(p)));
-      if (errores === 'lectura-antigua') await otra.evaluate(() => { window.lecturasQA = 0; });
+      if (antigua) await otra.evaluate(() => { window.lecturasQA = 0; });
       await liberar();
       log('turnos hasta liberar (ms) ' + (Date.now() - desde));
       try {
         await otra.getByRole('alert').filter({ hasText: 'El progreso ha cambiado' }).waitFor();
       } finally {
-        if (errores === 'lectura-antigua') await otra.evaluate(() => window.restaurarQA());
+        if (antigua) await otra.evaluate(() => window.restaurarQA());
         for (const [i, vista] of [p, otra].entries()) {
           const actual = await estado(vista);
           const escrituras = await vista.evaluate(() => window.escriturasQA);
@@ -328,9 +335,9 @@ async function tanda(engine, errores = false) {
       assert.equal(dos.notas.length, 2);
       assert.deepEqual(dos.posicion.grades, [0, 1, 1]);
       assert.deepEqual(dos.posicion.keys, una.posicion.keys.slice(1));
-      if (errores === 'lectura-antigua') {
+      if (antigua) {
         assert.ok(await otra.evaluate(() => window.lecturasQA > 0));
-        log('OK lectura antigua forzada, conflicto sin segunda escritura');
+        log('OK lectura antigua forzada, conflicto sin segunda escritura ' + errores);
         return;
       }
       log('OK turnos, dos notas opuestas en cola real, solo se aplica la primera');
@@ -1439,7 +1446,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); await repasoCuenta(engine, false, 'alternar'); await repasoCuenta(engine, false, 'pendiente-nota'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'sin-indexeddb'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'pausa'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'sin-indexeddb'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'turnos-sin-idb'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
