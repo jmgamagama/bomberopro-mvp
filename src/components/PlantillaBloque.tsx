@@ -52,13 +52,20 @@ export function Distinguir({ tablas }: { tablas: TablaBloque[] }) {
   );
 }
 
-/** Mezcla estable y nunca en el orden correcto, para que la primera opción no sea la respuesta. */
-export function desordenar(pasos: string[]): string[] {
-  const orden = pasos.map((p) => p).sort((a, b) => a.localeCompare(b, 'es'));
-  return orden.length > 1 && orden.every((p, i) => p === pasos[i]) ? [...orden.slice(1), orden[0]] : orden;
+/** Mezcla al azar en la que ningún paso queda justo detrás del que le precede: el orden no se lee de los botones. */
+export function desordenar(pasos: string[], azar: () => number = Math.random): string[] {
+  const seguidos = (o: string[]) => o.filter((p, i) => i > 0 && pasos.indexOf(p) === pasos.indexOf(o[i - 1]) + 1).length;
+  let mejor = [...pasos].reverse(); // sirve siempre: en orden inverso no hay dos seguidos
+  for (let n = 0; n < 40; n++) {
+    const o = [...pasos];
+    for (let i = o.length - 1; i > 0; i--) { const k = Math.floor(azar() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; }
+    if (seguidos(o) === 0) { mejor = o; break; }
+  }
+  return mejor;
 }
 
 function Ordenar({ s }: { s: SecuenciaBloque }) {
+  const [opciones, setOpciones] = useState(() => desordenar(s.pasos));
   const [hechos, setHechos] = useState(0);
   const [fallos, setFallos] = useState(0);
   const [mal, setMal] = useState<string | null>(null);
@@ -73,7 +80,7 @@ function Ordenar({ s }: { s: SecuenciaBloque }) {
       </ol>
       {!acabado && (
         <div className="mt-2 flex flex-wrap gap-2">
-          {desordenar(s.pasos).filter((p) => !s.pasos.slice(0, hechos).includes(p)).map((p) => (
+          {opciones.filter((p) => !s.pasos.slice(0, hechos).includes(p)).map((p) => (
             <button key={p} type="button" onClick={() => elegir(p)}
               className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-left text-sm font-semibold text-slate-800">{p}</button>
           ))}
@@ -84,7 +91,7 @@ function Ordenar({ s }: { s: SecuenciaBloque }) {
           : mal ? `«${mal}» no va ahora. Prueba con otro.` : hechos === 0 ? 'Toca los pasos en orden.' : ''}
       </p>
       {acabado && (
-        <button type="button" onClick={() => { setHechos(0); setFallos(0); setMal(null); }} className="min-h-11 text-sm font-semibold text-indigo-700 underline">Repetir</button>
+        <button type="button" onClick={() => { setOpciones(desordenar(s.pasos)); setHechos(0); setFallos(0); setMal(null); }} className="min-h-11 text-sm font-semibold text-indigo-700 underline">Repetir</button>
       )}
     </>
   );

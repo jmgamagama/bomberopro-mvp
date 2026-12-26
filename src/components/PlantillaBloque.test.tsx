@@ -49,8 +49,12 @@ describe('Plantilla de bloque', () => {
     expect(screen.queryByText('Cómo se conecta.')).toBeNull();
   });
 
-  it('nunca ofrece los pasos ya ordenados', () => {
-    expect(desordenar(['a', 'b', 'c'])).not.toEqual(['a', 'b', 'c']);
-    expect(desordenar(['c', 'a', 'b'])).not.toEqual(['c', 'a', 'b']);
+  it('los pasos nunca salen seguidos en su orden y no falta ninguno', () => {
+    const pasos = ['a', 'b', 'c', 'd', 'e', 'f'];
+    for (let n = 0; n < 200; n++) {
+      const o = desordenar(pasos);
+      expect([...o].sort()).toEqual(pasos);
+      expect(o.some((p, i) => i > 0 && pasos.indexOf(p) === pasos.indexOf(o[i - 1]) + 1)).toBe(false);
+    }
   });
 });
