@@ -350,6 +350,7 @@ async function tanda(engine, errores = false) {
             assert.deepEqual(await reservas(), [bloquearPrimera ? 'exclusive' : 'shared']);
             if (congelar) {
               const cdp = await ctx.newCDPSession(p);
+              await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
               await p.evaluate(() => {
                 window.cicloQA = [];
                 for (const evento of ['freeze', 'resume']) {
