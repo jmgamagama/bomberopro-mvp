@@ -14,7 +14,7 @@
 ## Primera impresión frente a la competencia (26/12, Claude)
 - JM: no invitar hasta que la plataforma esté «muy muy completa» y supere a la competencia en primera impresión. JM aprobó el 26/12 los 8 criterios del Claude Doc del hilo: se invita al cumplir los 8.
 - PR #355 (borrador, solo cliente): título SEO en Google, franja de invitado de marca, cita sin duplicar, simulacro de muestra al ritmo real (25 preguntas, 8 de T35-40). Fusionar requiere «sí» de JM.
-- Criterio 5 (explicaciones): paquete T35 en la carpeta del proyecto `revisiones/explicaciones-t35/` (66 preguntas de longitud y categoría; SQL con registro y vuelta atrás, probado en PGlite). Producción solo con «sí» de JM. Falta T1 (111 sin explicación) y T36-40.
+- Criterio 5 (explicaciones): paquete T35 en la carpeta del proyecto `revisiones/explicaciones-t35/` (66 preguntas de longitud y categoría; SQL con registro y vuelta atrás, probado en PGlite). Producción solo con «sí» de JM. T1: paquete en `revisiones/explicaciones-t1/` (265 de las 339 con explicación «Art. N CE.» pasan a cita literal del BOE; 74 a mano). Faltan T36-40.
 
 ## Esquema por conceptos (26/12, «sí» de JM)
 - Migración 70: `concept_esquema` + `get_concept_esquema` + `get_temas_con_esquema`. Botón «Esquema» en Temas solo si el tema tiene líneas publicadas. Primer tema: 40 (267 líneas). El texto está en la BD y en el repositorio privado, nunca aquí.
