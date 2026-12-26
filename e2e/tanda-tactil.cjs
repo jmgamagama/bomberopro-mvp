@@ -46,6 +46,33 @@ async function tanda(engine, errores = false) {
   }));
   const pregunta = p => p.locator('#daily-session-root h2').innerText();
   try {
+    if (errores === 'sin-indexeddb') {
+      const p = await abrir();
+      await p.evaluate(() => {
+        window.denegacionesQA = 0;
+        Object.defineProperty(window, 'indexedDB', { configurable: true, get() {
+          window.denegacionesQA++;
+          throw new DOMException('QA', 'SecurityError');
+        } });
+      });
+      await iniciar(p, false);
+      await responder(p, 1);
+      await p.locator('#btn-reveal-recall').waitFor();
+      assert.ok(await p.evaluate(() => window.denegacionesQA > 0));
+      const una = await estado(p);
+      assert.equal(una.notas.length, 1);
+      assert.deepEqual(una.posicion.grades, [0, 1, 0]);
+      const segunda = await pregunta(p);
+      await p.locator('#daily-session-root').getByRole('button', { name: 'Salir', exact: true }).tap();
+      await p.locator('#daily-session-root').waitFor({ state: 'detached' });
+      await p.reload();
+      await p.locator('#btn-exit-demo').waitFor();
+      await iniciar(p, true);
+      assert.equal(await pregunta(p), segunda);
+      assert.deepEqual(await estado(p), una);
+      log('OK IndexedDB denegado al leer, una nota y segunda ficha exacta tras recargar');
+      return;
+    }
     if (errores === 'almacenamiento' || errores === 'sin-reintento') {
       // Solo en el documento de prueba. Fallos selectivos de las escrituras locales del invitado.
       let p = await abrir();
@@ -1412,7 +1439,7 @@ async function repasoCuenta(engine, recuperar = false, examen = false) {
   for (const engine of [webkit, chromium]) {
     try {
       if (process.env.QA_CUENTA === '1') { await repasoCuenta(engine); await repasoCuenta(engine, true); await repasoCuenta(engine, false, true); await repasoCuenta(engine, false, 'completo'); await repasoCuenta(engine, false, 'corte'); await repasoCuenta(engine, false, 'salida'); await repasoCuenta(engine, false, 'caducado'); await repasoCuenta(engine, false, 'perdida'); await repasoCuenta(engine, false, 'hora-respuesta'); await repasoCuenta(engine, false, 'hora-confianza'); await repasoCuenta(engine, false, 'lectura'); await repasoCuenta(engine, false, 'teclado'); await repasoCuenta(engine, false, 'reanudar'); await repasoCuenta(engine, false, 'alternar'); await repasoCuenta(engine, false, 'pendiente-nota'); }
-      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'pausa'); }
+      else { await tanda(engine); await tanda(engine, true); await tanda(engine, 'dominio'); await tanda(engine, 'medianoche'); await tanda(engine, 'inicio'); await tanda(engine, 'pestanas'); await tanda(engine, 'corta'); await tanda(engine, 'ritmo'); await tanda(engine, 'sin-indexeddb'); await tanda(engine, 'almacenamiento'); await tanda(engine, 'sin-reintento'); await tanda(engine, 'fuente'); for (let i = 0; i < (engine === webkit ? 4 : 1); i++) await tanda(engine, 'turnos'); await tanda(engine, 'lectura-antigua'); await tanda(engine, 'pausa'); }
     }
     catch (error) { console.error(engine.name(), error); process.exitCode = 1; }
   }
