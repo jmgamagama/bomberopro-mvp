@@ -9,7 +9,7 @@ import { ChevronDown, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { DOCUMENTOS_OFICIALES } from '../data/fuentesOficiales';
 import Skeleton from './Skeleton';
-import { pedirResumen, resumenEnCache } from '../lib/temasCache';
+import { pedirResumen, pedirTotales, resumenEnCache, totalesEnCache, type TotalesTemas } from '../lib/temasCache';
 
 export interface OutlineConcept { id: string; pregunta: string; respuesta: string | null; preguntas: number; dominado: boolean }
 export interface OutlineApartado { apartado: string; total: number; dominados: number; preguntas: number; conceptos: OutlineConcept[] }
@@ -45,15 +45,32 @@ export function useConceptSummary(): { resumen: Record<number, OutlineTema>; lis
   return estado;
 }
 
-/** Con `listo` y sin recuento, el tema no tiene conceptos: solo se practica con tests. */
-export function ConceptCountBadge({ tema, listo = false }: { tema?: OutlineTema; listo?: boolean }) {
-  if (!tema) {
-    return listo ? <span className="text-xs font-semibold text-orange-700">Solo tests</span> : null;
-  }
+/** Total de preguntas practicables por tema (migración 69). Vacío mientras carga o si falla. */
+export function useTopicTotals(): TotalesTemas {
+  const [totales, setTotales] = useState<TotalesTemas>(() => totalesEnCache() ?? {});
+  useEffect(() => {
+    let vivo = true;
+    void pedirTotales().then((datos) => { if (vivo && datos) setTotales(datos); });
+    return () => { vivo = false; };
+  }, []);
+  return totales;
+}
+
+/**
+ * Misma línea en todos los temas: «154 conceptos · 678 preguntas» o «Solo tests · 261 preguntas».
+ * `preguntas` es el total practicable del tema, no solo las ligadas a conceptos. Sin ese dato no se
+ * escribe ninguna cifra de preguntas. «Solo tests» exige `listo`: un fallo de red no etiqueta un tema.
+ */
+export function ConceptCountBadge({ tema, listo = false, preguntas }: { tema?: OutlineTema; listo?: boolean; preguntas?: number }) {
+  const partes = [
+    tema ? plural(tema.total, 'concepto', 'conceptos') : listo ? 'Solo tests' : null,
+    preguntas ? plural(preguntas, 'pregunta', 'preguntas') : null,
+  ].filter(Boolean);
+  if (partes.length === 0) return null;
   return (
     <span className="text-xs font-semibold text-indigo-700">
-      {plural(tema.total, 'concepto', 'conceptos')} · {plural(tema.preguntas, 'pregunta', 'preguntas')}
-      {tema.dominados > 0 && <span className="text-emerald-700"> · {tema.dominados} dominados</span>}
+      {partes.join(' · ')}
+      {tema && tema.dominados > 0 && <span className="text-emerald-700"> · {tema.dominados} dominados</span>}
     </span>
   );
 }
@@ -84,7 +101,7 @@ export default function ConceptOutline({ tema }: { tema: number }) {
   return (
     <section aria-label={`Conceptos del tema ${t.tema}`} className="space-y-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
       <p className="text-sm text-slate-700">
-        <strong>{plural(t.total, 'concepto', 'conceptos')}</strong> y {plural(t.preguntas, 'pregunta de test', 'preguntas de test')} en este tema.
+        <strong>{plural(t.total, 'concepto', 'conceptos')}</strong> con {plural(t.preguntas, 'pregunta de test propia', 'preguntas de test propias')}.
         {t.dominados > 0 && <> Llevas <strong className="text-emerald-700">{t.dominados} de {t.total}</strong> dominados.</>}
       </p>
       {t.documentos?.map((d) => (

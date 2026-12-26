@@ -117,10 +117,55 @@ export function pedirResumen(): Promise<ResumenTemas | null> {
   return p;
 }
 
+// ── Total de preguntas practicables por tema (migración 69; depende del plan de la cuenta) ────────
+export type TotalesTemas = Record<number, number>;
+export const CLAVE_TOTALES = 'mira_temas_totales_v1';
+let totalesMem: { dueno: string; datos: TotalesTemas } | null = null;
+const totalesPend = new Map<string, Promise<TotalesTemas | null>>();
+
+function totalesValidos(x: unknown): x is TotalesTemas {
+  return !!x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length > 0
+    && Object.entries(x).every(([k, v]) => /^\d+$/.test(k) && typeof v === 'number');
+}
+
+export function totalesEnCache(): TotalesTemas | null {
+  const dueno = getLocalDataOwner();
+  if (totalesMem?.dueno === dueno) return totalesMem.datos;
+  const guardado = leer<unknown>(ownedKey(CLAVE_TOTALES));
+  if (!totalesValidos(guardado)) return null;
+  totalesMem = { dueno, datos: guardado };
+  return guardado;
+}
+
+/** Pide los totales actuales. Si falla (o la función aún no existe), null: la pantalla no inventa la cifra. */
+export function pedirTotales(): Promise<TotalesTemas | null> {
+  if (!supabase) return Promise.resolve(null);
+  const dueno = getLocalDataOwner();
+  const enVuelo = totalesPend.get(dueno);
+  if (enVuelo) return enVuelo;
+  const cliente = supabase;
+  const clave = ownedKey(CLAVE_TOTALES);
+  const p = Promise.resolve()
+    .then(() => cliente.rpc('get_topic_question_counts'))
+    .then(({ data, error }) => {
+      if (error || !totalesValidos(data)) return null;
+      totalesMem = { dueno, datos: data };
+      guardar(clave, data);
+      return data;
+    })
+    .catch(() => null)
+    .finally(() => { totalesPend.delete(dueno); });
+  totalesPend.set(dueno, p);
+  return p;
+}
+
 /** Precarga en reposo (al resolverse la sesión): cuando el alumno toque «Temas», ya está todo. */
 export function precargarTemas(conCuenta: boolean): void {
   void pedirTemas();
-  if (conCuenta) void pedirResumen();
+  if (conCuenta) {
+    void pedirResumen();
+    void pedirTotales();
+  }
 }
 
 /** Solo para pruebas. */
@@ -129,4 +174,6 @@ export function reiniciarTemasCacheParaPruebas(): void {
   temasPend = null;
   resumenMem = null;
   resumenPend.clear();
+  totalesMem = null;
+  totalesPend.clear();
 }

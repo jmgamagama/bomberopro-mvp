@@ -39,7 +39,7 @@ const pares: Array<[string, string, string, number]> = [
   ['texto naranja sobre blanco', variable('color-orange-600'), BLANCO, 4.5],
   ['texto naranja sobre el fondo', variable('color-orange-600'), variable('color-fondo'), 4.5],
   ['texto blanco en botón naranja', BLANCO, variable('color-orange-600'), 4.5],
-  ['«Solo tests» (orange-700) sobre blanco', variable('color-orange-700'), BLANCO, 4.5],
+  ['botón «Material» (orange-700) sobre blanco', variable('color-orange-700'), BLANCO, 4.5],
   ['texto secundario slate-500 sobre el fondo', variable('color-slate-500'), variable('color-fondo'), 4.5],
   ['texto secundario slate-500 en tarjeta tintada', variable('color-slate-500'), TARJETA_TINTADA, 4.5],
   ['anillo de foco indigo-500 sobre el fondo', variable('color-indigo-500'), variable('color-fondo'), 3],
