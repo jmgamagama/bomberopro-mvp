@@ -400,7 +400,11 @@ it('no escribe en ningún perfil si cambia la cuenta mientras espera el turno de
     await turno;
     await write();
   });
-  vi.stubGlobal('navigator', { locks: { request } });
+  const reserve = vi.fn(async (_name, _options, work) => work({ mode: 'exclusive' }));
+  vi.stubGlobal('navigator', { locks: {
+    request: (name: string, options: LockOptions, work: LockGrantedCallback) =>
+      name === 'mira:daily-view:account' ? reserve(name, options, work) : request(name, options, work),
+  } });
   try {
     render(<DailySession {...props} demo={false} onNavigateHome={salir} autoStart />);
     await screen.findByText(card.prompt);
@@ -408,6 +412,7 @@ it('no escribe en ningún perfil si cambia la cuenta mientras espera el turno de
     fireEvent.click(document.querySelector('#btn-grade-2')!);
     expect(request).toHaveBeenCalledOnce();
     expect(screen.getByText(/Guardando…/)).toBeVisible();
+    expect(reserve).toHaveBeenCalledOnce();
     setLocalDataOwner('perfil-b');
     const antes = { ...localStorage };
     await act(async () => {
